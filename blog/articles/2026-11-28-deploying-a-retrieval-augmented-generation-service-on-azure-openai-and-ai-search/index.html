@@ -1,43 +1,108 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search | Engineering Insights</title><meta name="description" content="A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search | Engineering Insights | Ankit Parekh</title><meta name="description" content="A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.">
 <link rel="canonical" href="https://ankit-parekh.org/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:title" content="Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search | Engineering Insights"><meta property="og:description" content="A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="Ankit Parekh · Engineering Insights"><meta property="og:title" content="Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search | Engineering Insights"><meta property="og:description" content="A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.">
 <meta property="og:url" content="https://ankit-parekh.org/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/"><meta property="og:type" content="article">
-<meta name="twitter:card" content="summary"><link rel="alternate" type="application/rss+xml" title="Engineering Insights" href="/blog/feed.xml">
+<meta name="twitter:title" content="Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search"><meta name="twitter:description" content="A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.">
+<meta property="og:image" content="https://ankit-parekh.org/assets/gitbanner.png"><meta property="og:image:alt" content="Ankit Parekh engineering portfolio banner"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ankit-parekh.org/assets/gitbanner.png"><link rel="icon" href="/favicons/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="alternate" type="application/rss+xml" title="Engineering Insights" href="/blog/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
 <link rel="stylesheet" href="/blog/assets/blog.css"><script src="/blog/assets/theme.js"></script>
 <meta property="article:published_time" content="2026-11-28"><meta property="article:section" content="Forward Deployed Engineering">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search","description":"A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.","datePublished":"2026-11-28","url":"https://ankit-parekh.org/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/","publisher":{"@type":"Person","name":"Ankit Parekh"}}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://ankit-parekh.org/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/#article","headline":"Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search","description":"A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.","datePublished":"2026-11-28","url":"https://ankit-parekh.org/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/","mainEntityOfPage":"https://ankit-parekh.org/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/","articleSection":"Forward Deployed Engineering","inLanguage":"en","timeRequired":"PT3M","publisher":{"@type":"Person","@id":"https://ankit-parekh.org/#person","name":"Ankit Parekh","url":"https://ankit-parekh.org/"},"editor":{"@type":"Person","@id":"https://ankit-parekh.org/#person","name":"Ankit Parekh","url":"https://ankit-parekh.org/"},"isPartOf":{"@type":"Blog","@id":"https://ankit-parekh.org/blog/#blog","name":"Engineering Insights","url":"https://ankit-parekh.org/blog/"},"image":"https://ankit-parekh.org/assets/gitbanner.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Engineering Insights","item":"https://ankit-parekh.org/blog/"},{"@type":"ListItem","position":2,"name":"Forward Deployed Engineering","item":"https://ankit-parekh.org/blog/category/forward-deployed-engineering/"},{"@type":"ListItem","position":3,"name":"Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search","item":"https://ankit-parekh.org/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/"}]}]}</script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap nav"><a class="brand" href="/">Ankit Parekh</a><nav aria-label="Primary"><a href="/">Portfolio</a><a href="/blog/" aria-current="page">Blog</a><a href="/blog/feed.xml">RSS</a><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></nav></div></header>
+<header class="top"><div class="wrap nav"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">AP<span></span></span>Ankit Parekh</a><nav aria-label="Primary"><a href="/">Portfolio</a><a href="/blog/">Blog</a><a href="/blog/feed.xml">RSS</a><label class="sr-only" for="theme">Color theme</label><select id="theme" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></nav></div><div class="reading-progress" aria-hidden="true" hidden></div></header>
 <main id="main" class="wrap">
-<article class="article" data-pagefind-body><a href="/blog/">← All articles</a>
-<p class="eyebrow"><a href="/blog/category/forward-deployed-engineering/">Forward Deployed Engineering</a> · <time datetime="2026-11-28">2026-11-28</time> · 3 min read</p>
-<h1>Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search</h1><p class="lede">A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.</p>
-<p class="notice">AI-assisted editorial content. Reviewed before publication.</p>
-<div class="prose"><h2>Problem Statement</h2>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/blog/">Engineering Insights</a><span aria-hidden="true">/</span><a href="/blog/category/forward-deployed-engineering/">Forward Deployed Engineering</a><span aria-hidden="true">/</span><span aria-current="page">Article</span></nav>
+<article class="article" data-pagefind-body>
+<header class="article-hero"><div class="article-heading"><p class="eyebrow"><a href="/blog/category/forward-deployed-engineering/">Forward Deployed Engineering</a><span class="meta-dot">·</span><span>FIELD NOTES</span></p>
+<h1 data-pagefind-meta="title">Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search</h1><p class="lede">A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.</p>
+<div class="byline"><span class="brand-mark" aria-hidden="true">AP<span></span></span><div><a href="/">Ankit Parekh</a><div class="section-caption"><time datetime="2026-11-28">28 Nov 2026</time> · 3 min read</div></div><button class="share-button" type="button" hidden>Copy article link</button><span class="sr-only" id="share-status" role="status"></span></div></div>
+<div class="cover cover--forward-deployed-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>Forward Deployed Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <rect class="diagram-node" x="30" y="52" width="60" height="48" rx="10"/><rect class="diagram-node" x="130" y="52" width="60" height="48" rx="10"/><rect class="diagram-node" x="230" y="52" width="60" height="48" rx="10"/>
+    <path class="diagram-wire" d="M90 76h40m60 0h40m-112-6 8 6-8 6m100-12 8 6-8 6M160 52V27h100v25M60 100v25h100v-25"/><circle class="diagram-dot" cx="160" cy="27" r="5"/><circle class="diagram-dot" cx="60" cy="125" r="5"/><path class="diagram-wire" d="m48 76 9 9 16-18m74 9 9 9 16-18m75 9 9 9 16-18"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 05</span>
+</div>
+</header>
+<div class="reading-layout"><aside class="article-aside" data-pagefind-ignore><nav class="toc" aria-label="Article contents"><p class="eyebrow">ON THIS PAGE</p><ol><li><a href="#section-0">Problem Statement</a></li><li><a href="#section-9">Design Overview</a></li><li><a href="#section-18">Key Design Choices and Trade‑offs</a></li><li><a href="#section-27">Failure Handling and Security Hardening</a></li><li><a href="#section-36">Validation Checklist</a></li><li><a href="#section-45">References</a></li></ol></nav><a class="back-link" href="/blog/">← All articles</a></aside>
+<div class="reading-column"><p class="notice"><strong>Editorial note.</strong> AI-assisted editorial content. Reviewed before publication.</p><div class="prose"><h2 id="section-0">Problem Statement</h2>
 <p>Enterprises often need to expose conversational interfaces that draw on internal knowledge bases while keeping data isolated from public models. The challenge is to combine large language model inference with reliable document retrieval, enforce Azure‑native security, and provide a repeatable deployment pipeline.</p>
 <p>A typical solution must address three core concerns: (1) low‑latency retrieval of relevant passages, (2) consistent prompt construction for the LLM, and (3) protection of credentials and network boundaries in a multi‑tenant Azure subscription.</p>
-<h2>Design Overview</h2>
+<h2 id="section-9">Design Overview</h2>
 <p>The reference architecture pairs Azure OpenAI Service for GPT inference with Azure AI Search for indexing and vector‑based retrieval. A Python backend orchestrates the workflow: it receives a user query, calls AI Search to fetch top‑k documents, formats a prompt that includes the retrieved snippets, and finally invokes the OpenAI model to generate a response.</p>
 <p>All components are provisioned via Azure Resource Manager templates, allowing the entire stack—search index, OpenAI deployment, and supporting storage—to be recreated in any subscription with a single command.</p>
-<h2>Key Design Choices and Trade‑offs</h2>
+<h2 id="section-18">Key Design Choices and Trade‑offs</h2>
 <p>Choosing Azure AI Search over a custom vector store simplifies scaling because the service automatically manages index partitions and replica counts, but it limits fine‑grained control over embedding algorithms. Conversely, a self‑hosted vector database would give more flexibility at the cost of operational overhead.</p>
 <p>The backend runs in Azure Container Apps, which provides per‑request scaling and integrates with managed identity for secret‑less access to both OpenAI and Search. An alternative is Azure Functions, which offers lower cold‑start latency for sporadic traffic but lacks the built‑in HTTP ingress features needed for streaming responses.</p>
-<h2>Failure Handling and Security Hardening</h2>
+<h2 id="section-27">Failure Handling and Security Hardening</h2>
 <p>Network or service errors are caught at each stage: a retry policy on the Search client mitigates transient throttling, while exponential back‑off on the OpenAI call prevents rapid quota exhaustion. If either service returns an error, the backend returns a generic fallback message to avoid leaking internal state.</p>
 <p>Security recommendations from the template include assigning the deploying principal a role with <code>Microsoft.Authorization/roleAssignments/write</code> permission (e.g., Owner or User Access Administrator) and enabling managed identity for the container. Production deployments should add network restrictions, such as private endpoints for AI Search and Azure OpenAI, and rotate secrets via Azure Key Vault.</p>
-<h2>Validation Checklist</h2>
+<h2 id="section-36">Validation Checklist</h2>
 <p>Before promoting the RAG service to production, run through the following items: 1) Verify the search index contains the expected document set and that vector embeddings are up‑to‑date. 2) Confirm the container can acquire a token from its managed identity and successfully call both AI Search and OpenAI endpoints. 3) Simulate typical user queries and measure end‑to‑end latency; ensure the 95th‑percentile stays within acceptable limits. 4) Test error paths by forcing a throttling response from Search and observing the retry behavior. 5) Review role assignments and network security groups to guarantee no public internet exposure.</p>
 <p>Document any deviations from the reference template and capture them in the deployment repository's README so future engineers can reproduce the hardened configuration.</p>
-<h2>References</h2>
+<h2 id="section-45">References</h2>
 <ul>
 <li><a href="https://github.com/Azure-Samples/azure-search-openai-demo/blob/6ea003962ea1bd3569eaf0c7d78bc5a111da9219/README.md">fde-azure</a></li>
 <li><a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/fdc75bd0668db05f5b43e4fc76c2e5aa54296a42/README.md">fde-mcp</a></li>
 </ul>
-</div></article>
-<section class="related"><h2>More in Forward Deployed Engineering</h2><ul></ul></section>
+</div></div></div></article>
+<section class="related"><div class="section-head"><div><p class="eyebrow">CONTINUE EXPLORING</p><h2>Related engineering insights</h2></div><a href="/blog/">All articles ↗</a></div>
+
+<div class="cards"><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--system-architecture" aria-hidden="true">
+  <span class="cover-label"><i></i>System Architecture</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <path class="diagram-wire" d="M160 36v27m-88 0h176M72 63v19m176-19v19M160 63v19"/>
+    <rect class="diagram-node" x="116" y="12" width="88" height="31" rx="8"/><rect class="diagram-node" x="34" y="83" width="76" height="37" rx="8"/><rect class="diagram-node" x="122" y="83" width="76" height="37" rx="8"/><rect class="diagram-node" x="210" y="83" width="76" height="37" rx="8"/>
+    <path class="diagram-wire" d="M133 27h54M50 101h44m44 0h44m44 0h44"/><circle class="diagram-dot" cx="160" cy="63" r="5"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 02</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/system-architecture/">System Architecture</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>2 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/">Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics</a></h2><p class="card-summary">An engineering article in the System Architecture series: Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/" aria-label="Read Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--harness-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>Harness Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <rect class="diagram-halo" x="40" y="19" width="240" height="114" rx="15"/><rect class="diagram-node" x="58" y="39" width="204" height="76" rx="11"/>
+    <path class="diagram-wire" d="M90 78h34l14-22 25 44 20-37 14 15h33M78 30h22m10 0h15"/><circle class="diagram-dot" cx="90" cy="78" r="5"/><circle class="diagram-dot" cx="230" cy="78" r="5"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 03</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/harness-engineering/">Harness Engineering</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>2 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/">Designing Robust Prompt Regression Tests with OpenAI Evals</a></h2><p class="card-summary">A practical guide to building reliable prompt regression suites, covering configuration, provider selection, error handling, and a validation checklist.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/" aria-label="Read Designing Robust Prompt Regression Tests with OpenAI Evals">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--building-in-public" aria-hidden="true">
+  <span class="cover-label"><i></i>Building in Public</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <path class="diagram-wire" d="M100 26v100M100 54c0 35 120 5 120 47M220 24v77"/><circle class="diagram-node" cx="100" cy="26" r="10"/><circle class="diagram-node" cx="100" cy="76" r="10"/><circle class="diagram-node" cx="100" cy="126" r="10"/><circle class="diagram-node" cx="220" cy="24" r="10"/><circle class="diagram-node" cx="220" cy="101" r="10"/><circle class="diagram-halo" cx="100" cy="76" r="25"/><circle class="diagram-halo" cx="220" cy="101" r="25"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 06</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/building-in-public/">Building in Public</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>2 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/">Engineering a Public Retrieval Toolkit: Design Choices, Trade‑offs, and Validation</a></h2><p class="card-summary">An overview of the engineering decisions behind a public retrieval toolkit, covering architecture, data handling, failure mitigation, and a practical validation checklist.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/" aria-label="Read Engineering a Public Retrieval Toolkit: Design Choices, Trade‑offs, and Validation">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article></div>
+</section>
 </main>
-<footer class="wrap footer"><p>Engineering Insights · AI-assisted articles, subject to editorial review.</p><a href="/blog/">All articles</a></footer>
+<footer class="wrap footer"><div><a class="brand" href="/">Ankit Parekh</a><p>Engineering insights · AI-assisted, editorially reviewed.</p></div><nav aria-label="Footer"><a href="/blog/">All articles</a><a href="/blog/feed.xml">RSS feed</a><a href="/">Portfolio ↗</a></nav></footer>
 <script src="/blog/assets/ui.js" defer></script></body></html>

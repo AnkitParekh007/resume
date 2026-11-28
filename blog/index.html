@@ -1,21 +1,129 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Engineering blog | Engineering Insights</title><meta name="description" content="Explore practical engineering articles about AI, software architecture, frontend systems, harnesses, and forward deployed engineering.">
-<link rel="canonical" href="https://ankit-parekh.org/blog/">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:title" content="Engineering blog | Engineering Insights"><meta property="og:description" content="Explore practical engineering articles about AI, software architecture, frontend systems, harnesses, and forward deployed engineering.">
-<meta property="og:url" content="https://ankit-parekh.org/blog/"><meta property="og:type" content="website">
-<meta name="twitter:card" content="summary"><link rel="alternate" type="application/rss+xml" title="Engineering Insights" href="/blog/feed.xml">
-<link rel="stylesheet" href="/blog/assets/blog.css"><script src="/blog/assets/theme.js"></script>
-</head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap nav"><a class="brand" href="/">Ankit Parekh</a><nav aria-label="Primary"><a href="/">Portfolio</a><a href="/blog/" aria-current="page">Blog</a><a href="/blog/feed.xml">RSS</a><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></nav></div></header>
-<main id="main" class="wrap"><section class="hero"><p class="eyebrow">ENGINEERING JOURNAL</p><h1>Engineering Insights</h1><p class="lede">Explore the decisions, patterns and trade-offs behind reliable AI and software systems.</p></section>
-<nav class="categories" aria-label="Article categories"><a href="/blog/category/ai-engineering/">AI Engineering</a><a href="/blog/category/system-architecture/">System Architecture</a><a href="/blog/category/harness-engineering/">Harness Engineering</a><a href="/blog/category/frontend-engineering/">Frontend Engineering</a><a href="/blog/category/forward-deployed-engineering/">Forward Deployed Engineering</a><a href="/blog/category/building-in-public/">Building in Public</a></nav>
-<div id="search" class="search" hidden><h2>Search articles</h2><div id="pagefind-search"></div></div>
-<h2>Latest articles</h2><div class="cards"><article class="card"><p class="eyebrow"><a href="/blog/category/system-architecture/">System Architecture</a> · <time datetime="2026-11-28">2026-11-28</time></p><h2><a href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/">Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics</a></h2><p>An engineering article in the System Architecture series: Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics.</p><a class="read" href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/">Read article →</a></article><article class="card"><p class="eyebrow"><a href="/blog/category/forward-deployed-engineering/">Forward Deployed Engineering</a> · <time datetime="2026-11-28">2026-11-28</time></p><h2><a href="/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/">Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search</a></h2><p>A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.</p><a class="read" href="/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/">Read article →</a></article><article class="card"><p class="eyebrow"><a href="/blog/category/harness-engineering/">Harness Engineering</a> · <time datetime="2026-11-28">2026-11-28</time></p><h2><a href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/">Designing Robust Prompt Regression Tests with OpenAI Evals</a></h2><p>A practical guide to building reliable prompt regression suites, covering configuration, provider selection, error handling, and a validation checklist.</p><a class="read" href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/">Read article →</a></article><article class="card"><p class="eyebrow"><a href="/blog/category/building-in-public/">Building in Public</a> · <time datetime="2026-11-28">2026-11-28</time></p><h2><a href="/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/">Engineering a Public Retrieval Toolkit: Design Choices, Trade‑offs, and Validation</a></h2><p>An overview of the engineering decisions behind a public retrieval toolkit, covering architecture, data handling, failure mitigation, and a practical validation checklist.</p><a class="read" href="/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/">Read article →</a></article><article class="card"><p class="eyebrow"><a href="/blog/category/ai-engineering/">AI Engineering</a> · <time datetime="2026-11-28">2026-11-28</time></p><h2><a href="/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/">Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents</a></h2><p>A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.</p><a class="read" href="/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/">Read article →</a></article><article class="card"><p class="eyebrow"><a href="/blog/category/frontend-engineering/">Frontend Engineering</a> · <time datetime="2026-11-28">2026-11-28</time></p><h2><a href="/blog/articles/2026-11-28-separate-type-safety-from-accessibility-in-frontend-release-gates/">Separate type safety from accessibility in frontend release gates</a></h2><p>Design distinct checks for typed component contracts and rendered accessibility, with an illustrative release workflow and explicit manual review.</p><a class="read" href="/blog/articles/2026-11-28-separate-type-safety-from-accessibility-in-frontend-release-gates/">Read article →</a></article></div>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
-<nav class="pages" aria-label="Pagination"></nav>
+<title>Engineering blog | Engineering Insights | Ankit Parekh</title><meta name="description" content="Explore practical engineering articles about AI agents, RAG, software architecture, frontend systems, harness engineering, and forward deployed engineering.">
+<link rel="canonical" href="https://ankit-parekh.org/blog/">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="Ankit Parekh · Engineering Insights"><meta property="og:title" content="Engineering blog | Engineering Insights"><meta property="og:description" content="Explore practical engineering articles about AI agents, RAG, software architecture, frontend systems, harness engineering, and forward deployed engineering.">
+<meta property="og:url" content="https://ankit-parekh.org/blog/"><meta property="og:type" content="website">
+<meta name="twitter:title" content="Engineering blog"><meta name="twitter:description" content="Explore practical engineering articles about AI agents, RAG, software architecture, frontend systems, harness engineering, and forward deployed engineering.">
+<meta property="og:image" content="https://ankit-parekh.org/assets/gitbanner.png"><meta property="og:image:alt" content="Ankit Parekh engineering portfolio banner"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ankit-parekh.org/assets/gitbanner.png"><link rel="icon" href="/favicons/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="alternate" type="application/rss+xml" title="Engineering Insights" href="/blog/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="/blog/assets/blog.css"><script src="/blog/assets/theme.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Engineering blog","description":"Explore practical engineering articles about AI agents, RAG, software architecture, frontend systems, harness engineering, and forward deployed engineering.","url":"https://ankit-parekh.org/blog/","isPartOf":{"@type":"Blog","@id":"https://ankit-parekh.org/blog/#blog","name":"Engineering Insights","url":"https://ankit-parekh.org/blog/"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://ankit-parekh.org/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/","name":"Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics"},{"@type":"ListItem","position":2,"url":"https://ankit-parekh.org/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/","name":"Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search"},{"@type":"ListItem","position":3,"url":"https://ankit-parekh.org/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/","name":"Designing Robust Prompt Regression Tests with OpenAI Evals"},{"@type":"ListItem","position":4,"url":"https://ankit-parekh.org/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/","name":"Engineering a Public Retrieval Toolkit: Design Choices, Trade‑offs, and Validation"},{"@type":"ListItem","position":5,"url":"https://ankit-parekh.org/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/","name":"Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents"},{"@type":"ListItem","position":6,"url":"https://ankit-parekh.org/blog/articles/2026-11-28-separate-type-safety-from-accessibility-in-frontend-release-gates/","name":"Separate type safety from accessibility in frontend release gates"}]}}</script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap nav"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">AP<span></span></span>Ankit Parekh</a><nav aria-label="Primary"><a href="/">Portfolio</a><a href="/blog/" aria-current="page">Blog</a><a href="/blog/feed.xml">RSS</a><label class="sr-only" for="theme">Color theme</label><select id="theme" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></nav></div><div class="reading-progress" aria-hidden="true" hidden></div></header>
+<main id="main" class="wrap">
+<section class="hero">
+  <div class="hero-copy"><p class="eyebrow"><span class="signal"></span> Engineering journal / Ankit Parekh</p><h1>Engineering Insights</h1><p class="hero-statement">Build intelligent systems.<br><span class="gradient-text">Engineer for trust.</span></p><p class="lede">A field journal on AI agents, architecture, harnesses and the frontend systems that bring them to life.</p><div class="hero-actions"><a class="primary-button" href="#latest">Explore articles <span aria-hidden="true">↘</span></a><a class="subtle-link" href="/blog/feed.xml">Follow via RSS ↗</a></div></div>
+  <div class="hero-visual" aria-hidden="true"><div class="hero-visual-head"><span><i></i> SYSTEMS / JOURNAL</span><span>01—06</span></div>
+  <svg viewBox="0 0 420 240" fill="none" class="hero-network"><ellipse cx="210" cy="119" rx="167" ry="84" class="orbit" transform="rotate(-22 210 119)"/><ellipse cx="210" cy="119" rx="167" ry="84" class="orbit" transform="rotate(22 210 119)"/><circle cx="210" cy="119" r="94" class="orbit"/><path class="network-wire" d="M210 119 78 55M210 119 342 55M210 119 55 150M210 119 365 150M210 119 139 205M210 119 281 205"/><g class="network-core"><path d="m210 76 39 22v43l-39 23-39-23V98Z" class="network-node"/><path d="m171 98 39 22 39-22m-39 22v44" class="network-wire"/></g><g class="network-sat"><circle cx="78" cy="55" r="11"/><circle cx="342" cy="55" r="11"/><circle cx="55" cy="150" r="9"/><circle cx="365" cy="150" r="9"/><circle cx="139" cy="205" r="11"/><circle cx="281" cy="205" r="11"/></g></svg>
+  <div class="hero-visual-foot"><span>RETRIEVE · EVALUATE · DEPLOY</span><span class="visual-mark">AI</span></div></div>
+</section>
+<div class="journal-strip"><span><strong>6</strong> reviewed articles</span><span><strong>6</strong> engineering disciplines</span><span class="journal-note"><span class="signal"></span> Evidence-led editorial process</span></div>
+
+<section class="browse" id="latest"><div class="section-head"><div><p class="eyebrow">THE KNOWLEDGE BASE</p><h2>Latest articles</h2></div><span class="section-caption">6 articles on this page</span></div>
+<nav class="categories" aria-label="Article categories"><a href="/blog/" aria-current="page">All topics</a><a href="/blog/category/ai-engineering/">AI Engineering <span class="category-count">1</span></a><a href="/blog/category/system-architecture/">System Architecture <span class="category-count">1</span></a><a href="/blog/category/harness-engineering/">Harness Engineering <span class="category-count">1</span></a><a href="/blog/category/frontend-engineering/">Frontend Engineering <span class="category-count">1</span></a><a href="/blog/category/forward-deployed-engineering/">Forward Deployed Engineering <span class="category-count">1</span></a><a href="/blog/category/building-in-public/">Building in Public <span class="category-count">1</span></a></nav>
+
+<div id="search" class="search" hidden><p id="search-label" class="eyebrow">Search the journal</p><div id="pagefind-search" role="search" aria-labelledby="search-label"></div></div>
+
+<div class="cards"><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--system-architecture" aria-hidden="true">
+  <span class="cover-label"><i></i>System Architecture</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <path class="diagram-wire" d="M160 36v27m-88 0h176M72 63v19m176-19v19M160 63v19"/>
+    <rect class="diagram-node" x="116" y="12" width="88" height="31" rx="8"/><rect class="diagram-node" x="34" y="83" width="76" height="37" rx="8"/><rect class="diagram-node" x="122" y="83" width="76" height="37" rx="8"/><rect class="diagram-node" x="210" y="83" width="76" height="37" rx="8"/>
+    <path class="diagram-wire" d="M133 27h54M50 101h44m44 0h44m44 0h44"/><circle class="diagram-dot" cx="160" cy="63" r="5"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 02</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/system-architecture/">System Architecture</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>2 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/">Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics</a></h2><p class="card-summary">An engineering article in the System Architecture series: Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/" aria-label="Read Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--forward-deployed-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>Forward Deployed Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <rect class="diagram-node" x="30" y="52" width="60" height="48" rx="10"/><rect class="diagram-node" x="130" y="52" width="60" height="48" rx="10"/><rect class="diagram-node" x="230" y="52" width="60" height="48" rx="10"/>
+    <path class="diagram-wire" d="M90 76h40m60 0h40m-112-6 8 6-8 6m100-12 8 6-8 6M160 52V27h100v25M60 100v25h100v-25"/><circle class="diagram-dot" cx="160" cy="27" r="5"/><circle class="diagram-dot" cx="60" cy="125" r="5"/><path class="diagram-wire" d="m48 76 9 9 16-18m74 9 9 9 16-18m75 9 9 9 16-18"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 05</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/forward-deployed-engineering/">Forward Deployed Engineering</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>3 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/">Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search</a></h2><p class="card-summary">A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/" aria-label="Read Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--harness-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>Harness Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <rect class="diagram-halo" x="40" y="19" width="240" height="114" rx="15"/><rect class="diagram-node" x="58" y="39" width="204" height="76" rx="11"/>
+    <path class="diagram-wire" d="M90 78h34l14-22 25 44 20-37 14 15h33M78 30h22m10 0h15"/><circle class="diagram-dot" cx="90" cy="78" r="5"/><circle class="diagram-dot" cx="230" cy="78" r="5"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 03</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/harness-engineering/">Harness Engineering</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>2 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/">Designing Robust Prompt Regression Tests with OpenAI Evals</a></h2><p class="card-summary">A practical guide to building reliable prompt regression suites, covering configuration, provider selection, error handling, and a validation checklist.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/" aria-label="Read Designing Robust Prompt Regression Tests with OpenAI Evals">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--building-in-public" aria-hidden="true">
+  <span class="cover-label"><i></i>Building in Public</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <path class="diagram-wire" d="M100 26v100M100 54c0 35 120 5 120 47M220 24v77"/><circle class="diagram-node" cx="100" cy="26" r="10"/><circle class="diagram-node" cx="100" cy="76" r="10"/><circle class="diagram-node" cx="100" cy="126" r="10"/><circle class="diagram-node" cx="220" cy="24" r="10"/><circle class="diagram-node" cx="220" cy="101" r="10"/><circle class="diagram-halo" cx="100" cy="76" r="25"/><circle class="diagram-halo" cx="220" cy="101" r="25"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 06</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/building-in-public/">Building in Public</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>2 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/">Engineering a Public Retrieval Toolkit: Design Choices, Trade‑offs, and Validation</a></h2><p class="card-summary">An overview of the engineering decisions behind a public retrieval toolkit, covering architecture, data handling, failure mitigation, and a practical validation checklist.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-engineering-a-public-retrieval-toolkit-design-choices-trade-offs-and-validation/" aria-label="Read Engineering a Public Retrieval Toolkit: Design Choices, Trade‑offs, and Validation">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--ai-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>AI Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <path class="diagram-wire" d="M160 76 60 28M160 76 60 124M160 76 260 28M160 76 260 124M60 28V124M260 28V124"/>
+    <circle class="diagram-halo" cx="160" cy="76" r="54"/><circle class="diagram-halo" cx="160" cy="76" r="40"/>
+    <path class="diagram-node" d="M160 43 189 60V92L160 109 131 92V60Z"/><path class="diagram-wire" d="m131 60 29 16 29-16M160 76v33"/>
+    <circle class="diagram-dot" cx="60" cy="28" r="8"/><circle class="diagram-dot" cx="60" cy="124" r="8"/><circle class="diagram-dot" cx="260" cy="28" r="8"/><circle class="diagram-dot" cx="260" cy="124" r="8"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 01</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/ai-engineering/">AI Engineering</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>3 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/">Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents</a></h2><p class="card-summary">A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/" aria-label="Read Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-separate-type-safety-from-accessibility-in-frontend-release-gates/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--frontend-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>Frontend Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <rect class="diagram-node" x="49" y="19" width="222" height="114" rx="12"/><path class="diagram-wire" d="M49 45h222M107 45v88"/><circle class="diagram-dot" cx="65" cy="32" r="3"/><circle class="diagram-dot" cx="77" cy="32" r="3"/><circle class="diagram-dot" cx="89" cy="32" r="3"/>
+    <rect class="diagram-halo" x="120" y="59" width="136" height="23" rx="6"/><rect class="diagram-halo" x="120" y="93" width="61" height="26" rx="6"/><rect class="diagram-halo" x="193" y="93" width="63" height="26" rx="6"/><path class="diagram-wire" d="M62 62h32M62 78h24M62 94h30"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 04</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/frontend-engineering/">Frontend Engineering</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>3 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-separate-type-safety-from-accessibility-in-frontend-release-gates/">Separate type safety from accessibility in frontend release gates</a></h2><p class="card-summary">Design distinct checks for typed component contracts and rendered accessibility, with an illustrative release workflow and explicit manual review.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-separate-type-safety-from-accessibility-in-frontend-release-gates/" aria-label="Read Separate type safety from accessibility in frontend release gates">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article></div>
+
+<nav class="pages" aria-label="Pagination"></nav></section>
 </main>
-<footer class="wrap footer"><p>Engineering Insights · AI-assisted articles, subject to editorial review.</p><a href="/blog/">All articles</a></footer>
+<footer class="wrap footer"><div><a class="brand" href="/">Ankit Parekh</a><p>Engineering insights · AI-assisted, editorially reviewed.</p></div><nav aria-label="Footer"><a href="/blog/">All articles</a><a href="/blog/feed.xml">RSS feed</a><a href="/">Portfolio ↗</a></nav></footer>
 <script src="/blog/assets/ui.js" defer></script></body></html>
