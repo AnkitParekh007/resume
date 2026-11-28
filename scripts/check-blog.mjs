@@ -38,7 +38,7 @@ assert.match(feed,/<rss\b/);
 for(const item of feed.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>[\s\S]*?<\/item>/g)) assert.ok(urls.has(item[1]), 'RSS item not in sitemap');
 if(articles.length) assert.ok(existsSync('blog/pagefind/pagefind-entry.json'),'Missing static search index');
 assert.match(readFileSync('index.html','utf8'),/href="\/blog\/"/);
-assert.match(readFileSync('open-source-projects.html','utf8'),/href="\/blog\/"/);
+assert.match(readFileSync('open-source-projects/index.html','utf8'),/href="\/blog\/"/);
 assert.ok(readFileSync('robots.txt','utf8').includes('Sitemap: '+origin+'/blog/sitemap.xml'));
 assert.ok(readFileSync('sitemap.xml','utf8').includes('<loc>'+origin+'/blog/</loc>'));
 console.log('PASS blog publication boundary, '+categories.length+' categories, '+articles.length+' reviewed articles, SEO and navigation');

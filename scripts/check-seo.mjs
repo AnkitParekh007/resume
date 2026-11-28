@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const base = 'https://ankit-parekh.org/';
 const pages = [
   { file: 'index.html', url: base },
-  { file: 'open-source-projects.html', url: base + 'open-source-projects.html' },
+  { file: 'open-source-projects/index.html', url: base + 'open-source-projects/' },
 ];
 const sitemap = readFileSync('sitemap.xml', 'utf8');
 const robots = readFileSync('robots.txt', 'utf8');
@@ -45,11 +45,21 @@ for (const {file, url} of pages) {
   console.log('PASS', file, '—', title);
 }
 const home = readFileSync('index.html', 'utf8');
-const projects = readFileSync('open-source-projects.html', 'utf8');
-assert.match(home, /href="\/open-source-projects\.html"/);
-assert.match(home, /location\.replace\('\/open-source-projects\.html'/);
+const projects = readFileSync('open-source-projects/index.html', 'utf8');
+assert.match(home, /href="\/open-source-projects\/"/);
+assert.match(home, /location\.replace\('\/open-source-projects\/'/);
 assert.ok(!home.includes('id="open-source-projects" hidden'), 'homepage should not ship hidden gallery HTML');
 assert.match(projects, /id="featured"/);
+assert.ok(!sitemap.includes('/open-source-projects.html'), 'legacy URL must not be in sitemap');
+const legacy = readFileSync('open-source-projects.html', 'utf8');
+assert.ok(legacy.includes("location.replace('/open-source-projects/' + location.search + location.hash)"));
+assert.ok(legacy.includes('<link rel="canonical" href="'+base+'open-source-projects/">'));
+for (const html of [home, projects]) {
+  assert.ok(html.includes('href="/css/site-header.css"'));
+  assert.ok(html.includes('src="/js/site-theme.js"'));
+  assert.equal((html.match(/data-site-theme type="button"/g)||[]).length, 1);
+  assert.ok(html.includes('<span class="brand-mark" aria-hidden="true">AP<span></span></span>'));
+}
 assert.equal((projects.match(/<article class="project"/g) || []).length, 8, 'all 8 projects must remain');
 console.log('PASS sitemap, robots, social metadata, structured data, internal links and project gallery');
 

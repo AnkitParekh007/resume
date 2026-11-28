@@ -1,0 +1,12 @@
+/* Shared portfolio brand and theme control. */
+.site-brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.site-brand .brand-mark { display: inline-grid; place-items: center; position: relative; width: 38px; height: 38px; border-radius: 11px; flex: none; background: linear-gradient(135deg,#4f46e5,#7c3aed); color: white; font: 700 12px var(--mono); box-shadow: 0 6px 18px var(--glow1,var(--glow-1,rgba(99,102,241,.2))); }
+.site-brand .brand-mark span { position: absolute; width: 5px; height: 5px; right: 5px; top: 5px; background: #67e8f9; border-radius: 50%; }
+.btn-theme { display: grid; place-items: center; box-sizing: border-box; flex: none; width: 36px; height: 36px; padding: 0; background: none; color: var(--ink); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
+.btn-theme span { display: grid; }
+.btn-theme span[hidden] { display: none; }
+.btn-theme:hover { border-color: var(--ink); }
+.btn-theme:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+@media (max-width: 680px) {
+  .site-brand .brand-mark, .btn-theme { width: 32px; height: 32px; }
+}
