@@ -28,6 +28,7 @@ jobs:
           node scripts/check-seo.mjs
           node scripts/check-blog.mjs
           node scripts/apply-blog-chrome.mjs --check
+          node scripts/optimize-blog-seo.mjs --check
           node --test scripts/check-site-theme.mjs
 
   build:
@@ -66,6 +67,7 @@ jobs:
           cp index.html open-source-projects.html privacy.html robots.txt sitemap.xml CNAME AnkitParekh_Resume.pdf AnkitParekh_Resume.docx _site/
           cp -R assets css favicons img js blog open-source-projects _site/
           node scripts/apply-blog-chrome.mjs _site
+          node scripts/optimize-blog-seo.mjs _site
           cp .nojekyll _site/.nojekyll
           test -s _site/index.html
           test -s _site/robots.txt
