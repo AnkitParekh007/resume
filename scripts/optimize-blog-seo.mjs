@@ -47,6 +47,8 @@ function optimize(input, path) {
   } else {
     assert.equal(data.url,canonical,path+': collection URL');
     if(path==='blog/index.html')title='AI & Software Engineering Blog | Ankit Parekh';
+    const page=path.match(/^blog\/page\/(\d+)\/index\.html$/);
+    if(page){title='Engineering Blog — Page '+page[1]+' | Ankit Parekh';description='Browse page '+page[1]+' of Engineering Insights: articles on AI engineering, architecture, harnesses, frontend systems and forward deployed engineering.';data.description=description;}
   }
   assert.ok(!titles.has(title),path+': duplicate title');titles.add(title);
   assert.ok(!descriptions.has(description),path+': duplicate description');descriptions.add(description);
