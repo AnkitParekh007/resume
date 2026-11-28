@@ -1,44 +1,112 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents | Engineering Insights</title><meta name="description" content="A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents | Engineering Insights | Ankit Parekh</title><meta name="description" content="A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.">
 <link rel="canonical" href="https://ankit-parekh.org/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/">
-<meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:title" content="Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents | Engineering Insights"><meta property="og:description" content="A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.">
+<meta name="robots" content="index,follow,max-image-preview:large"><meta name="color-scheme" content="light dark">
+<meta property="og:site_name" content="Ankit Parekh · Engineering Insights"><meta property="og:title" content="Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents | Engineering Insights"><meta property="og:description" content="A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.">
 <meta property="og:url" content="https://ankit-parekh.org/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/"><meta property="og:type" content="article">
-<meta name="twitter:card" content="summary"><link rel="alternate" type="application/rss+xml" title="Engineering Insights" href="/blog/feed.xml">
+<meta name="twitter:title" content="Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents"><meta name="twitter:description" content="A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.">
+<meta property="og:image" content="https://ankit-parekh.org/assets/gitbanner.png"><meta property="og:image:alt" content="Ankit Parekh engineering portfolio banner"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ankit-parekh.org/assets/gitbanner.png"><link rel="icon" href="/favicons/favicon-32x32.png" sizes="32x32" type="image/png">
+<link rel="alternate" type="application/rss+xml" title="Engineering Insights" href="/blog/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
 <link rel="stylesheet" href="/blog/assets/blog.css"><script src="/blog/assets/theme.js"></script>
 <meta property="article:published_time" content="2026-11-28"><meta property="article:section" content="AI Engineering">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents","description":"A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.","datePublished":"2026-11-28","url":"https://ankit-parekh.org/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/","publisher":{"@type":"Person","name":"Ankit Parekh"}}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","@id":"https://ankit-parekh.org/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/#article","headline":"Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents","description":"A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.","datePublished":"2026-11-28","url":"https://ankit-parekh.org/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/","mainEntityOfPage":"https://ankit-parekh.org/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/","articleSection":"AI Engineering","inLanguage":"en","timeRequired":"PT3M","publisher":{"@type":"Person","@id":"https://ankit-parekh.org/#person","name":"Ankit Parekh","url":"https://ankit-parekh.org/"},"editor":{"@type":"Person","@id":"https://ankit-parekh.org/#person","name":"Ankit Parekh","url":"https://ankit-parekh.org/"},"isPartOf":{"@type":"Blog","@id":"https://ankit-parekh.org/blog/#blog","name":"Engineering Insights","url":"https://ankit-parekh.org/blog/"},"image":"https://ankit-parekh.org/assets/gitbanner.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Engineering Insights","item":"https://ankit-parekh.org/blog/"},{"@type":"ListItem","position":2,"name":"AI Engineering","item":"https://ankit-parekh.org/blog/category/ai-engineering/"},{"@type":"ListItem","position":3,"name":"Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents","item":"https://ankit-parekh.org/blog/articles/2026-11-28-grounded-research-with-human-in-the-loop-tool-control-for-reliable-ai-agents/"}]}]}</script></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap nav"><a class="brand" href="/">Ankit Parekh</a><nav aria-label="Primary"><a href="/">Portfolio</a><a href="/blog/" aria-current="page">Blog</a><a href="/blog/feed.xml">RSS</a><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></nav></div></header>
+<header class="top"><div class="wrap nav"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">AP<span></span></span>Ankit Parekh</a><nav aria-label="Primary"><a href="/">Portfolio</a><a href="/blog/">Blog</a><a href="/blog/feed.xml">RSS</a><label class="sr-only" for="theme">Color theme</label><select id="theme" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></nav></div><div class="reading-progress" aria-hidden="true" hidden></div></header>
 <main id="main" class="wrap">
-<article class="article" data-pagefind-body><a href="/blog/">← All articles</a>
-<p class="eyebrow"><a href="/blog/category/ai-engineering/">AI Engineering</a> · <time datetime="2026-11-28">2026-11-28</time> · 3 min read</p>
-<h1>Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents</h1><p class="lede">A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.</p>
-<p class="notice">AI-assisted editorial content. Reviewed before publication.</p>
-<div class="prose"><h2>Problem Statement: Unchecked Tool Use Undermines Trust</h2>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/blog/">Engineering Insights</a><span aria-hidden="true">/</span><a href="/blog/category/ai-engineering/">AI Engineering</a><span aria-hidden="true">/</span><span aria-current="page">Article</span></nav>
+<article class="article" data-pagefind-body>
+<header class="article-hero"><div class="article-heading"><p class="eyebrow"><a href="/blog/category/ai-engineering/">AI Engineering</a><span class="meta-dot">·</span><span>FIELD NOTES</span></p>
+<h1 data-pagefind-meta="title">Grounded Research with Human‑In‑the‑Loop Tool Control for Reliable AI Agents</h1><p class="lede">A practical guide to designing AI agents that combine domain‑specific research, tool invocation limits, and human oversight to keep outputs trustworthy and controllable.</p>
+<div class="byline"><span class="brand-mark" aria-hidden="true">AP<span></span></span><div><a href="/">Ankit Parekh</a><div class="section-caption"><time datetime="2026-11-28">28 Nov 2026</time> · 3 min read</div></div><button class="share-button" type="button" hidden>Copy article link</button><span class="sr-only" id="share-status" role="status"></span></div></div>
+<div class="cover cover--ai-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>AI Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <path class="diagram-wire" d="M160 76 60 28M160 76 60 124M160 76 260 28M160 76 260 124M60 28V124M260 28V124"/>
+    <circle class="diagram-halo" cx="160" cy="76" r="54"/><circle class="diagram-halo" cx="160" cy="76" r="40"/>
+    <path class="diagram-node" d="M160 43 189 60V92L160 109 131 92V60Z"/><path class="diagram-wire" d="m131 60 29 16 29-16M160 76v33"/>
+    <circle class="diagram-dot" cx="60" cy="28" r="8"/><circle class="diagram-dot" cx="60" cy="124" r="8"/><circle class="diagram-dot" cx="260" cy="28" r="8"/><circle class="diagram-dot" cx="260" cy="124" r="8"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 01</span>
+</div>
+</header>
+<div class="reading-layout"><aside class="article-aside" data-pagefind-ignore><nav class="toc" aria-label="Article contents"><p class="eyebrow">ON THIS PAGE</p><ol><li><a href="#section-0">Problem Statement: Unchecked Tool Use Undermines Trust</a></li><li><a href="#section-9">Design Choice: Structured Tool Registry with Human‑Gate</a></li><li><a href="#section-18">Trade‑offs and Failure Handling</a></li><li><a href="#section-27">Illustrative Example: Domain‑Specific Research Agent</a></li><li><a href="#section-36">Validation Checklist for Grounded Research Pipelines</a></li><li><a href="#section-46">References</a></li></ol></nav><a class="back-link" href="/blog/">← All articles</a></aside>
+<div class="reading-column"><p class="notice"><strong>Editorial note.</strong> AI-assisted editorial content. Reviewed before publication.</p><div class="prose"><h2 id="section-0">Problem Statement: Unchecked Tool Use Undermines Trust</h2>
 <p>AI agents that can call external tools (search, code execution, data fetch) risk producing hallucinated or harmful results when tool outputs are taken at face value. In high‑stakes domains—legal, medical, or financial—unvetted tool calls can propagate errors or violate policy.</p>
 <p>The engineering challenge is to create a bounded workflow where the agent can request tool use, but a human operator retains the final say to approve or deny each invocation. This keeps the system grounded in verified evidence while preserving the productivity gains of automation.</p>
-<h2>Design Choice: Structured Tool Registry with Human‑Gate</h2>
+<h2 id="section-9">Design Choice: Structured Tool Registry with Human‑Gate</h2>
 <p>Define each external capability as a named tool entry containing a unique identifier, an optional display title, and a concise description of its function. The registry is static and reviewed by security teams, ensuring only vetted services are exposed to the model.</p>
 <p>When the model generates a tool request, the system extracts the <code>name</code> field and presents the request to a human operator. The operator can approve, modify, or reject the call. Approved calls are executed, and the result is fed back to the model for further reasoning.</p>
-<h2>Trade‑offs and Failure Handling</h2>
+<h2 id="section-18">Trade‑offs and Failure Handling</h2>
 <p>Allowing human approval adds latency, which may be acceptable for batch or research tasks but problematic for real‑time user interactions. To mitigate delay, teams can implement a priority queue that batches low‑risk requests for rapid review.</p>
 <p>If a human denies a request, the agent must gracefully handle the denial. A recommended pattern is to generate a fallback explanation that cites the lack of tool access and suggests alternative, tool‑free reasoning paths. This prevents the model from silently ignoring the denial and producing unsupported statements.</p>
-<h2>Illustrative Example: Domain‑Specific Research Agent</h2>
+<h2 id="section-27">Illustrative Example: Domain‑Specific Research Agent</h2>
 <p>Illustrative: An agent tasked with producing a 2,000‑word research report on renewable energy policy first queries a &quot;research&quot; tool that aggregates scholarly sources. The request includes the tool name, a brief description, and the query string. A human reviewer sees the request, verifies that the tool is authorized, and clicks Approve. The tool returns a list of PDFs, which the agent summarizes and incorporates into the draft.</p>
 <p>If the reviewer denies the request—perhaps because the source is behind a paywall—the agent switches to a “knowledge‑base only” mode, citing only internal documents and explicitly noting the limitation.</p>
-<h2>Validation Checklist for Grounded Research Pipelines</h2>
+<h2 id="section-36">Validation Checklist for Grounded Research Pipelines</h2>
 <ol>
 <li>Verify that every external capability is listed in the tool registry with a unique <code>name</code> and clear <code>description</code>. 2. Confirm that the request‑approval UI logs the operator’s decision and timestamps for auditability. 3. Test denial handling by forcing a reject and ensuring the agent produces a graceful fallback response. 4. Measure end‑to‑end latency for approved requests and compare against service‑level targets. 5. Conduct a periodic review of tool usage logs to detect patterns of unnecessary calls that could be eliminated.</li>
 </ol>
-<h2>References</h2>
+<h2 id="section-46">References</h2>
 <ul>
 <li><a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/fdc75bd0668db05f5b43e4fc76c2e5aa54296a42/docs/specification/2026-07-28/server/tools.mdx">ai-mcp</a></li>
 <li><a href="https://github.com/assafelovic/gpt-researcher/blob/9d39a2f86d55e264f69dfeff2365f27fad3c1144/docs/docs/gpt-researcher/getting-started/introduction.md">ai-research</a></li>
 </ul>
-</div></article>
-<section class="related"><h2>More in AI Engineering</h2><ul></ul></section>
+</div></div></div></article>
+<section class="related"><div class="section-head"><div><p class="eyebrow">CONTINUE EXPLORING</p><h2>Related engineering insights</h2></div><a href="/blog/">All articles ↗</a></div>
+
+<div class="cards"><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--system-architecture" aria-hidden="true">
+  <span class="cover-label"><i></i>System Architecture</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <path class="diagram-wire" d="M160 36v27m-88 0h176M72 63v19m176-19v19M160 63v19"/>
+    <rect class="diagram-node" x="116" y="12" width="88" height="31" rx="8"/><rect class="diagram-node" x="34" y="83" width="76" height="37" rx="8"/><rect class="diagram-node" x="122" y="83" width="76" height="37" rx="8"/><rect class="diagram-node" x="210" y="83" width="76" height="37" rx="8"/>
+    <path class="diagram-wire" d="M133 27h54M50 101h44m44 0h44m44 0h44"/><circle class="diagram-dot" cx="160" cy="63" r="5"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 02</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/system-architecture/">System Architecture</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>2 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/">Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics</a></h2><p class="card-summary">An engineering article in the System Architecture series: Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-balancing-pull-based-prometheus-scraping-with-pushgateway-for-batch-job-metrics/" aria-label="Read Balancing Pull‑Based Prometheus Scraping with Pushgateway for Batch Job Metrics">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--forward-deployed-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>Forward Deployed Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <rect class="diagram-node" x="30" y="52" width="60" height="48" rx="10"/><rect class="diagram-node" x="130" y="52" width="60" height="48" rx="10"/><rect class="diagram-node" x="230" y="52" width="60" height="48" rx="10"/>
+    <path class="diagram-wire" d="M90 76h40m60 0h40m-112-6 8 6-8 6m100-12 8 6-8 6M160 52V27h100v25M60 100v25h100v-25"/><circle class="diagram-dot" cx="160" cy="27" r="5"/><circle class="diagram-dot" cx="60" cy="125" r="5"/><path class="diagram-wire" d="m48 76 9 9 16-18m74 9 9 9 16-18m75 9 9 9 16-18"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 05</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/forward-deployed-engineering/">Forward Deployed Engineering</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>3 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/">Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search</a></h2><p class="card-summary">A practical guide for engineers to design, configure, and validate a secure Azure‑based RAG application that serves ChatGPT‑style answers over private documents.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-deploying-a-retrieval-augmented-generation-service-on-azure-openai-and-ai-search/" aria-label="Read Deploying a Retrieval‑Augmented Generation Service on Azure OpenAI and AI Search">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article><article class="card">
+<a class="card-cover-link" href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/" tabindex="-1" aria-hidden="true">
+<div class="cover cover--harness-engineering" aria-hidden="true">
+  <span class="cover-label"><i></i>Harness Engineering</span>
+  <svg class="cover-diagram" viewBox="0 0 320 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+    
+    <rect class="diagram-halo" x="40" y="19" width="240" height="114" rx="15"/><rect class="diagram-node" x="58" y="39" width="204" height="76" rx="11"/>
+    <path class="diagram-wire" d="M90 78h34l14-22 25 44 20-37 14 15h33M78 30h22m10 0h15"/><circle class="diagram-dot" cx="90" cy="78" r="5"/><circle class="diagram-dot" cx="230" cy="78" r="5"/>
+    
+  </svg><span class="cover-index">FIELD NOTES / 03</span>
+</div>
+</a>
+<div class="card-content"><p class="eyebrow card-meta"><a href="/blog/category/harness-engineering/">Harness Engineering</a><span class="meta-dot">·</span><time datetime="2026-11-28">28 Nov 2026</time><span class="meta-dot">·</span><span>2 min</span></p>
+<h2><a href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/">Designing Robust Prompt Regression Tests with OpenAI Evals</a></h2><p class="card-summary">A practical guide to building reliable prompt regression suites, covering configuration, provider selection, error handling, and a validation checklist.</p>
+<div class="card-foot"><span class="review-mark"><span aria-hidden="true">✓</span> Reviewed</span><a class="read" href="/blog/articles/2026-11-28-designing-robust-prompt-regression-tests-with-openai-evals/" aria-label="Read Designing Robust Prompt Regression Tests with OpenAI Evals">Read article <span aria-hidden="true">↗</span></a></div></div>
+</article></div>
+</section>
 </main>
-<footer class="wrap footer"><p>Engineering Insights · AI-assisted articles, subject to editorial review.</p><a href="/blog/">All articles</a></footer>
+<footer class="wrap footer"><div><a class="brand" href="/">Ankit Parekh</a><p>Engineering insights · AI-assisted, editorially reviewed.</p></div><nav aria-label="Footer"><a href="/blog/">All articles</a><a href="/blog/feed.xml">RSS feed</a><a href="/">Portfolio ↗</a></nav></footer>
 <script src="/blog/assets/ui.js" defer></script></body></html>
