@@ -46,6 +46,12 @@ for (const {file, url} of pages) {
 }
 const home = readFileSync('index.html', 'utf8');
 const projects = readFileSync('open-source-projects/index.html', 'utf8');
+assert.match(home, /<h1 class="hi">[^<]*<b>Ankit Parekh<\/b>/);
+assert.match(home, /"@type":"ProfilePage"/);
+assert.match(home, /sizes="192x192"/);
+assert.match(projects, /sizes="192x192"/);
+assert.ok(home.includes('href="/blog/feed.xml"'), 'RSS discovery missing');
+assert.ok(projects.includes('href="/blog/feed.xml"'), 'RSS discovery missing');
 assert.match(home, /href="\/open-source-projects\/"/);
 assert.match(home, /location\.replace\('\/open-source-projects\/'/);
 assert.ok(!home.includes('id="open-source-projects" hidden'), 'homepage should not ship hidden gallery HTML');
