@@ -23,3 +23,18 @@ The integration deliberately does not send form input, prompt text, email addres
 
 ## Reporting and synthetic checks
 Use GA4 Reports/Explorations for visits and conversions (mark only appropriate events as key events), Search Console for actual Google impressions/clicks, and Clarity for masked UX insights. Synthetic reports are generated locally or in the repository's scheduled CI workflow and are explicitly labeled, never mixed with real analytics. Lighthouse scores are lab estimates, not field Core Web Vitals.
+
+### Local read-only search and visitor report
+Enable the Search Console API and Google Analytics Data API in a Google Cloud project, create a service account, grant it restricted access in Search Console and Viewer access in GA4. Keep its JSON key outside this repository. Run locally:
+
+```sh
+export GOOGLE_APPLICATION_CREDENTIALS=/absolute/private/path/key.json
+export GSC_SITE_URL=sc-domain:ankit-parekh.org
+export GA4_PROPERTY_ID=123456789 # numeric property ID, not G- measurement ID
+node scripts/real-visitor-report.mjs "$HOME/portfolio-visitor-report.json"
+```
+
+The report uses read-only scopes, a delayed 29-day inclusive window, and records per-provider errors instead of inventing zero data. It creates a new private JSON file only. Do not commit reports or service account credentials. Clarity insights remain in Clarity's dashboard; no Clarity export API is configured.
+
+### Synthetic dashboard
+The daily and PR workflow **Portfolio visitor intelligence (synthetic)** tests 14 desktop/mobile journey steps using Playwright with external requests blocked. Lighthouse audits three loopback pages and publishes a GitHub Actions job summary and JSON artifacts. It does not visit Google or the live production domain. Lighthouse may load public fonts or images; no analytics are configured in its staging copy. Lab scores do not imply field performance. No score threshold is imposed until a baseline is established.

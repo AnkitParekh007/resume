@@ -1,0 +1,33 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+const base='http://127.0.0.1:8765';
+const root=process.argv[2]||'_site', output=process.argv[3]||'visitor-reports';
+mkdirSync(output,{recursive:true});
+const results=[];
+const blog=readFileSync(join(root,'blog/index.html'),'utf8');
+const article=blog.match(/href="(\/blog\/articles\/[^"]+\/)"/)?.[1];
+assert.ok(article,'No published article');
+const browser=await chromium.launch({headless:true});
+try{
+ for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){
+  const context=await browser.newContext({viewport,acceptDownloads:true});
+  // Allow only loopback. No external analytics, forms, external navigation or search engine requests.
+  await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+  const page=await context.newPage();
+  const step=async(label,fn)=>{const start=Date.now();try{await fn();results.push({device:name,step:label,status:'pass',ms:Date.now()-start});}catch(e){results.push({device:name,step:label,status:'fail',error:String(e.message).slice(0,250)});}};
+  const go=async path=>{const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.ok(response?.ok(),path+' failed');await page.locator('h1').first().waitFor({state:'visible'});};
+  await step('portfolio and stable heading',async()=>{await go('/');assert.match(await page.locator('h1').innerText(),/Ankit Parekh/);assert.equal(await page.locator('.analytics-notice').count(),0);});
+  await step('theme toggle persists',async()=>{await go('/');const before=await page.locator('html').getAttribute('data-theme');await page.locator('[data-site-theme]').click();const after=await page.locator('html').getAttribute('data-theme');assert.notEqual(before,after);await go('/open-source-projects/');assert.equal(await page.locator('html').getAttribute('data-theme'),after);});
+  await step('projects via navigation',async()=>{await go('/');await page.locator('a.oss-nav').click();await page.waitForURL(base+'/open-source-projects/');assert.equal(await page.locator('article.project').count(),8);assert.equal(await page.getByText('Skip to projects',{exact:true}).count(),0);});
+  await step('blog via navigation',async()=>{await page.locator('nav[aria-label="Portfolio navigation"] a[href="/blog/"]').click();await page.waitForURL(base+'/blog/');assert.equal(await page.locator('h1').innerText(),'Engineering Insights');});
+  await step('article navigation and scroll',async()=>{await go('/blog/');await page.locator('a[href="'+article+'"]').first().click();await page.waitForURL(base+article);assert.ok(await page.locator('.prose p').count()>0);await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));});
+  await step('resume PDF available',async()=>{const response=await context.request.get(base+'/AnkitParekh_Resume.pdf');assert.ok(response.ok());assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');});
+  await step('privacy controls reachable and disabled locally',async()=>{await go('/privacy.html');await page.locator('[data-analytics-settings]').click();await page.locator('.analytics-dialog').waitFor({state:'visible'});assert.ok(await page.locator('[name=ga]').isDisabled());assert.ok(await page.locator('[name=clarity]').isDisabled());await page.locator('[data-choice=reject]').click();});
+  await context.close();
+ }
+}finally{await browser.close();}
+writeFileSync(join(output,'journeys.json'),JSON.stringify({kind:'synthetic-loopback-only',results},null,2));
+for(const result of results)console.log(result.status.toUpperCase(),result.device,result.step,result.error||'');
+assert.ok(results.every(x=>x.status==='pass'),'Synthetic journey failed');

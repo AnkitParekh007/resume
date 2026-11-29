@@ -1,0 +1,58 @@
+name: Portfolio visitor intelligence (synthetic)
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: visitor-intelligence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Stage isolated site
+        run: |
+          mkdir -p _site visitor-reports
+          cp index.html privacy.html sitemap.xml open-source-projects.html _site/
+          cp -R css js blog open-source-projects assets favicons img _site/
+          python -m pip install --disable-pip-version-check python-docx reportlab pypdf
+          python scripts/build-fde-resumes.py
+          cp AnkitParekh_Resume.pdf AnkitParekh_Resume.docx _site/
+          node scripts/apply-blog-chrome.mjs _site
+          node scripts/optimize-blog-seo.mjs _site
+          node scripts/check-search-appearance.mjs _site
+          node scripts/stage-analytics.mjs _site
+      - name: Install browser tooling
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 lighthouse@12.8.2
+          npx --no-install playwright install --with-deps chromium
+      - name: Start local server
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory _site > "$RUNNER_TEMP/portfolio-server.log" 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Test desktop and mobile visitor journeys
+        run: node scripts/visitor-journeys.mjs _site visitor-reports
+      - name: Lighthouse baseline (local lab only)
+        if: always()
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
+          for route in home projects blog; do
+            case "$route" in home) path=/;; projects) path=/open-source-projects/;; blog) path=/blog/;; esac
+            npx --no-install lighthouse "http://127.0.0.1:8765$path" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="visitor-reports/lighthouse-$route.json" --quiet
+          done
+          node scripts/summarize-visitor-reports.mjs visitor-reports >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload synthetic reports only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-visitor-intelligence
+          path: visitor-reports/
+          retention-days: 14
