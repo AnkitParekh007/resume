@@ -24,7 +24,8 @@ function optimize(input, path) {
   let title=clean(oldTitle), description=clean(oldDescription);
   const script=out.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(script,path+': JSON-LD missing');
-  const data=JSON.parse(script[1]);
+  let data=JSON.parse(script[1]);
+  const collection=data['@type']==='CollectionPage'?data:data['@graph']?.find(x=>x['@type']==='CollectionPage');
   if(article){
     const post=data['@graph']?.find(x=>x['@type']==='BlogPosting');
     assert.ok(post&&post.headline&&post.datePublished&&post.editor?.['@id']===origin+'/#person',path+': incomplete article metadata');
@@ -43,12 +44,28 @@ function optimize(input, path) {
     post.description=description;
     // The shared portfolio banner is not an article-specific illustration.
     if(post.image===origin+'/assets/gitbanner.png')delete post.image;
-    assert.ok(data['@graph'].some(x=>x['@type']==='BreadcrumbList'),path+': missing breadcrumbs');
+    const breadcrumb=data['@graph'].find(x=>x['@type']==='BreadcrumbList');
+    assert.ok(breadcrumb,path+': missing breadcrumbs');
+    if(breadcrumb.itemListElement[0]?.item!==origin+'/')breadcrumb.itemListElement.unshift({'@type':'ListItem',name:'Portfolio',item:origin+'/'});
+    breadcrumb.itemListElement.forEach((item,i)=>{item.position=i+1;if(item.item===origin+'/blog/')item.name='Engineering Insights';});
+    if(post.isPartOf?.['@type']==='Blog')post.isPartOf.isPartOf={'@id':origin+'/#website'};
   } else {
-    assert.equal(data.url,canonical,path+': collection URL');
-    if(path==='blog/index.html')title='AI & Software Engineering Blog | Ankit Parekh';
+    assert.equal(collection?.url,canonical,path+': collection URL');
+    if(path==='blog/index.html'){
+      title='Engineering Insights | AI & Software Engineering | Ankit Parekh';
+      description='AI engineering, system architecture and technical articles by Ankit Parekh, covering agents, RAG, frontend systems, harnesses and forward deployed engineering.';
+      collection.name='Engineering Insights';
+    }
     const page=path.match(/^blog\/page\/(\d+)\/index\.html$/);
-    if(page){title='Engineering Blog — Page '+page[1]+' | Ankit Parekh';description='Browse page '+page[1]+' of Engineering Insights: articles on AI engineering, architecture, harnesses, frontend systems and forward deployed engineering.';data.description=description;}
+    if(page){title='Engineering Blog — Page '+page[1]+' | Ankit Parekh';description='Browse page '+page[1]+' of Engineering Insights: articles on AI engineering, architecture, harnesses, frontend systems and forward deployed engineering.';collection.description=description;}
+    collection.description=description;
+    collection['@id']=canonical+'#webpage';
+    collection.isPartOf={'@id':origin+'/blog/#blog'};
+    collection.breadcrumb={'@id':canonical+'#breadcrumb'};
+    const crumbs=[{name:'Portfolio',item:origin+'/'},{name:'Engineering Insights',item:origin+'/blog/'}];
+    if(canonical!==origin+'/blog/')crumbs.push({name:collection.name,item:canonical});
+    const {'@context':context,...node}=collection;
+    data={'@context':context||'https://schema.org','@graph':[node,{'@type':'Blog','@id':origin+'/blog/#blog',name:'Engineering Insights',url:origin+'/blog/',isPartOf:{'@id':origin+'/#website'},publisher:{'@id':origin+'/#person'}},{'@type':'BreadcrumbList','@id':canonical+'#breadcrumb',itemListElement:crumbs.map((crumb,i)=>({'@type':'ListItem',position:i+1,...crumb}))}]};
   }
   assert.ok(!titles.has(title),path+': duplicate title');titles.add(title);
   assert.ok(!descriptions.has(description),path+': duplicate description');descriptions.add(description);
@@ -66,9 +83,13 @@ function optimize(input, path) {
   out=out.replace(script[0],()=>'<script type="application/ld+json">'+JSON.stringify(data).replace(/</g,'\\u003c')+'</script>');
   const icon='<link rel="icon" type="image/png" sizes="192x192" href="/favicons/android-chrome-192x192.png">';
   if(!out.includes(icon))out=out.replace('</head>',icon+'</head>');
-  const projects='<a href="/open-source-projects/">Projects</a>';
+  const projects='<a href="/open-source-projects/">Open Source Projects</a>';
+  out=out.replace('<a href="/open-source-projects/">Projects</a>',projects);
   if(!out.includes(projects))out=out.replace('<nav aria-label="Primary"><a href="/">Portfolio</a>',()=>'<nav aria-label="Primary"><a href="/">Portfolio</a>'+projects);
+  out=out.replace(/(<a href="\/blog\/"(?: aria-current="page")?>)Blog<\/a>/g,'$1Engineering Insights</a>');
+  out=out.replace('<nav aria-label="Footer"><a href="/blog/">All articles</a>','<nav aria-label="Footer">'+projects+'<a href="/blog/">Engineering Insights</a>');
   assert.ok(out.includes(projects),path+': portfolio projects link missing');
+  assert.ok(out.match(/<nav aria-label="Primary">[\s\S]*?<a href="\/blog\/"(?: aria-current="page")?>Engineering Insights<\/a>/),path+': journal navigation missing');
   assert.ok(out.includes('<meta property="og:url" content="'+canonical+'">'),path+': social canonical mismatch');
   assert.ok(out.includes('index,follow'),path+': unexpectedly not indexable');
   for(const match of out.matchAll(/(?:href|src)="(\/blog\/[^"#?]*)"/g)){
