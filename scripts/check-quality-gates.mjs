@@ -1,0 +1,20 @@
+import {readFileSync,readdirSync} from 'node:fs';import {join} from 'node:path';import {fileURLToPath} from 'node:url';
+export const FLOOR={performance:.75,accessibility:.90,'best-practices':.90,seo:.90};
+export function inspectReport(report){
+ const violations=[];if(!report||report.runtimeError){violations.push('missing report or Lighthouse runtime error');return violations;}
+ for(const [name,min] of Object.entries(FLOOR)){const score=report.categories?.[name]?.score;if(!Number.isFinite(score)||score<min||score>1)violations.push(name+' missing or below '+min);}
+ for(const [id,max] of [['largest-contentful-paint',4000],['cumulative-layout-shift',.1]]){const value=report.audits?.[id]?.numericValue;if(!Number.isFinite(value)||value<0||value>max)violations.push(id+' missing or exceeds '+max);}
+ return violations;
+}
+export function checkReports(dir,expected=['home','projects','blog']){
+ const failures=[];const files=readdirSync(dir);
+ for(const route of expected){const file='lighthouse-'+route+'.json';if(!files.includes(file)){failures.push(file+': missing');continue;}
+  try{const r=JSON.parse(readFileSync(join(dir,file),'utf8'));for(const v of inspectReport(r))failures.push(file+': '+v);}catch(e){failures.push(file+': invalid JSON');}
+ }
+ return failures;
+}
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+ const failures=checkReports(process.argv[2]||'visitor-reports');console.log('Transitional local Lighthouse quality floor; not field metrics or final award-quality acceptance.');
+ for(const failure of failures)console.error('FAIL',failure);
+ if(failures.length)process.exitCode=1;else console.log('PASS local Lighthouse floors for all required routes');
+}

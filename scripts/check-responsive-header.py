@@ -70,6 +70,20 @@ try:
                     page.set_viewport_size({"width": width, "height": 800})
                     page.wait_for_function("document.querySelector('#navToggle').getAttribute('aria-expanded') === 'false'")
                     assert not nav.is_visible()
+                # Hero legibility, target sizes and keyboard focus at every existing breakpoint.
+                for button in page.locator(".hero .cta .btn").all():
+                    b = button.bounding_box()
+                    assert b and b["height"] >= 44 and b["x"] >= -1 and b["x"] + b["width"] <= width + 1, (theme, width, "hero target", b)
+                for pill in page.locator(".hero .role-pill").all():
+                    assert pill.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), (theme, width, "role label clipping")
+                for card in page.locator(".hero .expertise-card").all():
+                    card.focus()
+                    assert card.evaluate("(el) => document.activeElement === el"), (theme, width, "hero focus")
+                if width == 320:
+                    page.emulate_media(reduced_motion="reduce", forced_colors="active")
+                    assert page.locator("#neural-circuit").evaluate("(el) => getComputedStyle(el).display === 'none'")
+                    assert page.locator(".hero .caret").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
+                    page.emulate_media(reduced_motion="no-preference", forced_colors="none")
                 # Contextual navigation: all four destinations, separate click targets and no clipping.
                 grid = page.locator("#oss .explore-grid")
                 cards = grid.locator(".explore-card")
@@ -220,7 +234,18 @@ try:
                 assert circuit.locator(".nc-speech").count() == 1
                 assert circuit.locator(".nc-module text").count() == 0
                 expected_opacity = .26 if width <= 760 else .35
-                assert abs(float(circuit.evaluate("(el) => getComputedStyle(el).opacity")) - expected_opacity) < .001
+                assert all(abs(float(o) - expected_opacity) < .001 for o in circuit.locator(".nc-ambient").evaluate_all("(els) => els.map(el => getComputedStyle(el).opacity)"))
+                assert circuit.locator(".nc-robot-visual").evaluate("(el) => Number(getComputedStyle(el).opacity) <= .96")
+                assert circuit.locator(".nc-speech").evaluate("""(el) => {
+                    const style=getComputedStyle(el), rect=el.querySelector('rect');
+                    const stops=[...document.querySelectorAll('#nc-speech-gradient stop')];
+                    return el.parentElement.lastElementChild===el &&
+                        el.parentElement.previousElementSibling.classList.contains('nc-ambient') &&
+                        Number(style.opacity)===1 && Number(getComputedStyle(el.parentElement).opacity)===1 &&
+                        Number(getComputedStyle(rect).fillOpacity)===1 &&
+                        Number(getComputedStyle(el.querySelector('path')).fillOpacity)===1 &&
+                        stops.length===2 && stops.every(s=>Number(getComputedStyle(s).stopOpacity)===1);
+                }"""), (theme, width, "speech must paint opaque above connector")
                 assert circuit.locator(".nc-speech").evaluate("(el) => el.parentElement.classList.contains('nc-agent')")
                 assert circuit.locator(".nc-left").is_visible() == (width >= 1280)
                 assert circuit.locator(".nc-agent").is_visible() == (width >= 1280)
@@ -254,11 +279,39 @@ try:
                 face = circuit.locator(".nc-face")
                 assert face.evaluate("(el) => getComputedStyle(el).pointerEvents === 'none'")
                 if width >= 1280:
+                    page.mouse.move(width/2, 30)
+                    page.wait_for_function("document.querySelector('#neural-circuit').dataset.agentHover === 'false' && Math.abs(Number(getComputedStyle(document.querySelector('.nc-robot-visual')).opacity)-.35)<.01")
+                    idle_scale = float(circuit.locator(".nc-agent").get_attribute("data-face-scale"))
+                    page.wait_for_function("""() => { const f=document.querySelector('.nc-face'); return f.getAnimations().length === 0; }""")
                     fb = face.bounding_box()
                     assert fb and fb["width"] > 0 and fb["height"] > 0
                     page.mouse.move(fb["x"] + fb["width"]/2, fb["y"] + fb["height"]/2)
                     page.wait_for_function("document.querySelector('#neural-circuit').dataset.agentHover === 'true'")
                     assert circuit.locator(".nc-agent.is-hovered").count() == 1
+                    hover_scale = float(circuit.locator(".nc-agent").get_attribute("data-face-scale"))
+                    assert idle_scale < hover_scale <= idle_scale * 1.22 + .00001, (theme, width, "relative hover scale")
+                    assert face.evaluate("(el) => getComputedStyle(el).transitionProperty.includes('transform') && parseFloat(getComputedStyle(el).transitionDuration) >= .35")
+                    assert face.evaluate("(el) => getComputedStyle(el).transitionTimingFunction === 'cubic-bezier(0.22, 0.61, 0.36, 1)'")
+                    assert circuit.locator(".nc-speech").evaluate("(el) => Number(getComputedStyle(el).opacity)===1 && Number(getComputedStyle(el.parentElement).opacity)===1")
+                    assert circuit.locator(".nc-robot-shell").get_attribute("width") == "60"
+                    assert circuit.locator(".nc-robot-screen").get_attribute("width") == "44"
+                    page.wait_for_function("Number(getComputedStyle(document.querySelector('.nc-robot-visual')).opacity) >= .95")
+                    assert all(abs(float(o) - .35) < .001 for o in circuit.locator(".nc-ambient").evaluate_all("(els) => els.map(el => getComputedStyle(el).opacity)"))
+                    assert circuit.locator(".nc-speech text").evaluate("(el) => getComputedStyle(el).fontSize === '11px'")
+                    page.wait_for_function("document.querySelector('.nc-face').getAnimations().length === 0")
+                    assert circuit.locator(".nc-face").evaluate("""(el) => {
+                        const r = el.getBoundingClientRect();
+                        const clip = document.querySelector('#nc-left-clip rect');
+                        const matrix = document.querySelector('#neural-circuit svg').getScreenCTM();
+                        const lo = matrix.e + Number(clip.getAttribute('x')) * matrix.a;
+                        const hi = lo + Number(clip.getAttribute('width')) * matrix.a;
+                        return r.left >= lo - 2 && r.right <= hi + 2;
+                    }"""), (theme, width, "expanded robot gutter overlap")
+                    assert circuit.locator(".nc-speech").evaluate("""(el) => {
+                        const r=el.getBoundingClientRect(), wrap=document.querySelector('.hero .wrap');
+                        const w=wrap.getBoundingClientRect(), limit=w.left+parseFloat(getComputedStyle(wrap).paddingLeft);
+                        return r.left>=-1 && r.right<=limit+1;
+                    }"""), (theme, width, "expanded speech gutter overlap")
                     assert circuit.locator(".nc-eye-left").evaluate("(el) => getComputedStyle(el).animationName === 'nc-blink'")
                     assert circuit.locator(".nc-smile").evaluate("(el) => getComputedStyle(el).opacity === '1'")
                     assert circuit.locator(".nc-antenna-ring").evaluate("(el) => getComputedStyle(el).animationName === 'nc-pulse'")
@@ -266,6 +319,9 @@ try:
                     page.mouse.move(width/2, 30)
                     page.wait_for_function("document.querySelector('#neural-circuit').dataset.agentHover === 'false'")
                     assert circuit.locator(".nc-eye-left").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
+                    assert float(circuit.locator(".nc-agent").get_attribute("data-face-scale")) == idle_scale
+                    page.wait_for_function("Math.abs(Number(getComputedStyle(document.querySelector('.nc-robot-visual')).opacity)-.35)<.01")
+                    page.wait_for_function("document.querySelector('.nc-face').getAnimations().length === 0")
                     assert circuit.locator(".nc-speech-stop-a").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
                     page.mouse.move(fb["x"] + fb["width"]/2, fb["y"] + fb["height"]/2)
                     page.wait_for_function("document.querySelector('#neural-circuit').dataset.agentHover === 'true'")
@@ -274,8 +330,36 @@ try:
                     assert circuit.locator(".nc-agent.is-hovered").count() == 0
 
                 page.emulate_media(reduced_motion="reduce")
-                page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'static' && document.querySelector('#neural-circuit').dataset.agentHover === 'false'")
-                assert circuit.locator(".nc-eye-left").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
+                # The media change, JS static state and browser style update must all settle.
+                # Check the actual absence of running animations, including gradient stops.
+                page.wait_for_function("""() => {
+                    const layer = document.querySelector('#neural-circuit');
+                    return matchMedia('(prefers-reduced-motion: reduce)').matches &&
+                        layer.dataset.motion === 'static' && layer.dataset.agentHover === 'false' &&
+                        !layer.querySelector('.nc-agent.is-hovered') &&
+                        layer.getAnimations({subtree:true}).length === 0;
+                }""")
+                assert not circuit.locator(".nc-agent").is_visible()
+                assert not circuit.locator(".nc-speech").is_visible()
+                # Some Chromium builds defer computed SVG descendant styles under display:none.
+                # Expose only the hidden groups synchronously for this style probe, then restore
+                # them before yielding. Do not alter the reduced-motion media preference.
+                motion_styles = circuit.evaluate("""(layer) => {
+                    const agent=layer.querySelector('.nc-agent'), left=layer.querySelector('.nc-left');
+                    const a=agent.getAttribute('style'), l=left.getAttribute('style');
+                    try {
+                        agent.style.setProperty('display','inline','important');
+                        left.style.setProperty('visibility','visible','important');
+                        const eye=getComputedStyle(layer.querySelector('.nc-eye-left'));
+                        const face=getComputedStyle(layer.querySelector('.nc-face'));
+                        const gradient=getComputedStyle(layer.querySelector('.nc-speech-stop-a'));
+                        return [eye.animationName,face.transitionDuration,gradient.animationName];
+                    } finally {
+                        if(a===null)agent.removeAttribute('style');else agent.setAttribute('style',a);
+                        if(l===null)left.removeAttribute('style');else left.setAttribute('style',l);
+                    }
+                }""")
+                assert motion_styles == ["none", "0s", "none"], (theme, width, "reduced-motion styles", motion_styles)
                 assert not circuit.locator(".nc-agent").is_visible()
                 assert not circuit.locator(".nc-speech").is_visible()
                 assert circuit.locator(".nc-module.is-active").count() == 12

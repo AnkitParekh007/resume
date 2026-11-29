@@ -26,6 +26,8 @@ jobs:
       - name: Validate portfolio SEO and crawlability
         run: |
           node scripts/check-seo.mjs
+          node --test scripts/test-recruiter-fit.mjs scripts/test-case-studies.mjs scripts/test-ai-lab.mjs scripts/test-recognition.mjs scripts/test-agent-answer-renderer.mjs
+          node --test agent-api/test/*.test.mjs
           node scripts/check-blog.mjs
           node scripts/apply-blog-chrome.mjs --check
           node scripts/optimize-blog-seo.mjs --check
@@ -41,6 +43,22 @@ jobs:
           node scripts/stage-analytics.mjs "$stage"
           node --test scripts/test-visitor-analytics.mjs
           node --test scripts/check-site-theme.mjs
+          node --test scripts/test-excellence-release.mjs
+      - name: Verify complete excellence release before master merge
+        if: github.event_name == 'pull_request' && github.base_ref == 'master' && github.head_ref == 'feat/portfolio-excellence'
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check python-docx reportlab pypdf
+          python scripts/build-fde-resumes.py
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          cp index.html open-source-projects.html privacy.html robots.txt sitemap.xml CNAME AnkitParekh_Resume.pdf AnkitParekh_Resume.docx .nojekyll "$stage/"
+          cp -R assets css favicons img js blog open-source-projects recruiter case-studies lab recognition "$stage/"
+          node scripts/apply-blog-chrome.mjs "$stage"
+          node scripts/optimize-blog-seo.mjs "$stage"
+          node scripts/check-search-appearance.mjs "$stage"
+          node scripts/stage-analytics.mjs "$stage"
+          node scripts/check-excellence-release.mjs "$stage"
       - name: Verify responsive header in Chromium
         run: |
           python -m pip install --disable-pip-version-check playwright==1.65.2
@@ -83,12 +101,13 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp index.html open-source-projects.html privacy.html robots.txt sitemap.xml CNAME AnkitParekh_Resume.pdf AnkitParekh_Resume.docx _site/
-          cp -R assets css favicons img js blog open-source-projects _site/
+          cp -R assets css favicons img js blog open-source-projects recruiter case-studies lab recognition _site/
           node scripts/apply-blog-chrome.mjs _site
           node scripts/optimize-blog-seo.mjs _site
           node scripts/check-search-appearance.mjs _site
           node scripts/stage-analytics.mjs _site
           cp .nojekyll _site/.nojekyll
+          node scripts/check-excellence-release.mjs _site
           test -s _site/index.html
           test -s _site/robots.txt
           test -s _site/sitemap.xml

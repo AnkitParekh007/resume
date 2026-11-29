@@ -1,27 +1,61 @@
 /* Decorative scroll-linked portfolio background. Never participates in layout. */
 #resume-view { position: relative; isolation: isolate }
 #resume-view > .hero, #resume-view > .wrap, #resume-view > .close { position: relative; z-index: 1 }
-#neural-circuit { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: .35; }
+#neural-circuit { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; --nc-ambient-opacity: .35; }
 #neural-circuit > svg { display: block; width: 100%; height: 100%; overflow: hidden; pointer-events: none }
 #neural-circuit .nc-speech text { font: 600 9px var(--mono); letter-spacing: .035em; fill: var(--ink) }
 #neural-circuit .nc-speech { pointer-events: none }
 /* Keep the left journey out of tablet and mobile reading space. */
 @media (max-width: 1279px) { #neural-circuit .nc-left { visibility: hidden } }
 #neural-circuit .nc-module, #neural-circuit .nc-checkpoint { transition: opacity .18s ease }
-@media (max-width: 760px) { #neural-circuit { opacity: .26 } }
+@media (max-width: 760px) { #neural-circuit { --nc-ambient-opacity: .26 } }
 @media (prefers-reduced-motion: reduce) {
   #neural-circuit .nc-agent { display: none }
   #neural-circuit .nc-module, #neural-circuit .nc-checkpoint { transition: none }
 }
 @media print { #neural-circuit { display: none !important } }
 
-/* Hover reactions are decorative. Never raise layer opacity or enable pointer events. */
+/* Only the robot becomes vivid on hover. Separate opacity prevents the ambient layer
+   from multiplying the active robot's opacity. All geometry remains non-interactive. */
+#neural-circuit .nc-ambient, #neural-circuit .nc-robot-visual { opacity: var(--nc-ambient-opacity) }
+#neural-circuit .nc-robot-visual { transition: opacity .32s ease }
+#neural-circuit .nc-face, #neural-circuit .nc-halo { transform-origin: 0 0; transform-box: view-box; transition: transform .38s cubic-bezier(.22,.61,.36,1) }
+#neural-circuit .nc-halo { opacity: .35; transition: transform .38s cubic-bezier(.22,.61,.36,1), opacity .32s ease }
+/* SVG paint order, not CSS z-index: the speech group is drawn last and
+   has its own fully opaque surface. Keep only the robot and circuit dim. */
+#neural-circuit .nc-speech { opacity: 1 }
+#neural-circuit .nc-speech > rect, #neural-circuit .nc-speech-tail { fill-opacity: 1; stroke-opacity: 1 }
+#neural-circuit .nc-speech-stop-a, #neural-circuit .nc-speech-stop-b { stop-opacity: 1 }
+#neural-circuit .nc-agent:not(.is-hovered) .nc-speech text { fill: var(--muted) }
+#neural-circuit .nc-speech text { font-size: 9px }
+#neural-circuit .nc-agent.is-hovered .nc-speech text { font-size: 11px; letter-spacing: .06em }
+#neural-circuit .nc-robot-shell { fill: color-mix(in srgb,var(--spark-2) 10%,var(--sheet)); stroke: var(--spark-3) }
+#neural-circuit .nc-robot-screen { fill: var(--paper); stroke: var(--spark-1) }
+#neural-circuit .nc-speech-tail { fill: url(#nc-speech-gradient) }
+#neural-circuit .nc-speech-stop-a { stop-color: var(--sheet) }
+#neural-circuit .nc-speech-stop-b { stop-color: var(--sheet) }
+/* Use the approved Aurora Dark demo colors; other themes inherit their own palette. */
+:root[data-theme="dark"]:not([data-palette="graphite"]):not([data-palette="forest"]) #neural-circuit .nc-agent.is-hovered {
+  --nc-shell: #272941; --nc-screen: #111727; --nc-outline: #9c85dd; --nc-eyes: #6fe5eb; --nc-screen-border: #479bad;
+  --nc-bubble-a: #494073; --nc-bubble-b: #234854; --nc-bubble-c: #62417e;
+}
+#neural-circuit .nc-agent.is-hovered .nc-robot-shell { fill: var(--nc-shell,color-mix(in srgb,var(--spark-2) 16%,var(--sheet))); stroke: var(--nc-outline,var(--spark-3)) }
+#neural-circuit .nc-agent.is-hovered .nc-robot-screen { fill: var(--nc-screen,var(--paper)); stroke: var(--nc-screen-border,var(--spark-1)) }
+#neural-circuit .nc-agent.is-hovered .nc-robot-detail { stroke: var(--nc-outline,var(--spark-3)) }
+#neural-circuit .nc-agent.is-hovered .nc-eye, #neural-circuit .nc-agent.is-hovered .nc-antenna-tip { fill: var(--nc-eyes,var(--spark-1)) }
+#neural-circuit .nc-agent.is-hovered .nc-smile, #neural-circuit .nc-agent.is-hovered .nc-antenna-ring { stroke: var(--nc-eyes,var(--spark-1)) }
+/* Gradient definitions are outside the agent group, so place palette vars on the root layer. */
+:root[data-theme="dark"]:not([data-palette="graphite"]):not([data-palette="forest"]) #neural-circuit { --nc-bubble-a: #494073; --nc-bubble-b: #234854; --nc-bubble-c: #62417e }
+@media (prefers-reduced-motion: reduce) { #neural-circuit .nc-robot-visual, #neural-circuit .nc-face, #neural-circuit .nc-halo { transition: none } }
+
 #neural-circuit .nc-eye { transform-box: fill-box; transform-origin: center }
 #neural-circuit .nc-smile { opacity: 0 }
 #neural-circuit .nc-antenna-ring { opacity: 0; transform-box: fill-box; transform-origin: center }
 #neural-circuit .nc-speech-stop-a { stop-color: var(--sheet) }
 #neural-circuit .nc-speech-stop-b { stop-color: var(--sheet) }
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #neural-circuit .nc-agent.is-hovered .nc-robot-visual { opacity: .96 }
+  #neural-circuit .nc-agent.is-hovered .nc-halo { opacity: 1 }
   #neural-circuit .nc-agent.is-hovered .nc-eye { animation: nc-blink 2.6s ease-in-out infinite }
   #neural-circuit .nc-agent.is-hovered .nc-eye-right { animation-delay: .12s }
   #neural-circuit .nc-agent.is-hovered .nc-mouth { opacity: 0 }
@@ -41,10 +75,32 @@
   100% { opacity: 0; transform: scale(2.15) }
 }
 @keyframes nc-bubble-a {
-  from { stop-color: color-mix(in srgb,var(--spark-2) 25%,var(--sheet)) }
-  to { stop-color: color-mix(in srgb,var(--spark-1) 8%,var(--sheet)) }
+  from { stop-color: var(--nc-bubble-a,color-mix(in srgb,var(--spark-2) 38%,var(--sheet))) }
+  to { stop-color: var(--nc-bubble-b,color-mix(in srgb,var(--spark-1) 18%,var(--sheet))) }
 }
 @keyframes nc-bubble-b {
-  from { stop-color: color-mix(in srgb,var(--spark-1) 8%,var(--sheet)) }
-  to { stop-color: color-mix(in srgb,var(--spark-3) 28%,var(--sheet)) }
+  from { stop-color: var(--nc-bubble-b,color-mix(in srgb,var(--spark-1) 18%,var(--sheet))) }
+  to { stop-color: var(--nc-bubble-c,color-mix(in srgb,var(--spark-3) 42%,var(--sheet))) }
+}
+
+/* Explicit final override: reduced motion wins over all interactive states,
+   including a hover already in progress when the preference changes. */
+@media (prefers-reduced-motion: reduce) {
+  #neural-circuit, #neural-circuit * {
+    animation: none !important;
+    transition: none !important;
+  }
+  #neural-circuit .nc-agent { display: none !important }
+}
+
+/* A decorative animation must not compete with high-contrast reading. */
+@media (prefers-contrast: more), (forced-colors: active) { #neural-circuit { display: none !important } }
+
+/* Explicitly clear hover animations when the visitor changes motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  #neural-circuit .nc-agent.is-hovered .nc-eye,
+  #neural-circuit .nc-agent.is-hovered .nc-antenna-ring,
+  #neural-circuit[data-agent-hover] .nc-speech-stop-a,
+  #neural-circuit[data-agent-hover] .nc-speech-stop-b,
+  #neural-circuit .nc-eye, #neural-circuit .nc-antenna-ring { animation: none !important }
 }
