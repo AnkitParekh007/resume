@@ -20,16 +20,11 @@ jobs:
         run: node --test scripts/test-discoverability.mjs
       - name: Stage isolated site
         run: |
-          mkdir -p _site visitor-reports
-          cp index.html privacy.html sitemap.xml open-source-projects.html _site/
-          cp -R css js blog open-source-projects recruiter case-studies lab recognition assets favicons img _site/
+          mkdir -p visitor-reports
           python -m pip install --disable-pip-version-check python-docx reportlab pypdf
           python scripts/build-fde-resumes.py
-          cp AnkitParekh_Resume.pdf AnkitParekh_Resume.docx _site/
-          node scripts/apply-blog-chrome.mjs _site
-          node scripts/optimize-blog-seo.mjs _site
-          node scripts/check-search-appearance.mjs _site
-          node scripts/stage-analytics.mjs _site
+          python scripts/check-resume-artifacts.py
+          node scripts/stage-public-site.mjs _site
           # Keep the synthetic copy disconnected from the production AI service.
           sed -i '/<meta name="ask-agent-endpoint"/d' _site/index.html
       - name: Install browser tooling
