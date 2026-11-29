@@ -96,6 +96,36 @@ try:
                     link.focus()
                     assert link.evaluate("(el) => document.activeElement === el")
                     link.click(trial=True)
+                # Theme picker must fit the screen and remain usable at every header breakpoint.
+                trigger = page.locator("[data-site-theme]")
+                trigger.click()
+                picker = page.get_by_role("dialog", name="Theme settings")
+                assert picker.is_visible()
+                assert trigger.get_attribute("aria-expanded") == "true"
+                assert picker.get_by_role("radio").count() == 6
+                pb = picker.bounding_box()
+                assert pb["x"] >= 0 and pb["x"] + pb["width"] <= width + 1, (theme, width, "theme picker overflow")
+                assert pb["y"] >= 0 and pb["y"] + pb["height"] <= 801, (theme, width, "theme picker height")
+                assert picker.locator('input[name="portfolio-mode"][value="system"]').is_checked()
+                assert picker.locator('input[name="portfolio-palette"][value="aurora"]').is_checked()
+                original = page.locator("html").evaluate("(el) => getComputedStyle(el).getPropertyValue('--paper').trim()")
+                for mode in ("light", "dark"):
+                    picker.locator(f'input[name="portfolio-mode"][value="{mode}"] + span').click()
+                    for palette in ("graphite", "forest", "aurora"):
+                        picker.locator(f'input[name="portfolio-palette"][value="{palette}"] + span').click()
+                        assert page.locator("html").get_attribute("data-theme") == mode
+                        assert page.locator("html").get_attribute("data-palette") == palette
+                        if palette != "aurora":
+                            assert page.locator("html").evaluate("(el) => getComputedStyle(el).getPropertyValue('--paper').trim()") != original
+                picker.locator('input[name="portfolio-mode"][value="system"] + span').click()
+                assert page.locator("html").get_attribute("data-theme") == theme
+                page.keyboard.press("Escape")
+                assert not picker.is_visible() and trigger.get_attribute("aria-expanded") == "false"
+                assert trigger.evaluate("(el) => el === document.activeElement")
+                trigger.click()
+                assert picker.is_visible()
+                trigger.click()
+                assert not picker.is_visible()
                 print(f"PASS {theme} {width}px", flush=True)
             page.close()
         browser.close()
