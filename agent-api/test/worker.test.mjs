@@ -8,6 +8,7 @@ const env = {
   ANTHROPIC_API_KEY: 'test-key',
   ANTHROPIC_CHAT_MODEL: 'chat-model',
   ANTHROPIC_JD_MODEL: 'jd-model',
+  RATE_LIMITER: { limit: async () => ({ success: true }) },
 };
 
 function post(path, body, origin = ORIGIN) {
@@ -211,5 +212,22 @@ test('chat oversized event buffer terminates safely and does not leak content',a
   await withFetch(()=>new Response(new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('data: '+'x'.repeat(70000)));c.close();}})),async()=>{
     const res=await worker.fetch(post('/api/chat',{messages:[{role:'user',content:'hello'}]}),env);
     const value=await res.text();assert.match(value,/stopped unexpectedly/);assert.ok(value.length<150);
+  });
+});
+
+test('chat and JD matching fail closed when rate protection is missing, malformed or unavailable', async () => {
+  await withFetch(() => assert.fail('model must not be called'), async (calls) => {
+    for (const RATE_LIMITER of [undefined, {}, { limit: async () => ({}) }, { limit: async () => ({ success: 'true' }) }, { limit: async () => { throw new Error('private diagnostic'); } }]) {
+      const config = { ...env, RATE_LIMITER };
+      for (const [path, body] of [['/api/chat', { messages: [{ role: 'user', content: 'hello' }] }], ['/api/jd-match', { jobDescription: JD }]]) {
+        const response = await worker.fetch(post(path, body), config);
+        assert.equal(response.status, 503);
+        assert.ok(!(await response.text()).includes('private diagnostic'));
+      }
+    }
+    assert.equal(calls.length, 0);
+    const health = await worker.fetch(new Request('https://agent.example/api/health', { headers: { Origin: ORIGIN } }), { ...env, RATE_LIMITER: undefined });
+    assert.equal(health.status, 503);
+    assert.deepEqual(await health.json(), { ok: false, contact: false });
   });
 });

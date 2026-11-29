@@ -188,8 +188,28 @@ async function handleContact(request, env, origin, sendMail) {
   return json({ ok: true }, 200, origin);
 }
 
+function limiterReady(binding) {
+  return typeof binding?.limit === 'function';
+}
+
+function agentReady(env) {
+  return Boolean(env.ANTHROPIC_API_KEY && env.ANTHROPIC_CHAT_MODEL && env.ANTHROPIC_JD_MODEL && limiterReady(env.RATE_LIMITER));
+}
+
 function contactReady(env) {
-  return Boolean(env.CONTACT_MAIL && env.CONTACT_TO && env.CONTACT_FROM);
+  return Boolean(env.CONTACT_MAIL && env.CONTACT_TO && env.CONTACT_FROM && limiterReady(env.CONTACT_LIMITER));
+}
+
+async function requireLimit(request, binding, deniedMessage) {
+  if (!limiterReady(binding)) throw new HttpError(503, 'Request protection is unavailable.');
+  let result;
+  try {
+    result = await binding.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+  } catch {
+    throw new HttpError(503, 'Request protection is unavailable.');
+  }
+  if (result?.success === false) throw new HttpError(429, deniedMessage);
+  if (result?.success !== true) throw new HttpError(503, 'Request protection is unavailable.');
 }
 
 export function createHandler({ sendMail }) {
@@ -206,7 +226,7 @@ export function createHandler({ sendMail }) {
       try {
         if (url.pathname === '/api/health' && request.method === 'GET') {
           // The agent and the quick message form are separate features; the page shows each only when it is ready.
-          const agent = Boolean(env.ANTHROPIC_API_KEY && env.ANTHROPIC_CHAT_MODEL && env.ANTHROPIC_JD_MODEL);
+          const agent = agentReady(env);
           const contact = contactReady(env);
           return json({ ok: agent, contact }, agent || contact ? 200 : 503, origin);
         }
@@ -216,20 +236,12 @@ export function createHandler({ sendMail }) {
 
         if (url.pathname === '/api/contact') {
           if (!contactReady(env)) throw new HttpError(503, 'The message form is not configured.');
-          if (env.CONTACT_LIMITER) {
-            const key = request.headers.get('CF-Connecting-IP') || 'unknown';
-            const { success } = await env.CONTACT_LIMITER.limit({ key });
-            if (!success) throw new HttpError(429, 'Too many messages in a short time. Please wait a minute and try again.');
-          }
+          await requireLimit(request, env.CONTACT_LIMITER, 'Too many messages in a short time. Please wait a minute and try again.');
           return await handleContact(request, env, origin, sendMail);
         }
 
-        if (!env.ANTHROPIC_API_KEY) throw new HttpError(503, 'The agent is not configured.');
-        if (env.RATE_LIMITER) {
-          const key = request.headers.get('CF-Connecting-IP') || 'unknown';
-          const { success } = await env.RATE_LIMITER.limit({ key });
-          if (!success) throw new HttpError(429, 'Too many questions in a short time. Please wait a minute and try again.');
-        }
+        if (!agentReady(env)) throw new HttpError(503, 'The agent is not configured.');
+        await requireLimit(request, env.RATE_LIMITER, 'Too many questions in a short time. Please wait a minute and try again.');
         return url.pathname === '/api/chat' ? await handleChat(request, env, origin) : await handleJdMatch(request, env, origin);
       } catch (err) {
         if (err instanceof HttpError) return json({ error: err.message }, err.status, origin);

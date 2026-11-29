@@ -21,6 +21,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Run mocked Worker tests
         run: npm test
+      - name: Audit locked Node dependency graph
+        run: npm audit --audit-level=high
       - name: Bundle and validate configuration without deploying
         run: npx --no-install wrangler deploy --dry-run --outdir "$RUNNER_TEMP/agent-api-dry-run"
       - name: Record bundle inventory
