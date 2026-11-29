@@ -70,12 +70,14 @@ B.E. Computer Science, Atharva College of Engineering, University of Mumbai (201
 Examples: Introduction to Model Context Protocol, Model Context Protocol: Advanced topics, Tool use with the Messages API, Claude Code in action, Introduction to evals (Claude Academy badges); LangGraph Essentials (TypeScript), Building Reliable Agents with LangSmith, Agent Observability and Evaluations (LangChain Academy certificates); Evaluate AI Applications, Design and Build Agentic Systems, Build with Retrieval-Augmented Generation (OpenAI Academy badges); Agents Course and MCP Course (Hugging Face certificates).
 
 ## Skills
-- AI and agents: OpenAI, Anthropic, MCP tools, LLM routing, RAG with hybrid retrieval, Supabase pgvector, eval harnesses, SSE streaming.
-- Platform and tooling: Next.js, Supabase, Playwright, Jenkins.
-- Infra: Docker, Kubernetes, AWS, CI/CD.
-- Frontend: Angular (12 to 21), TypeScript, RxJS, React, Vue.js.
-- UI and web: Angular Material, AG Grid Enterprise, service workers, i18n.
-- Backend: NestJS, Node.js, Python, Java, PySpark.
+- AI and agents: OpenAI, Anthropic, MCP tools, LLM routing, RAG + hybrid retrieval, Supabase pgvector, Agent Orchestration, Harness Engineering, Eval harness, AI Guardrails, Prompt Engineering, AI Observability, Human-in-the-loop. SSE streaming remains project architecture evidence, not a featured skill tile.
+- Training (credentials listed on the portfolio; do not claim production experience solely from these): LangChain, LangGraph, LangSmith.
+- Frontend: Angular (12 to 21), TypeScript, RxJS, React, Vue.js, JavaScript, Micro Frontends, Frontend Architecture.
+- Backend & APIs: NestJS, Node.js, Python, Java, PySpark, Fastify, REST APIs, GraphQL.
+- Platform & tooling: Next.js, Supabase, Playwright, Jenkins, GitHub Actions, Vite, Git, Tauri.
+- Infrastructure & DevOps: Docker, Kubernetes, AWS, CI/CD.
+- UI & web: Angular Material, AG Grid Enterprise, Service workers, i18n, HTML5, CSS3, Responsive Design, Accessibility.
+- Data & storage: PostgreSQL, SQLite, Vector Databases, MongoDB.
 
 ## How he works
 End-to-end ownership, plan-first design, eval-driven delivery, team leadership, release coordination.

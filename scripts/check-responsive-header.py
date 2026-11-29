@@ -155,6 +155,30 @@ try:
                     assert item.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), (theme, width, "principle clipping")
                 if expected == 4:
                     assert max(b["height"] for b in boxes) - min(b["height"] for b in boxes) < 1, (theme, width, "unequal card heights")
+                # The hybrid catalogue preserves all skills and brand icons, with no partial desktop row.
+                stack = page.locator("#stack .tech-stack")
+                assert stack.is_visible()
+                assert stack.locator(".tech-ai-grid > li").count() == 16
+                assert stack.locator(".tech-ai-credential").count() == 3
+                assert stack.locator(".tech-ai-grid > li").filter(has_text="SSE streaming").count() == 0
+                assert stack.locator(".tech-domain").count() == 6
+                assert stack.locator(".tech-domain-grid > li").count() == 40
+                assert stack.locator(".tech-engineering-title").inner_text() == "Engineering Stack"
+                assert page.locator("#stack .s-live").inner_text() == "Available now"
+                assert page.locator("#stack .ways > li").count() == 5
+                expected_cols = 4 if stack.bounding_box()["width"] >= 490 else 2
+                for skill_grid in stack.locator(".tech-ai-grid, .tech-domain-grid").all():
+                    items = skill_grid.locator(":scope > li")
+                    bounds = [item.bounding_box() for item in items.all()]
+                    assert sum(abs(b["y"] - bounds[0]["y"]) < 1 for b in bounds) == expected_cols, (theme, width, "skill columns")
+                    assert max(b["width"] for b in bounds) - min(b["width"] for b in bounds) < 1, (theme, width, "unequal skill widths")
+                    grid_box = skill_grid.bounding_box()
+                    assert abs(bounds[expected_cols-1]["x"] + bounds[expected_cols-1]["width"] - grid_box["x"] - grid_box["width"]) < 1, (theme, width, "unused row width")
+                    for item, b in zip(items.all(), bounds):
+                        assert item.locator("svg use").count() == 1
+                        assert item.locator("svg use").evaluate("(el) => !!document.querySelector(el.getAttribute('href'))")
+                        assert b["x"] >= 0 and b["x"] + b["width"] <= width + 1
+                        assert item.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), (theme, width, "skill clipping")
                 print(f"PASS {theme} {width}px", flush=True)
             page.close()
         browser.close()
