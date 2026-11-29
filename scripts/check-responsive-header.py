@@ -250,8 +250,32 @@ try:
                 stage = circuit.get_attribute("data-stage")
                 assert circuit.locator(".nc-speech text").text_content() == ("INPUT" if stage == "INTENT" else stage)
 
+                # Real pointer movement activates the face and gradient without intercepting any clicks.
+                face = circuit.locator(".nc-face")
+                assert face.evaluate("(el) => getComputedStyle(el).pointerEvents === 'none'")
+                if width >= 1280:
+                    fb = face.bounding_box()
+                    assert fb and fb["width"] > 0 and fb["height"] > 0
+                    page.mouse.move(fb["x"] + fb["width"]/2, fb["y"] + fb["height"]/2)
+                    page.wait_for_function("document.querySelector('#neural-circuit').dataset.agentHover === 'true'")
+                    assert circuit.locator(".nc-agent.is-hovered").count() == 1
+                    assert circuit.locator(".nc-eye-left").evaluate("(el) => getComputedStyle(el).animationName === 'nc-blink'")
+                    assert circuit.locator(".nc-smile").evaluate("(el) => getComputedStyle(el).opacity === '1'")
+                    assert circuit.locator(".nc-antenna-ring").evaluate("(el) => getComputedStyle(el).animationName === 'nc-pulse'")
+                    assert circuit.locator(".nc-speech-stop-a").evaluate("(el) => getComputedStyle(el).animationName === 'nc-bubble-a'")
+                    page.mouse.move(width/2, 30)
+                    page.wait_for_function("document.querySelector('#neural-circuit').dataset.agentHover === 'false'")
+                    assert circuit.locator(".nc-eye-left").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
+                    assert circuit.locator(".nc-speech-stop-a").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
+                    page.mouse.move(fb["x"] + fb["width"]/2, fb["y"] + fb["height"]/2)
+                    page.wait_for_function("document.querySelector('#neural-circuit').dataset.agentHover === 'true'")
+                else:
+                    assert not face.is_visible()
+                    assert circuit.locator(".nc-agent.is-hovered").count() == 0
+
                 page.emulate_media(reduced_motion="reduce")
-                page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'static'")
+                page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'static' && document.querySelector('#neural-circuit').dataset.agentHover === 'false'")
+                assert circuit.locator(".nc-eye-left").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
                 assert not circuit.locator(".nc-agent").is_visible()
                 assert not circuit.locator(".nc-speech").is_visible()
                 assert circuit.locator(".nc-module.is-active").count() == 12
