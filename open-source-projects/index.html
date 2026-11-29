@@ -83,7 +83,7 @@ body{margin:0;min-width:320px;background:var(--paper);color:var(--body);font:400
           <p class="lead">Job hunting already asks a lot of people. <strong>The software shouldn't make it harder.</strong> I started building tools to make every decision clearer, every workflow more visible, and every next step yours.</p>
           <div class="cta-row">
             <a class="btn primary" href="#problem">Explore the story <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#oss-i-arrow"/></svg></a>
-            <a class="btn ghost" href="#reboundops">See the projects <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#oss-i-down"/></svg></a>
+            <a class="btn ghost" href="#featured">Browse all projects <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#oss-i-down"/></svg></a>
           </div>
           <p class="hero-note mono"><span class="dash" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#oss-i-down"/></svg> A story in two builds</p>
         </div>
@@ -310,6 +310,7 @@ body{margin:0;min-width:320px;background:var(--paper);color:var(--body);font:400
           <div><p class="eyebrow">Selected projects</p><h2 id="featured-title">The ideas kept evolving.</h2></div>
           <p>What began with two job-search projects became a wider engineering practice: enterprise agent workspaces, Angular copilots, AI evaluation, developer tooling, and ways to teach what I learn. Every project links to verifiable work and its limitations.</p>
         </div>
+        <div class="project-search-wrap"><label for="project-search">Search the project catalog</label><input id="project-search" type="search" placeholder="Search projects, tools, or technologies" autocomplete="off" aria-controls="project-grids"></div>
         <div class="filter-wrap" aria-label="Filter the project list">
           <span class="filter-label">Find your focus</span>
           <div class="filters" role="group" aria-label="Project categories">
@@ -321,7 +322,7 @@ body{margin:0;min-width:320px;background:var(--paper);color:var(--body);font:400
           </div>
         </div>
         <div class="filter-status" id="filter-status" role="status" aria-live="polite">8 projects shown</div>
-        <div id="project-grids">
+        <p id="project-empty" hidden>No projects match. Try a different search or category.</p><div id="project-grids">
           <section data-project-group aria-labelledby="flagship-title">
             <div class="group-title"><h3 id="flagship-title">Flagship engineering work</h3><span class="line" aria-hidden="true"></span><p>Six practical systems and products</p></div>
             <div class="grid"><article class="project" id="org-ai-force" data-categories="ai frontend">
