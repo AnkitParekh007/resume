@@ -139,3 +139,7 @@ Submit `https://ankit-parekh.org/sitemap.xml` and `https://ankit-parekh.org/blog
 ### Google search appearance and sitelink signals
 
 The preferred site name is **Ankit Parekh**. The two principal secondary destinations are **Open Source Projects** (`/open-source-projects/`) and **Engineering Insights** (`/blog/`). Use these names consistently in visible navigation, homepage contextual links, and page titles. The generated blog is normalized at staging time, not edited in place. The CI search-appearance gate checks actual normalized HTML and breadcrumbs before deployment, including every generated blog page. This provides descriptive signals, not a mechanism to force sitelinks, titles, snippets or rankings. After a successful deployment, inspect the three canonical URLs in Search Console and request recrawling if needed.
+
+## Portfolio visitor intelligence
+
+See [setup, event dictionary and privacy safeguards](docs/visitor-intelligence.md). Optional analytics are disabled until configured and explicitly accepted by the visitor.
