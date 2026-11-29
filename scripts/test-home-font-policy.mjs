@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+test('home optional font faces register before initial paint',()=>{const html=readFileSync('index.html','utf8');const tags=[...html.matchAll(/<link\b[^>]*href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+"[^>]*>/g)].map(x=>x[0]);assert.equal(tags.length,1);assert.match(tags[0],/rel="stylesheet"/);assert.match(tags[0],/display=optional/);assert.doesNotMatch(tags[0],/\b(?:media|onload)=/);});

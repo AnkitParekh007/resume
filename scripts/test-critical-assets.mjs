@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {inlineCritical} from './stage-critical-assets.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {inlineCritical,plans} from './stage-critical-assets.mjs';
 test('exact source content, tag order and literal replacement characters preserved',()=>{
  const input='<head><link rel="stylesheet" href="/x.css"><script src="/theme.js"></script><link rel="stylesheet" href="keep.css"></head>';
  const assets={'x.css':'a{color:red;fill:url(#gradient)}','theme.js':'const value="$&";'};
@@ -11,3 +11,5 @@ test('fails closed for missing, duplicate, unsafe and relative resources',()=>{
  for(const css of ['a{background:url(../private.png)}','@import "x.css";','</style>',''])assert.throws(()=>inlineCritical(tag,['/x.css'],()=>css));
  assert.throws(()=>inlineCritical('<script src="/theme.js"></script>',['/theme.js'],()=>'</script>'));
 });
+
+test('homepage keeps its separately loaded critical assets after measured CLS regression',()=>{assert.deepEqual(Object.keys(plans),['blog/index.html']);});
