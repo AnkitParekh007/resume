@@ -3,30 +3,9 @@
 
 /* Open Source Projects — a narrative companion to the resume portfolio.
    No framework, no animation dependency, no external scripts. */
-:where(#open-source-projects) :root{
-  --paper:#f6f7fd;--sheet:#ffffff;--ink:#0e1030;--body:#474b6b;--muted:#676b8a;--line:#dcdff0;
-  --link:#5b34e0;--spark-1:#0891b2;--spark-2:#4f46e5;--spark-3:#7c3aed;--spark-4:#c026d3;
-  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
-  --text:"Figtree","Segoe UI",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
-  --tint:color-mix(in srgb,var(--spark-2) 8%,var(--sheet));
-  --fade-border:color-mix(in srgb,var(--spark-2) 18%,var(--line));
-}
-@media(prefers-color-scheme:dark){
-  :where(#open-source-projects) :root:not([data-theme="light"]){
-    --paper:#0b0c1e;--sheet:#14162f;--ink:#f1f2ff;--body:#b6b9d6;--muted:#a0a4c9;--line:#272a4b;
-    --link:#b3a1ff;--spark-1:#22d3ee;--spark-2:#818cf8;--spark-3:#a78bfa;--spark-4:#e879f9;
-    color-scheme:dark;
-  }
-}
-:where(#open-source-projects) :root[data-theme="dark"]{
-  --paper:#0b0c1e;--sheet:#14162f;--ink:#f1f2ff;--body:#b6b9d6;--muted:#a0a4c9;--line:#272a4b;
-  --link:#b3a1ff;--spark-1:#22d3ee;--spark-2:#818cf8;--spark-3:#a78bfa;--spark-4:#e879f9;
-  color-scheme:dark;
-}
+/* Root palette and body typography belong to the page and shared theme. */
 :where(#open-source-projects) *, :where(#open-source-projects) *::before, :where(#open-source-projects) *::after{box-sizing:border-box}
-:where(#open-source-projects) html{scroll-behavior:smooth;scroll-padding-top:90px}
-:where(#open-source-projects) body{margin:0;background:var(--paper);color:var(--body);font:400 17px/1.65 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html:where(.projects-story-page){scroll-behavior:smooth;scroll-padding-top:90px}
 :where(#open-source-projects) h1, :where(#open-source-projects) h2, :where(#open-source-projects) h3, :where(#open-source-projects) h4, :where(#open-source-projects) p, :where(#open-source-projects) ul, :where(#open-source-projects) ol, :where(#open-source-projects) blockquote{margin:0}
 :where(#open-source-projects) h1, :where(#open-source-projects) h2, :where(#open-source-projects) h3, :where(#open-source-projects) h4{color:var(--ink);font-family:var(--display);line-height:1.12;letter-spacing:-.025em}
 :where(#open-source-projects) ul, :where(#open-source-projects) ol{padding:0;list-style:none}
@@ -239,10 +218,10 @@
 :where(#open-source-projects) .footer a{text-decoration:none;color:var(--link)}
 
 /* Reveal only after JS adds its enhancement class; content is readable without JS. */
-:where(#open-source-projects) .js .reveal{opacity:0;translate:0 24px;transition:opacity .75s ease,translate .75s cubic-bezier(.2,.75,.25,1)}
-:where(#open-source-projects) .js .reveal.in-view{opacity:1;translate:0 0}
-:where(#open-source-projects) .js .reveal[data-delay="1"]{transition-delay:.11s}
-:where(#open-source-projects) .js .reveal[data-delay="2"]{transition-delay:.22s}
+:where(#open-source-projects.js) .reveal{opacity:0;translate:0 24px;transition:opacity .75s ease,translate .75s cubic-bezier(.2,.75,.25,1)}
+:where(#open-source-projects.js) .reveal.in-view{opacity:1;translate:0 0}
+:where(#open-source-projects.js) .reveal[data-delay="1"]{transition-delay:.11s}
+:where(#open-source-projects.js) .reveal[data-delay="2"]{transition-delay:.22s}
 
 /* Gentle, meaningful motion. All transforms are composite-friendly. */
 @keyframes orbit{to{transform:rotate(360deg)}}
@@ -357,9 +336,9 @@
 
 /* Accessibility: preserve the story and graphics but freeze non-essential motion. */
 @media(prefers-reduced-motion:reduce){
-  :where(#open-source-projects) html{scroll-behavior:auto}
+  html:where(.projects-story-page){scroll-behavior:auto}
   :where(#open-source-projects) *, :where(#open-source-projects) *::before, :where(#open-source-projects) *::after{animation:none!important;transition-duration:.01ms!important}
-  :where(#open-source-projects) .js .reveal{opacity:1!important;translate:0 0!important}
+  :where(#open-source-projects.js) .reveal{opacity:1!important;translate:0 0!important}
   :where(#open-source-projects) .art-window{transform:rotate(-4deg)}
   :where(#open-source-projects) .mock-terminal{transform:none}
   :where(#open-source-projects) .btn:hover, :where(#open-source-projects) .principle:hover{transform:none}
@@ -372,7 +351,7 @@
   :where(#open-source-projects) .opening .lead, :where(#open-source-projects) .bridge p, :where(#open-source-projects) .close p{color:#333!important}
   :where(#open-source-projects) .section-pad{padding-block:35px}
   :where(#open-source-projects) .problem-card, :where(#open-source-projects) .principle, :where(#open-source-projects) .mock-terminal, :where(#open-source-projects) .assistant-art{break-inside:avoid}
-  :where(#open-source-projects) .js .reveal{opacity:1!important;translate:0 0!important}
+  :where(#open-source-projects.js) .reveal{opacity:1!important;translate:0 0!important}
 }
 
 
@@ -380,3 +359,6 @@
 #open-source-projects .assistant-art { aspect-ratio: 1440 / 680; min-width: 0; }
 #open-source-projects .assistant-art img { display: block; width: 100%; max-width: 100%; height: auto; }
 #open-source-projects .project-media img { min-width: 0; max-width: 100%; }
+
+/* Keyboard access must not depend on intersection timing. */
+:where(#open-source-projects.js) .reveal:focus-within { opacity:1; translate:0 0; transition:none; }

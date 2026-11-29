@@ -49,8 +49,13 @@
       else if(contentLimit-after>=20)laneStart=after+2;
     }
     const span=Math.max(18,laneEnd-laneStart),wide=span>=72;
-    const radius=wide?17:8,lo=laneStart+clamp(span*.19,radius,span-radius),hi=laneStart+clamp(span*.66,radius,span-radius);
-    const left=(lo+hi)/2;
+    // Inset only the outermost (left-hand) bends. Keep the inner bends and
+    // protected content boundary exactly where they were, rather than translating the rail.
+    const radius=wide?17:8;
+    const originalLo=laneStart+clamp(span*.19,radius,span-radius);
+    const hi=laneStart+clamp(span*.66,radius,span-radius);
+    const lo=laneStart+clamp(span*.33,radius,span-radius);
+    const left=(originalLo+hi)/2;
     const next=stages.map(([sel,module])=>{const el=canvas.querySelector(sel);if(!el||el.hidden||!el.getClientRects().length)return null;const r=el.getBoundingClientRect();return {module,y:r.top-base.top+Math.min(90,r.height*.22)};}).filter(Boolean);
     const key=JSON.stringify([w,h,gL,laneStart,laneEnd,next.map(s=>[s.module,Math.round(s.y)])]);
     if(key===geometry && track){queue();return;}

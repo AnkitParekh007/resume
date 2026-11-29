@@ -12,6 +12,7 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox]]){
   const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.ok(response?.ok(),path);
   await page.locator('h1').first().waitFor({state:'visible'});assert.equal(await page.locator('h1').count(),1);
   if(route==='projects'){
+   assert.equal(await page.locator('.reveal').evaluateAll(els=>els.every(el=>Number(getComputedStyle(el).opacity)===1)),true,'reduced-motion story content visible');
    const story=page.locator('#open-source-projects .opening-grid');
    assert.equal(await story.evaluate(el=>getComputedStyle(el).display),'grid',name+' story CSS must be applied');
    const image=page.locator('#open-source-projects .assistant-art img');

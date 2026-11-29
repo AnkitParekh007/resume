@@ -40,19 +40,7 @@ function json(data, status, origin) {
   });
 }
 
-const MAX_BODY_BYTES = 65536;
-
-async function readJson(request, maxBytes = MAX_BODY_BYTES) {
-  const declared = Number(request.headers.get('Content-Length'));
-  if (declared > maxBytes) throw new HttpError(413, 'That request is too large.');
-  const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > maxBytes) throw new HttpError(413, 'That request is too large.');
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new HttpError(400, 'Send valid JSON.');
-  }
-}
+import { readJson } from './request-body.js';
 
 async function callAnthropic(env, payload) {
   const base = env.ANTHROPIC_BASE_URL || DEFAULT_BASE_URL;
@@ -73,7 +61,7 @@ async function callAnthropic(env, payload) {
     throw new HttpError(502, 'The agent is unavailable right now. Please try again shortly.');
   }
   if (!res.ok) {
-    // Log only Anthropic's error type and message (never the question or the response body).
+    // Log only the HTTP status, never upstream error details or visitor content.
     console.error('anthropic returned', res.status);
     throw new HttpError(502, 'The agent is unavailable right now. Please try again shortly.');
   }
@@ -176,8 +164,8 @@ async function handleContact(request, env, origin, sendMail) {
   try {
     await sendMail(env, { raw });
   } catch (err) {
-    // Never log what the visitor wrote: only the error type and the mail system's own error text.
-    console.error('contact email failed', err?.name, String(err?.message || '').slice(0, 200));
+    // Mail error messages may contain visitor data. Log only the error class.
+    console.error('contact email failed', err?.name);
     throw new HttpError(502, `Your message could not be sent right now. Please email ${env.CONTACT_TO} directly.`);
   }
   return json({ ok: true }, 200, origin);
