@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {assess} from './phase11-targets.mjs';
+const route={id:'home',path:'/'},url='http://127.0.0.1:8765/';
+const report=(score,lcp)=>({requestedUrl:url,finalDisplayedUrl:url,categories:{performance:{score}},audits:{'largest-contentful-paint':{numericValue:lcp}}});
+test('joint targets require exact report and both valid metrics',()=>{assert.equal(assess(report(.98,2500),route).status,'meets-target');assert.equal(assess(report(.97,2000),route).status,'below-target');assert.equal(assess(report(1,2501),route).status,'below-target');assert.equal(assess(report(1,NaN),route).status,'unverified');assert.equal(assess({...report(1,1000),finalDisplayedUrl:url+'wrong'},route).status,'unverified');assert.equal(assess(null,route).status,'unverified');});

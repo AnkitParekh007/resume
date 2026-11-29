@@ -56,7 +56,8 @@ jobs:
             npx --no-install lighthouse "http://127.0.0.1:8765$path" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="visitor-reports/lighthouse-$route.json" --quiet
           done < "$RUNNER_TEMP/quality-routes.tsv"
           node scripts/summarize-visitor-reports.mjs visitor-reports | tee -a "$GITHUB_STEP_SUMMARY"
-          node --test scripts/test-quality-gates.mjs
+          node --test scripts/test-quality-gates.mjs scripts/test-phase11-targets.mjs scripts/test-optimize-font-loading.mjs
+          node scripts/phase11-targets.mjs visitor-reports | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/check-quality-gates.mjs visitor-reports
       - name: Upload synthetic reports only
         if: always()

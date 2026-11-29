@@ -9,10 +9,15 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox],['webkit',
  const context=await browser.newContext({viewport:{width:w,height:900},reducedMotion:'reduce'});
  try{await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
  const page=await context.newPage();
+ const loaded=new Set();page.on('request',r=>loaded.add(new URL(r.url()).pathname));
  for(const {id:route,path} of representativeRoutes('_site')){
+  loaded.clear();
   const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.ok(response?.ok(),path);
   await page.locator('h1').first().waitFor({state:'visible'});assert.equal(await page.locator('h1').count(),1);
   if(route==='projects'){
+   const font=page.locator('head > link[href*="fonts.googleapis.com/css2"]');
+   assert.equal(await font.count(),1);
+   assert.equal(await font.getAttribute('media'),'print',name+' blocked remote font must not be render blocking');
    assert.equal(await page.locator('.reveal').evaluateAll(els=>els.every(el=>Number(getComputedStyle(el).opacity)===1)),true,'reduced-motion story content visible');
    const story=page.locator('#open-source-projects .opening-grid');
    assert.equal(await story.evaluate(el=>getComputedStyle(el).display),'grid',name+' story CSS must be applied');
@@ -20,6 +25,10 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox],['webkit',
    assert.ok(await image.evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.clientWidth+1),name+' project artwork exceeds its container');
   }
   if(path.startsWith('/blog/')){
+   const font=page.locator('head > link[href*="fonts.googleapis.com/css2"]');
+   assert.equal(await font.count(),1);
+   assert.equal(await font.getAttribute('media'),'print',name+' blocked remote font must not be render blocking');
+   for(const link of await page.locator('a.read[aria-label]').all())assert.match(await link.getAttribute('aria-label'),/^Read article: /);
    assert.equal(await page.locator('link[href*="fonts.googleapis.com/css2"][href*="display=swap"]').count(),0);
   }
   const layout=await page.evaluate(()=>{
@@ -29,6 +38,7 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox],['webkit',
   });
   assert.ok(layout.width<=layout.viewport+1,name+' '+mode+' '+route+' overflow '+JSON.stringify(layout));
   if(route==='home'){
+   assert.equal(loaded.has('/js/agent-answer-renderer.mjs'),false,'disabled assistant must not request answer renderer');
    assert.equal(await page.locator('head > link[href*="fonts.googleapis.com/css2"][href*="display=swap"]').count(),0);
    if(mode==='mobile'){
     assert.equal(await page.locator('.hero .role-pill').first().evaluate(el=>getComputedStyle(el).backdropFilter),'none');

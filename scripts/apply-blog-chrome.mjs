@@ -1,5 +1,6 @@
 // Apply portfolio chrome to generated blog output without modifying blogOps-owned source.
 import assert from 'node:assert/strict';
+import {optimizeFontLink,fixArticleLinkNames} from './optimize-font-loading.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const check = process.argv[2] === '--check';
@@ -29,7 +30,7 @@ function visit(directory) {
       output = output.replace('<a class="brand" href="/"><span class="brand-mark"', '<a class="brand site-brand" href="/"><span class="brand-mark"');
       // Optional fonts retain the existing design when available before first paint,
       // but never replace fallback text late and shift the entire journal.
-      output = output.replace(/(https:\/\/fonts\.googleapis\.com\/css2\?[^"<>]*?display=)swap(?=["&])/g, '$1optional');
+      output = fixArticleLinkNames(optimizeFontLink(output));
       assert.ok(!/https:\/\/fonts\.googleapis\.com\/css2\?[^"<>]*display=swap/.test(output), path + ': late font swapping remains');
       assert.ok(output.includes(assetTags), path + ': shared assets missing');
       assert.ok(output.includes('class="brand site-brand"'), path + ': shared brand missing');

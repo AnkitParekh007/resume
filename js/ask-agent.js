@@ -1,4 +1,3 @@
-import { renderAnswer } from './agent-answer-renderer.mjs';
 /* Ask my agent: chat panel and job-description fit check.
    The module stays hidden until the agent backend answers GET /api/health. There are no canned answers:
    if the backend is unreachable the section, the launcher and the table-of-contents entry simply do not appear. */
@@ -26,6 +25,7 @@ import { renderAnswer } from './agent-answer-renderer.mjs';
   var log = $('askLog'), form = $('askForm'), input = $('askInput'), sendBtn = $('askSend'), starters = $('askStarters');
   var jdForm = $('jdForm'), jdText = $('jdText'), jdCount = $('jdCount'), jdSubmit = $('jdSubmit'), jdError = $('jdError'), jdResult = $('jdResult');
 
+  var renderAnswer;
   var history = [];
   var busy = false;
 
@@ -389,8 +389,13 @@ import { renderAnswer } from './agent-answer-renderer.mjs';
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (j) {
       if (!j) return;
-      if (j.ok === true) showAgent();
       if (j.contact === true) showContact();
+      // Load the answer renderer only when the service is available. Keep the
+      // independent contact capability usable if the chat module cannot load.
+      if (j.ok === true) return import('./agent-answer-renderer.mjs').then(function (module) {
+        renderAnswer = module.renderAnswer;
+        showAgent();
+      });
     })
     .catch(function () { /* backend unreachable: leave everything hidden */ })
     .then(function () { clearTimeout(healthTimer); });
