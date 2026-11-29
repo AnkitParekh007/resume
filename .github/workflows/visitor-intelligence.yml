@@ -66,3 +66,40 @@ jobs:
           name: synthetic-visitor-intelligence
           path: visitor-reports/
           retention-days: 14
+
+  visual-matrix:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Stage same isolated public artifact
+        run: |
+          python -m pip install --disable-pip-version-check -r scripts/requirements-resume.txt
+          python scripts/build-fde-resumes.py
+          python scripts/check-resume-artifacts.py
+          node scripts/stage-public-site.mjs _site
+          sed -i '/<meta name="ask-agent-endpoint"/d' _site/index.html
+      - name: Install selected browser and axe
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 axe-core@4.10.3
+          npx --no-install playwright install --with-deps ${{ matrix.engine }}
+      - name: Start isolated server
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 --directory _site > "$RUNNER_TEMP/portfolio-matrix-server.log" 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Qualify all modes, palettes and widths
+        run: node scripts/phase12-visual-matrix.mjs ${{ matrix.engine }} matrix-reports
+      - name: Retain matrix evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase12-${{ matrix.engine }}
+          path: matrix-reports/
+          retention-days: 7

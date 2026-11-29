@@ -32,7 +32,7 @@ jobs:
           node scripts/apply-blog-chrome.mjs --check
           node scripts/optimize-blog-seo.mjs --check
           node --test scripts/test-visitor-analytics.mjs
-          node --test scripts/check-site-theme.mjs scripts/test-optimize-font-loading.mjs scripts/test-phase11-targets.mjs scripts/test-critical-assets.mjs
+          node --test scripts/check-site-theme.mjs scripts/test-optimize-font-loading.mjs scripts/test-phase11-targets.mjs scripts/test-critical-assets.mjs scripts/test-public-secrets.mjs
           node --test scripts/test-excellence-release.mjs
       - name: Verify complete excellence release artifact
         run: |

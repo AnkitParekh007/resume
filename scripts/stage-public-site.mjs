@@ -22,7 +22,7 @@ function copy(path){
  }
 }
 for(const path of [...TOP_FILES,...PUBLIC_DIRS])copy(path);
-for(const script of ['apply-blog-chrome.mjs','optimize-blog-seo.mjs','check-search-appearance.mjs','stage-analytics.mjs','stage-critical-assets.mjs','check-excellence-release.mjs']){
+for(const script of ['apply-blog-chrome.mjs','optimize-blog-seo.mjs','check-search-appearance.mjs','stage-analytics.mjs','stage-critical-assets.mjs','check-excellence-release.mjs','check-public-secrets.mjs']){
  const result=spawnSync(process.execPath,['scripts/'+script,output],{stdio:'inherit'});
  if(result.status!==0||result.error)throw Error('Staging gate failed: '+script);
 }
