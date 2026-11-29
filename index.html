@@ -70,9 +70,14 @@ ul { list-style: none }
 .mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em }
 
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line) }
-.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px }
+.top > .wrap { box-sizing: border-box; width: 100%; max-width: none; display: flex; align-items: center; justify-content: space-between; gap: clamp(16px, 2vw, 32px); min-height: 60px; padding-left: max(clamp(16px, 2.5vw, 40px), env(safe-area-inset-left, 0px)); padding-right: max(clamp(16px, 2.5vw, 40px), env(safe-area-inset-right, 0px)) }
+.top .brand { flex: none }
+.top .nav-toggle { display: none; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); cursor: pointer }
 .brand { font: 700 18px var(--display); color: var(--ink); text-decoration: none }
-.top nav { display: flex; align-items: center; gap: 22px; font-size: 15px }
+.top nav { display: flex; flex: 1; align-items: center; justify-content: flex-end; gap: clamp(12px, 1.6vw, 28px); font-size: 15px; min-width: 0 }
+.top nav > a, .top nav > .res { flex: none; white-space: nowrap }
+.top nav > a { padding-block: 12px }
+.top .res-btn { white-space: nowrap }
 .top nav a { text-decoration: none; color: var(--body) }
 .top nav a:hover { color: var(--link) }
 .res { position: relative }
@@ -415,7 +420,6 @@ ul { list-style: none }
   body { font-size: 16px }
   .hero { padding-block: 40px 40px }
   .lede, .hi { font-size: 18px }
-  .top nav > a { display: none }
   .feat, .w-feat { grid-template-columns: minmax(0, 1fr) }
   .w-feat > *, .w-feat > :nth-child(2), .w-feat > :nth-child(3), .w-feat > .lead { grid-column: auto }
   .bento6 { grid-template-columns: minmax(0, 1fr) }
@@ -601,21 +605,25 @@ a.o1-item:hover b { color: var(--link) }
   .role-pill { font-size: 10px; letter-spacing: .045em; padding: 8px 10px 8px 9px; gap: 7px }
 }
 
-/* Keep the projects destination visible when section links collapse on mobile. */
+/* Full labels at every viewport; the compact menu is progressively enhanced. */
 .top nav .oss-nav-short, .top nav .ask-nav-short { display: none }
-@media (max-width: 620px) {
-  .top .wrap { gap: 8px }
-  .top nav { gap: 10px }
-  .top nav > a.oss-nav, .top nav > a.ask-nav, .top nav > a.blog-nav { display: inline-flex; font-size: 13px; font-weight: 600; color: var(--link) }
-  .top nav .oss-nav-full, .top nav .ask-nav-full { display: none }
-  .top nav .oss-nav-short, .top nav .ask-nav-short { display: inline }
-  .top .brand { font-size: 16px }
-  .top .res-btn { font-size: 14px }
-  .top .wrap { flex-wrap: wrap; justify-content: space-between; padding-block: 8px }
-  .top nav { flex-wrap: wrap }
+@media (max-width: 1199px) {
+  .top > .wrap { gap: 12px; flex-wrap: wrap; padding-block: 8px }
+  .top .brand { margin-right: auto }
+  .top .btn-theme { order: 1; width: 44px; height: 44px }
+  .top nav { order: 3; flex: 1 0 100%; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 0 }
+  .top nav > a, .top .res-btn { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; white-space: normal }
+  .top nav > a:hover, .top .res-btn:hover { background: var(--sheet) }
+  .top .res-btn { width: 100%; justify-content: space-between; text-align: left }
+  .top .res-menu { position: static; min-width: 0; margin: 4px 0; box-shadow: none }
+  .top nav .res-menu a { min-height: 44px }
+  .top.nav-ready .nav-toggle { display: inline-flex; order: 2 }
+  .top.nav-ready nav { display: none; position: absolute; inset: 100% 0 auto; max-height: calc(100vh - 61px - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 61px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; padding: 12px max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 12px 24px var(--glow-1) }
+  .top.nav-ready .nav-toggle[aria-expanded="true"] + nav { display: flex }
 }
 @media (max-width: 380px) {
-  .top .wrap { flex-wrap: wrap; justify-content: center; padding-block: 8px }
+  .top > .wrap { gap: 8px }
+  .top .brand { font-size: 16px }
 }
 </style>
 <style>body { margin: 0 } [hidden] { display: none !important }</style>
@@ -631,7 +639,8 @@ a.o1-item:hover b { color: var(--link) }
 <a class="skip" href="#top">Skip to content</a>
 <header class="top"><div class="wrap">
   <a class="brand site-brand" href="#top"><span class="brand-mark" aria-hidden="true">AP<span></span></span>Ankit Parekh</a>
-  <nav aria-label="Sections">
+  <button class="nav-toggle" id="navToggle" type="button" hidden aria-label="Toggle navigation" aria-expanded="false" aria-controls="siteNav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <nav id="siteNav" aria-label="Sections">
     <a href="#work">Experience</a>
     <a href="#selected">Selected work</a>
     <a href="/open-source-projects/" class="oss-nav"><span class="oss-nav-full">Open Source Projects</span><span class="oss-nav-short">Projects</span></a>
@@ -646,8 +655,9 @@ a.o1-item:hover b { color: var(--link) }
       </div>
     </div>
     <a id="askNav" class="ask-nav" href="#ask" hidden><span class="ask-nav-full">Ask my agent</span><span class="ask-nav-short">Ask</span></a>
-    <button class="btn-theme" data-site-theme type="button" aria-label="Switch color theme"><span data-theme-icon="sun" hidden><svg width="17" height="17" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></span><span data-theme-icon="moon"><svg width="17" height="17" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg></span></button>
+
   </nav>
+  <button class="btn-theme" data-site-theme type="button" aria-label="Switch color theme"><span data-theme-icon="sun" hidden><svg width="17" height="17" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></span><span data-theme-icon="moon"><svg width="17" height="17" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg></span></button>
 </div></header>
 
 <nav class="toc" id="toc" aria-label="Table of contents">
@@ -1080,7 +1090,41 @@ a.o1-item:hover b { color: var(--link) }
   resBtn.addEventListener('click', function (e) { e.stopPropagation(); setRes(resMenu.hidden); });
   resMenu.addEventListener('click', function () { setRes(false); });
   document.addEventListener('click', function (e) { if (!resMenu.contains(e.target)) setRes(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setRes(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !resMenu.hidden) { e.preventDefault(); setRes(false); resBtn.focus(); } });
+
+  // Keep all existing navigation destinations accessible at compact widths.
+  var siteNav = document.getElementById('siteNav');
+  var navToggle = document.getElementById('navToggle');
+  var siteHeader = navToggle.closest('header');
+  var compactNav = matchMedia('(max-width: 1199px)');
+  function setNav(open, restoreFocus) {
+    navToggle.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      setRes(false);
+      if (restoreFocus && compactNav.matches) navToggle.focus();
+    }
+  }
+  navToggle.hidden = false;
+  siteHeader.classList.add('nav-ready');
+  navToggle.addEventListener('click', function () {
+    setNav(navToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  siteNav.addEventListener('click', function (e) {
+    if (compactNav.matches && e.target.closest('a')) setNav(false, true);
+  });
+  document.addEventListener('click', function (e) {
+    if (compactNav.matches && !siteHeader.contains(e.target)) setNav(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && compactNav.matches && navToggle.getAttribute('aria-expanded') === 'true' && !e.defaultPrevented) setNav(false, true);
+  });
+  function resetNav() {
+    var focused = document.activeElement;
+    var restore = compactNav.matches && siteNav.contains(focused);
+    setNav(false, restore);
+    if (!compactNav.matches && focused === navToggle) siteNav.querySelector('a').focus();
+  }
+  compactNav.addEventListener('change', resetNav);
 
   var crList = document.getElementById('crList'), crMore = document.getElementById('crMore'), crStats = document.getElementById('crStats');
   var crTabs = Array.prototype.slice.call(document.querySelectorAll('.o1-tabs button'));
