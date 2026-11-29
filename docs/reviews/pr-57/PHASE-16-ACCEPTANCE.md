@@ -9,3 +9,7 @@ Acceptance order:
 5. Complete dependency hash/vulnerability review, artifact-content and independent security/architecture review and live Worker qualification without unauthorized paid calls/deployment.
 6. Resolve factual differences and complete independent recruiter/content/confidentiality tasks.
 7. Record final candidate SHA, exact evidence, independent acceptance, rollback plan and explicit owner release authorization. Until then draft/NO-GO.
+
+
+## 2026-11-29 engineering checkpoint
+318821a completed all three workflows; 1080 visual cases, 120 expanded axe observations, 36 Worker tests, dependency audits and dry-run succeeded. Phase 11 still 9/10 strict targets; phase 14 bounded screening completed but full comparable rubric incomplete; phase 15 independent review deferred. New code candidate d7835bb must pass exact-head validation. Owner verification explicitly deferred, not passed or waived. No merge/deploy authorized; final acceptance remains NO-GO.

@@ -1,4 +1,7 @@
 # Owner-only verification — PR #57
+
+**Deferred by owner instruction on 2026-11-29.** Preserve the checklist for a later decision; no owner checks are asserted complete or waived. No action requested now.
+
 Status: draft; no production release authorized. Reviewed source baseline ebe3949ec4f1ae5031d222fa837811fa786b7bef; master 4bc38ed1a5fa107eabfff34dfd424323c54aca27.
 
 ## Facts requiring confirmation

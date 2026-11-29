@@ -9,3 +9,7 @@ Evidence at 38158f0ddb229d576735b3efb9433b36db4b3434: verification https://githu
 
 ## Updated Phase 11–16 checkpoint
 All three workflows passed at 36db7a7, with joint performance/LCP attainment 8/10. Subsequent critical-path, visual matrix, security and role-navigation changes require fresh exact-head validation. External benchmark rendered measurements, independent/manual acceptance and actual Worker/provider configuration remain open. Verified community directory inclusion is not a ranking. See PHASE-16-ACCEPTANCE.md. Remain NO-GO.
+
+
+## 2026-11-29 engineering checkpoint
+NO-GO maintained. Last green baseline 318821a, new code d7835bb pending CI. Phase 11 9/10 strict performance targets; phase 12 automated matrix passed on baseline; phase 13 automated audits passed on baseline; phase 14 50 public-text records and 47 screenshot pairs screened, not full benchmark; phase 15 enhanced automated journeys pending, independent review deferred; phase 16 final gate not passed. Owner verification deferred by explicit instruction. Do not merge or deploy.

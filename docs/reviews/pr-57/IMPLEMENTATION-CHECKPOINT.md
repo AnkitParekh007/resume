@@ -24,3 +24,7 @@ Eighth batch 1e7865c: repair premature CSS-transition sampling; later story and 
 Continuation checkpoint: 36db7a7 passed all 3 workflows; Phase 11 joint targets 8/10, 60 cross-browser and 32 axe cases. bc4bbfa stages exact critical assets on two slow entry pages and pins observed Python dependencies. 7c6307e prepares 1080 scenario executions and limited public-text credential scan. Phase 15 targeted static review found 58 local route/fragment references valid; added direct case-study role links, and verified external directory PR #4520 merged with actual upstream README entry. Phase 14 controlled benchmark remains blocked by external DNS/browser access. See PHASE-11-PERFORMANCE.md through PHASE-16-ACCEPTANCE.md; no independent signoff or deployment.
 
 Latest verified ebe3949: all 1080 visual executions/120 expanded axe observations passed; Agent API and verify green, synthetic failed home CLS .396331. Nine of ten performance targets. Homepage isolated rollback of critical inlining and early optional font-face registration prepared; blog inlining retained. Fresh CI pending. Owner-only checklist added; no release.
+
+
+## 2026-11-29 engineering checkpoint
+Verified green baseline 318821a; bounded phase 14 screening run 46271032487 completed separately. Candidate d7835bb reduces homepage critical transfer and extends recruiter/assistant journeys; evidence package follows it. Strict homepage target and full comparative benchmark remain open. Owner-only checks deferred. Master 4bc38ed unchanged at preflight.

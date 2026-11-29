@@ -8,3 +8,7 @@ Role/task assessment:
 - Open-source contributor: project catalog and recognition sources are public; verified external directory inclusion at PR #4520, merged 2026-11-29 12:21:29 UTC; exact entry in upstream README. No award or ranking implied.
 - Deterministic matcher is explicitly a keyword evidence aid, not a suitability or eligibility score; no visitor content sent for matching. Live AI assistant remains separately unqualified.
 Remaining: independent recruiter/CTO/contributor task execution, full content/owner fact and confidentiality signoff, actual role-specific resume acceptance and fresh CI. No content claim changed by this patch other than verified directory status. No merge or deployment.
+
+
+## 2026-11-29 engineering checkpoint
+Candidate d7835bb adds desktop/mobile recruiter journeys to three case-study destinations and Word ZIP signature check, plus mocked healthy assistant/contact and stylesheet activation. Existing matcher, 22 journey cases and 1080 visual matrix preserved; new tests await exact-head CI (26 journey cases expected). No career facts changed. Human recruiter/CTO feedback, factual confirmation, disclosure and assistive-technology verification deferred per owner.
