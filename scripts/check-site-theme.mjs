@@ -32,3 +32,14 @@ test('invalid and blocked storage use safe defaults',()=>{
   const blocked=setup({blocked:true,dark:true});
   assert.equal(blocked.dataset.theme,'dark');assert.equal(blocked.dataset.palette,'aurora');
 });
+
+test('robot motion preference defaults to system and persists independently of the palette',()=>{
+  const s=setup();
+  assert.equal(s.dataset.robotMotion,'system');
+  s.values.set('portfolio.robotMotion','off');
+  s.events.storage({key:'portfolio.robotMotion'});
+  assert.equal(s.dataset.robotMotion,'off');
+  s.values.set('portfolio.robotMotion','invalid');
+  s.events.pageshow();
+  assert.equal(s.dataset.robotMotion,'system');
+});
