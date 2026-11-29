@@ -71,6 +71,15 @@ try:
                 grid = page.locator("#oss .explore-grid")
                 cards = grid.locator(".explore-card")
                 assert cards.count() == 2
+                group = page.locator("#oss .explore-group")
+                assert group.get_attribute("aria-labelledby") == "explore-label"
+                assert page.locator("#explore-label").inner_text().lower() == "explore more"
+                featured = page.locator("#oss .feat").bounding_box()
+                group_box = group.bounding_box()
+                assert group_box["y"] - featured["y"] - featured["height"] >= 27, (theme, width, "destination separation")
+                styles = cards.evaluate_all("(els) => els.map(el => { const s = getComputedStyle(el); return [s.backgroundColor, s.borderInlineStartWidth, s.borderInlineStartColor]; })")
+                assert styles[0][0] != styles[1][0] and styles[0][2] != styles[1][2], (theme, width, "distinct accents")
+                assert all(s[1] == "3px" for s in styles), (theme, width, "accent rail")
                 assert grid.locator("a").evaluate_all("(links) => links.map(a => a.getAttribute('href'))") == [
                     "/open-source-projects/", "https://ankitparekh007.github.io/ngx-copilot-platform/",
                     "https://github.com/AnkitParekh007", "/blog/"]
