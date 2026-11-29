@@ -15,3 +15,5 @@ test('fails closed on invalid inputs, missing evidence and query drift',()=>{
  assert.throws(()=>compare(a,audit('29',[{...obs('a','not-found'),evidence:''}])));
  assert.throws(()=>compare(a,audit('29',[{...obs('a','not-found'),query:'changed'}])));
 });
+
+test('rejects noncanonical destinations and duplicated query/provider observations',()=>{const a=audit('28',[obs('a','found')]);for(const resultUrl of ['https://ankit-parekh.org/?q=private','https://ankit-parekh.org/#x','https://ankit-parekh.org:444/','https://ANKIT-PAREKH.ORG/','https://ankit-parekh.org'])assert.throws(()=>compare(a,audit('29',[{...obs('a','found'),resultUrl}])));assert.throws(()=>compare(a,audit('29',[obs('a','found'),{...obs('a','found'),id:'b'}])));});

@@ -1,4 +1,4 @@
-import {SCENARIOS,TOOLS,propose,decide,evaluate} from './ai-lab.mjs';
+import {SCENARIOS,TOOLS,propose,decide,evaluate,discard} from './ai-lab.mjs';
 const select=document.querySelector('#scenario'),output=document.querySelector('#lab-output'),form=document.querySelector('#lab-controls'),approve=document.querySelector('#lab-approve'),reject=document.querySelector('#lab-reject'),reset=document.querySelector('#lab-reset');
 let run=null;
 function node(tag,value){const e=document.createElement(tag);e.textContent=value;return e;}
@@ -16,8 +16,8 @@ function render(){
 for(const [id,s] of Object.entries(SCENARIOS)){const option=node('option',s.label);option.value=id;select.append(option);}
 const tools=document.querySelector('#tool-catalog');for(const tool of TOOLS){const detail=document.createElement('details');detail.append(node('summary',tool.name+' · '+tool.risk),node('pre',JSON.stringify(tool.inputSchema,null,2)));tools.append(detail);}
 form.hidden=false;render();
-form.addEventListener('submit',e=>{e.preventDefault();run=propose(select.value);render();});
-select.addEventListener('change',()=>{run=null;render();});
+form.addEventListener('submit',e=>{e.preventDefault();discard(run);run=propose(select.value);render();});
+select.addEventListener('change',()=>{discard(run);run=null;render();});
 approve.addEventListener('click',()=>{if(run?.status==='awaiting-approval'){run=decide(run,'approve');render();}});
 reject.addEventListener('click',()=>{if(run?.status==='awaiting-approval'){run=decide(run,'reject');render();}});
-reset.addEventListener('click',()=>{run=null;render();});
+reset.addEventListener('click',()=>{discard(run);run=null;render();});
