@@ -75,26 +75,28 @@
     const d=rounded(pts,Math.min(13,span*.2)),scale=wide?.44:.20;
     speechLane={start:laneStart,end:laneEnd,height:h,scale};
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-    svg.innerHTML=`<defs><pattern id="nc-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="${A}" opacity=".17"/></pattern><linearGradient id="nc-trail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><linearGradient id="nc-speech-gradient" x1="0" y1="0" x2="1" y2="1"><stop class="nc-speech-stop-a" offset="0"/><stop class="nc-speech-stop-b" offset="1"/></linearGradient><clipPath id="nc-left-clip" clipPathUnits="userSpaceOnUse"><rect x="${laneStart}" y="0" width="${Math.max(0,laneEnd-laneStart)}" height="${h}"/></clipPath><radialGradient id="nc-halo"><stop stop-color="${B}" stop-opacity=".34"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></radialGradient></defs><g class="nc-ambient nc-right"><rect x="${w-gR+3}" width="${gR-3}" height="${h}" fill="url(#nc-dots)"/>${rightDeco}${mods}</g><g class="nc-left" clip-path="url(#nc-left-clip)"><g class="nc-ambient"><rect x="${laneStart}" width="${Math.max(0,laneEnd-laneStart-3)}" height="${h}" fill="url(#nc-dots)"/>${leftDeco}${path(d,A,.23,1.6)}<path class="nc-route" d="${d}" stroke="url(#nc-trail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${chips}</g><g class="nc-agent"><circle class="nc-halo" r="52" fill="url(#nc-halo)"/><g class="nc-face"><rect class="nc-robot-shell" x="-30" y="-25" width="60" height="51" rx="15" stroke-width="2"/><rect class="nc-robot-screen" x="-22" y="-17" width="44" height="31" rx="10"/><circle class="nc-eye nc-eye-left" cx="-9" cy="-6" r="4" fill="${B}"/><circle class="nc-eye nc-eye-right" cx="9" cy="-6" r="4" fill="${B}"/><path class="nc-mouth" d="M-5 5h10" stroke="${B}" stroke-width="2" stroke-linecap="round"/><path class="nc-smile" d="M-7 3Q0 13 7 3" stroke="${B}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="nc-robot-detail" d="M0 -25v-12 M-35 -5v13 M35 -5v13 M-13 26v7 M13 26v7" stroke="${A}" stroke-width="4" stroke-linecap="round"/><circle class="nc-antenna-ring" cy="-39" r="8" fill="none" stroke="${B}" stroke-width="1.5"/><circle class="nc-antenna-tip" cy="-39" r="5" fill="${B}"/></g><g class="nc-speech"><rect rx="10" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1"/><path class="nc-speech-tail" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1" stroke-linejoin="round"/><text text-anchor="middle" dominant-baseline="central"></text></g></g></g>`;
+    svg.innerHTML=`<defs><pattern id="nc-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="${A}" opacity=".17"/></pattern><linearGradient id="nc-trail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><linearGradient id="nc-speech-gradient" x1="0" y1="0" x2="1" y2="1"><stop class="nc-speech-stop-a" offset="0"/><stop class="nc-speech-stop-b" offset="1"/></linearGradient><clipPath id="nc-left-clip" clipPathUnits="userSpaceOnUse"><rect x="${laneStart}" y="0" width="${Math.max(0,laneEnd-laneStart)}" height="${h}"/></clipPath><radialGradient id="nc-halo"><stop stop-color="${B}" stop-opacity=".34"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></radialGradient></defs><g class="nc-ambient nc-right"><rect x="${w-gR+3}" width="${gR-3}" height="${h}" fill="url(#nc-dots)"/>${rightDeco}${mods}</g><g class="nc-left" clip-path="url(#nc-left-clip)"><g class="nc-ambient"><rect x="${laneStart}" width="${Math.max(0,laneEnd-laneStart-3)}" height="${h}" fill="url(#nc-dots)"/>${leftDeco}${path(d,A,.23,1.6)}<path class="nc-route" d="${d}" stroke="url(#nc-trail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${chips}</g><g class="nc-agent"><g class="nc-robot-visual"><circle class="nc-halo" r="52" fill="url(#nc-halo)"/><g class="nc-face"><rect class="nc-robot-shell" x="-30" y="-25" width="60" height="51" rx="15" stroke-width="2"/><rect class="nc-robot-screen" x="-22" y="-17" width="44" height="31" rx="10"/><circle class="nc-eye nc-eye-left" cx="-9" cy="-6" r="4" fill="${B}"/><circle class="nc-eye nc-eye-right" cx="9" cy="-6" r="4" fill="${B}"/><path class="nc-mouth" d="M-5 5h10" stroke="${B}" stroke-width="2" stroke-linecap="round"/><path class="nc-smile" d="M-7 3Q0 13 7 3" stroke="${B}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="nc-robot-detail" d="M0 -25v-12 M-35 -5v13 M35 -5v13 M-13 26v7 M13 26v7" stroke="${A}" stroke-width="4" stroke-linecap="round"/><circle class="nc-antenna-ring" cy="-39" r="8" fill="none" stroke="${B}" stroke-width="1.5"/><circle class="nc-antenna-tip" cy="-39" r="5" fill="${B}"/></g></g><g class="nc-speech"><rect rx="10" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1"/><path class="nc-speech-tail" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1" stroke-linejoin="round"/><text text-anchor="middle" dominant-baseline="central"></text></g></g></g>`;
     track=svg.querySelector('.nc-route');marker=svg.querySelector('.nc-agent');speech=svg.querySelector('.nc-speech');face=svg.querySelector('.nc-face');halo=svg.querySelector('.nc-halo');
     length=track.getTotalLength();nodes=[...svg.querySelectorAll('.nc-module,.nc-checkpoint')];
     render();
   }
   // Preserve the exact approved robot silhouette, at its compact idle scale.
-  // Hover grows towards the demo's full 60 x 51 body (up to 1.22x).
+  // Hover grows by at most 22% relative to the resting size, never 1.22x full artwork.
   // The actual left gutter, including the fixed TOC, always bounds the expansion.
   function layoutAgent(){
     if(!lastPoint||!speechLane||!face||!speech||!halo)return;
     const pt=lastPoint, {start,end,height,scale}=speechLane;
     const hovered=hoverMedia.matches && marker.classList.contains('is-hovered');
     const usable=Math.max(1,end-start-4);
-    const size=hovered?Math.max(scale,Math.min(1.22,usable/76)):scale;
-    const half=37*size+2;
+    const hoverScale=Math.max(scale,Math.min(scale*1.22,usable/76));
+    const size=hovered?hoverScale:scale;
+    // Reserve the expanded bounds even when idle so hover never nudges the center.
+    const half=37*hoverScale+2;
     const cx=clamp(pt.x,start+half,end-half);
-    const cy=clamp(pt.y,47*size+2,height-36*size-2);
+    const cy=clamp(pt.y,47*hoverScale+2,height-36*hoverScale-2);
     const transform=`translate(${cx-pt.x}px,${cy-pt.y}px) scale(${size})`;
     if(face.style.transform!==transform)face.style.transform=transform;
-    halo.setAttribute('transform',`translate(${cx-pt.x} ${cy-pt.y}) scale(${size})`);
+    if(halo.style.transform!==transform)halo.style.transform=transform;
     marker.dataset.faceScale=String(size);
     const word=lastStage==='INTENT'?'INPUT':lastStage;
     const text=speech.querySelector('text');
@@ -107,9 +109,9 @@
     if(usable<18){speech.style.display='none';return;}
     speech.style.display='';
     const gx=clamp(cx-bw/2,start+2,end-bw-2);
-    const gap=47*size+7;
+    const gap=47*hoverScale+7;
     const above=cy-gap-bh>=2;
-    const gy=above?cy-gap-bh:Math.max(2,Math.min(height-bh-2,cy+36*size+7));
+    const gy=above?cy-gap-bh:Math.max(2,Math.min(height-bh-2,cy+36*hoverScale+7));
     const tx=clamp(cx-gx,5,bw-5),tailY=above?bh:0,tipY=above?bh+7:-7;
     speech.setAttribute('transform',`translate(${gx-pt.x} ${gy-pt.y})`);
     const rect=speech.querySelector('rect'),tail=speech.querySelector('path');
