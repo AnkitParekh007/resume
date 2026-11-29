@@ -29,7 +29,24 @@ try{
     await page.locator('#siteNav').waitFor({state:'visible'});
   };
   await step('portfolio and stable heading',async()=>{await go('/');assert.match(await page.locator('h1').innerText(),/Ankit Parekh/);assert.equal(await page.locator('.analytics-notice').count(),0);});
-  await step('theme toggle persists',async()=>{await go('/');const before=await page.locator('html').getAttribute('data-theme');await page.locator('[data-site-theme]').click();const after=await page.locator('html').getAttribute('data-theme');assert.notEqual(before,after);await go('/open-source-projects/');assert.equal(await page.locator('html').getAttribute('data-theme'),after);});
+  await step('theme modes and palettes persist across portfolio, projects and blog',async()=>{
+    await go('/');
+    const html=page.locator('html'), trigger=page.locator('[data-site-theme]');
+    const picker=page.getByRole('dialog',{name:'Theme settings'});
+    const choose=async(group,value)=>{await picker.locator('input[name="'+group+'"][value="'+value+'"] + span').click();};
+    await trigger.click();await picker.waitFor({state:'visible'});
+    await choose('portfolio-mode','dark');await choose('portfolio-palette','graphite');
+    assert.equal(await html.getAttribute('data-theme'),'dark');assert.equal(await html.getAttribute('data-palette'),'graphite');
+    await page.keyboard.press('Escape');assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+    await go('/open-source-projects/');assert.equal(await html.getAttribute('data-theme'),'dark');assert.equal(await html.getAttribute('data-palette'),'graphite');
+    await page.locator('[data-site-theme]').click();await choose('portfolio-palette','forest');await choose('portfolio-mode','light');
+    await go('/blog/');assert.equal(await html.getAttribute('data-theme'),'light');assert.equal(await html.getAttribute('data-palette'),'forest');
+    await page.locator('[data-site-theme]').click();await choose('portfolio-mode','system');await choose('portfolio-palette','aurora');
+    await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
+    await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+    assert.equal(await html.getAttribute('data-theme-preference'),'system');
+    await page.keyboard.press('Escape');await go('/');assert.equal(await html.getAttribute('data-palette'),'aurora');
+  });
   await step('projects via navigation',async()=>{await go('/');await openPortfolioNav();await page.locator('#siteNav a.oss-nav').click();await page.waitForURL(base+'/open-source-projects/');assert.equal(await page.locator('article.project').count(),8);assert.equal(await page.getByText('Skip to projects',{exact:true}).count(),0);});
   await step('blog via navigation',async()=>{await go('/open-source-projects/');await page.locator('nav[aria-label="Portfolio navigation"] a[href="/blog/"]').click();await page.waitForURL(base+'/blog/');assert.equal(await page.locator('h1').innerText(),'Engineering Insights');});
   await step('blog via portfolio navigation',async()=>{await go('/');await openPortfolioNav();await page.locator('#siteNav a[href="/blog/"]').click();await page.waitForURL(base+'/blog/');assert.equal(await page.locator('h1').innerText(),'Engineering Insights');});
