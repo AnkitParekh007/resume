@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
+      - name: Test private audit comparison with synthetic fixtures
+        run: node --test scripts/test-discoverability.mjs
       - name: Stage isolated site
         run: |
           mkdir -p _site visitor-reports
