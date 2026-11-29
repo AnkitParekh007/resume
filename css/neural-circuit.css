@@ -51,3 +51,12 @@
 
 /* A decorative animation must not compete with high-contrast reading. */
 @media (prefers-contrast: more), (forced-colors: active) { #neural-circuit { display: none !important } }
+
+/* Explicitly clear hover animations when the visitor changes motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  #neural-circuit .nc-agent.is-hovered .nc-eye,
+  #neural-circuit .nc-agent.is-hovered .nc-antenna-ring,
+  #neural-circuit[data-agent-hover] .nc-speech-stop-a,
+  #neural-circuit[data-agent-hover] .nc-speech-stop-b,
+  #neural-circuit .nc-eye, #neural-circuit .nc-antenna-ring { animation: none !important }
+}
