@@ -35,7 +35,7 @@ jobs:
       - name: Install browser tooling
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 lighthouse@12.8.2
-          npx --no-install playwright install --with-deps chromium firefox
+          npx --no-install playwright install --with-deps chromium firefox webkit
       - name: Start local server
         run: |
           python -m http.server 8765 --bind 127.0.0.1 --directory _site > "$RUNNER_TEMP/portfolio-server.log" 2>&1 &
@@ -52,10 +52,10 @@ jobs:
         run: |
           set -euo pipefail
           export CHROME_PATH="$(node --input-type=module -e "import {chromium} from 'playwright'; console.log(chromium.executablePath())")"
-          for route in home projects blog; do
-            case "$route" in home) path=/;; projects) path=/open-source-projects/;; blog) path=/blog/;; esac
+          node scripts/public-routes.mjs _site > "$RUNNER_TEMP/quality-routes.tsv"
+          while IFS=$'\t' read -r route path; do
             npx --no-install lighthouse "http://127.0.0.1:8765$path" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="visitor-reports/lighthouse-$route.json" --quiet
-          done
+          done < "$RUNNER_TEMP/quality-routes.tsv"
           node scripts/summarize-visitor-reports.mjs visitor-reports | tee -a "$GITHUB_STEP_SUMMARY"
           node --test scripts/test-quality-gates.mjs
           node scripts/check-quality-gates.mjs visitor-reports

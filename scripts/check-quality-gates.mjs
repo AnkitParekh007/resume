@@ -1,17 +1,21 @@
 import {readFileSync,readdirSync} from 'node:fs';import {join} from 'node:path';import {fileURLToPath} from 'node:url';
+import {representativeRoutes} from './public-routes.mjs';
 export const FLOOR={performance:.75,accessibility:.90,'best-practices':.90,seo:.90};
-export function inspectReport(report){
+export function inspectReport(report,{index=true}={}){
  const violations=[];if(!report||report.runtimeError){violations.push('missing report or Lighthouse runtime error');return violations;}
- for(const [name,min] of Object.entries(FLOOR)){const score=report.categories?.[name]?.score;if(!Number.isFinite(score)||score<min||score>1)violations.push(name+' missing or below '+min);}
+ for(const [name,min] of Object.entries(FLOOR)){if(name==='seo'&&!index)continue;const score=report.categories?.[name]?.score;if(!Number.isFinite(score)||score<min||score>1)violations.push(name+' missing or below '+min);}
  for(const [id,max] of [['largest-contentful-paint',4000],['cumulative-layout-shift',.1]]){const value=report.audits?.[id]?.numericValue;if(!Number.isFinite(value)||value<0||value>max)violations.push(id+' missing or exceeds '+max);}
  return violations;
 }
-export function checkReports(dir,expected=['home','projects','blog']){
+export function checkReports(dir,expected=representativeRoutes('_site')){
  const failures=[];const files=readdirSync(dir);
- for(const route of expected){const file='lighthouse-'+route+'.json';if(!files.includes(file)){failures.push(file+': missing');continue;}
+ for(const route of expected){const file='lighthouse-'+route.id+'.json';if(!files.includes(file)){failures.push(file+': missing');continue;}
   let r;
   try{r=JSON.parse(readFileSync(join(dir,file),'utf8'));}catch(e){failures.push(file+': invalid JSON');continue;}
-  const violations=inspectReport(r);for(const v of violations)failures.push(file+': '+v);
+  const expectedUrl='http://127.0.0.1:8765'+route.path;
+  const violations=inspectReport(r,route);
+  if(r?.requestedUrl!==expectedUrl||r?.finalDisplayedUrl!==expectedUrl)violations.push('report route identity mismatch');
+  for(const v of violations)failures.push(file+': '+v);
   if(violations.length){
    for(const category of Object.keys(FLOOR)){
     if(r.categories?.[category]?.score>=FLOOR[category])continue;

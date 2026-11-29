@@ -1,6 +1,7 @@
 // Public routes: no visitor input or provider configuration belongs in this file.
 import {readdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 export const ORIGIN='https://ankit-parekh.org';
 export const routes=Object.freeze([
  {id:'home',path:'/',file:'index.html',index:true,ga:true,record:false},
@@ -31,3 +32,5 @@ export function representativeRoutes(root){
  const all=publicRoutes(root);
  return [...routes,...['/blog/articles/','/blog/categories/','/blog/category/'].map(prefix=>all.find(r=>r.path.startsWith(prefix))).filter(Boolean)];
 }
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){for(const r of representativeRoutes(process.argv[2]||'_site'))console.log(r.id+'\t'+r.path);}

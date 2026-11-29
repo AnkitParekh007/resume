@@ -21,8 +21,8 @@ function apply(route){
    if(file==='index.html')html=html.replace('<nav class="site-destinations" aria-label="Explore the portfolio">','$&'+link);
    else if(file==='privacy.html')html=html.replace('<h2>Your choices</h2>','<p>'+link+'</p>$&');
    else if(file==='open-source-projects/index.html')html=html.replace('<nav class="site-destinations" aria-label="Explore the portfolio">','$&'+link);
-   else if(file.startsWith('blog/'))html=html.replace('<nav aria-label="Footer">','   else html=html.replace('<nav aria-label="Footer">','$&'+link);'+link);
-   else html=html.replace(/<footer\b[^>]*>/,'   else html=html.replace('<nav aria-label="Footer">','$&'+link);'+link);
+   else if(file.startsWith('blog/'))html=html.replace('<nav aria-label="Footer">',tag=>tag+link);
+   else html=html.replace(/<footer\b[^>]*>/,tag=>tag+link);
  }
  assert.ok(html.includes('data-analytics-settings'),file+': settings link missing');
  assert.equal(html.split(tags).length,2);
