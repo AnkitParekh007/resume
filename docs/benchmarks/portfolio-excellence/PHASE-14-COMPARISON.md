@@ -73,3 +73,6 @@ These are design hypotheses and qualitative text observations only. No national 
 
 ## Phase dependencies
 Phase 11 and Phase 14 proceed as separate workstreams in PR #57. Phase 12 follows their acceptance, then 13, 15, 16. Preserve all original criteria, exact-head CI, zero behind master and the draft/no-merge/no-deploy boundary.
+
+## Verified external listing milestone
+Authenticated GitHub recheck confirmed community directory PR #4520 merged on 2026-11-29 at 12:21:29 UTC (merge b5cb6d4e4617c6337a2a850678b5b429b733273a); upstream master README blob 842836d9bf661ce397f541cd62b00593044c9d6d contains the portfolio entry. This is actual external inclusion, not comparable benchmark measurement or search ranking. Local DNS check still fails for external candidate URLs; controlled browser comparisons remain 0/50.
