@@ -193,6 +193,32 @@ try:
                 rail = page.locator("#work .c-rail")
                 page.wait_for_function("document.querySelector('#work .c-rail').hasAttribute('data-scroll-timeline')")
                 assert rail.locator(":scope > .c-item").count() == 4
+                # Check every Key results list, including collapsed experience entries.
+                result_lists = rail.locator("ul.kr")
+                assert result_lists.count() == 4
+                assert [lst.locator(":scope > li").count() for lst in result_lists.all()] == [7, 4, 4, 5]
+                for lst in result_lists.all():
+                    details = lst.locator("..")
+                    was_open = details.get_attribute("open") is not None
+                    if not was_open:
+                        details.locator("summary").evaluate("(el) => el.click()")
+                    assert lst.is_visible()
+                    assert lst.evaluate("""(list) => {
+                        const style = getComputedStyle(list);
+                        const bounds = list.getBoundingClientRect();
+                        return parseFloat(style.rowGap) >= 9 && [...list.children].every(li => {
+                            const item = getComputedStyle(li), marker = getComputedStyle(li, '::before');
+                            const r = li.getBoundingClientRect();
+                            return marker.content !== 'none' && marker.borderRadius === '50%' &&
+                                marker.width === '8px' && marker.height === '8px' &&
+                                marker.boxShadow !== 'none' && parseFloat(item.paddingInlineStart) >= 22 &&
+                                r.left >= bounds.left - 1 && r.right <= bounds.right + 1 &&
+                                li.scrollWidth <= li.clientWidth + 1;
+                        });
+                    }"""), (theme, width, "rounded Key results bullets")
+                    if not was_open:
+                        details.locator("summary").evaluate("(el) => el.click()")
+                    assert (details.get_attribute("open") is not None) == was_open
                 page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                 page.wait_for_function("Number(document.querySelector('#work .c-rail').style.getPropertyValue('--timeline-progress')) === 0")
                 page.evaluate("""() => { const d=document.querySelector('#work .c-item:last-child .c-dot'); const r=d.getBoundingClientRect(); window.scrollTo({top:window.scrollY+r.top+r.height/2-window.innerHeight*.45,behavior:'instant'}); }""")
@@ -275,6 +301,17 @@ try:
                 # Allow one pixel for browser rounding and one for the painted stroke.
                 if width >= 1280:
                     page.mouse.move(width/2, 30)
+                    # Rail bends use the new balanced positions inside the same protected lane.
+                    assert circuit.locator(".nc-route").evaluate("""(route) => {
+                        const clip = document.querySelector('#nc-left-clip rect');
+                        const start = Number(clip.getAttribute('x'));
+                        const span = Math.max(18, Number(clip.getAttribute('width')));
+                        const radius = span >= 72 ? 17 : 8;
+                        const clamp = (v) => Math.max(radius, Math.min(span-radius, v));
+                        const box = route.getBBox();
+                        return Math.abs(box.x-(start+clamp(span*.19))) < .1 &&
+                            Math.abs(box.x+box.width-(start+clamp(span*.66))) < .1;
+                    }"""), (theme,width,"balanced rail anchors")
                     fractions = [i/12 for i in range(13)]
                     for fraction in fractions + fractions[-2::-1]:
                         page.evaluate("(p) => window.scrollTo({top:p*(document.documentElement.scrollHeight-innerHeight),behavior:'instant'})", fraction)
