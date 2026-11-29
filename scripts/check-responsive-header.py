@@ -211,6 +211,32 @@ try:
                 page.emulate_media(reduced_motion="no-preference")
                 assert stack.locator(".tech-domain-grid > li").filter(has_text="FastAPI").count() == 1
                 assert stack.locator(".tech-domain-grid > li").filter(has_text="OAuth").count() == 1
+                # The decorative circuit must never change reading layout or intercept interactions.
+                circuit = page.locator("#neural-circuit")
+                page.wait_for_function("document.querySelector('#neural-circuit')?.dataset.ready === 'true'")
+                assert circuit.get_attribute("aria-hidden") == "true"
+                assert circuit.evaluate("(el) => getComputedStyle(el).pointerEvents === 'none'")
+                assert circuit.locator(".nc-agent").count() == 1
+                assert circuit.locator(".nc-module").count() == 12, (theme, width, "architecture module count")
+                assert circuit.locator(".nc-route").evaluate("(el) => el.getTotalLength() > 0")
+                page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+                page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) === 0 && document.querySelector('#neural-circuit').dataset.motion === 'scroll'")
+                start = circuit.locator(".nc-agent").get_attribute("transform")
+                page.evaluate("window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})")
+                page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) >= .999")
+                assert circuit.locator(".nc-module.is-active").count() == 12
+                assert circuit.locator(".nc-agent").get_attribute("transform") != start
+                page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+                page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) === 0")
+                assert circuit.locator(".nc-module.is-active").count() < 12
+                assert circuit.locator(".nc-agent").get_attribute("transform") == start
+                page.emulate_media(reduced_motion="reduce")
+                page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'static'")
+                assert not circuit.locator(".nc-agent").is_visible()
+                assert circuit.locator(".nc-module.is-active").count() == 12
+                page.emulate_media(reduced_motion="no-preference")
+                page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'scroll'")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (theme, width, "circuit overflow")
                 print(f"PASS {theme} {width}px", flush=True)
             page.close()
         browser.close()
