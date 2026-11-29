@@ -86,10 +86,10 @@ function optimize(input, path) {
   const projects='<a href="/open-source-projects/">Open Source Projects</a>';
   out=out.replace('<a href="/open-source-projects/">Projects</a>',projects);
   if(!out.includes(projects))out=out.replace('<nav aria-label="Primary"><a href="/">Portfolio</a>',()=>'<nav aria-label="Primary"><a href="/">Portfolio</a>'+projects);
-  out=out.replace(/(<a href="\/blog\/"(?: aria-current="page")?>)Blog<\/a>/g,'$1Engineering Insights</a>');
-  out=out.replace('<nav aria-label="Footer"><a href="/blog/">All articles</a>','<nav aria-label="Footer">'+projects+'<a href="/blog/">Engineering Insights</a>');
+  out=out.replace(/(<a href="\/blog\/"(?: aria-current="page")?>)Engineering Insights<\/a>/g,'$1Blog</a>');
+  out=out.replace('<nav aria-label="Footer"><a href="/blog/">All articles</a>','<nav aria-label="Footer">'+projects+'<a href="/blog/">Blog</a>');
   assert.ok(out.includes(projects),path+': portfolio projects link missing');
-  assert.ok(out.match(/<nav aria-label="Primary">[\s\S]*?<a href="\/blog\/"(?: aria-current="page")?>Engineering Insights<\/a>/),path+': journal navigation missing');
+  assert.ok(out.match(/<nav aria-label="Primary">[\s\S]*?<a href="\/blog\/"(?: aria-current="page")?>Blog<\/a>/),path+': journal navigation missing');
   assert.ok(out.includes('<meta property="og:url" content="'+canonical+'">'),path+': social canonical mismatch');
   assert.ok(out.includes('index,follow'),path+': unexpectedly not indexable');
   for(const match of out.matchAll(/(?:href|src)="(\/blog\/[^"#?]*)"/g)){

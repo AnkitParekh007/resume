@@ -5,7 +5,7 @@ import { join } from 'node:path';
 const root=process.argv[2]||'.';
 const origin='https://ankit-parekh.org';
 const read=p=>readFileSync(join(root,p),'utf8');
-const names=[['/open-source-projects/','Open Source Projects'],['/blog/','Engineering Insights']];
+const names=[['/open-source-projects/','Open Source Projects'],['/blog/','Blog']];
 const pages=[['index.html','/', 'Ankit Parekh | Frontend Architect &amp; Forward Deployed Engineer'],['open-source-projects/index.html','/open-source-projects/','Open Source Projects | Ankit Parekh'],['blog/index.html','/blog/','Engineering Insights | AI &amp; Software Engineering | Ankit Parekh']];
 const ld=html=>JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
 for(const [file,url,title] of pages){
@@ -24,7 +24,7 @@ for(const [file,url,title] of pages){
     for(const [href,name] of names)assert.ok(content.includes('<a href="'+href+'">'+name+'</a>'),file+': contextual link '+name);
   } else {
     const crumbs=graph.find(x=>x['@type']==='BreadcrumbList').itemListElement;
-    assert.equal(crumbs[0].item,origin+'/');assert.equal(crumbs.at(-1).item,origin+url);assert.equal(crumbs.at(-1).name,names.find(x=>x[0]===url)[1]);
+    assert.equal(crumbs[0].item,origin+'/');assert.equal(crumbs.at(-1).item,origin+url);assert.equal(crumbs.at(-1).name,url==='/blog/'?'Engineering Insights':names.find(x=>x[0]===url)[1]);
   }
   assert.equal((html.match(/<h1\b/g)||[]).length,1,file+': H1');
 }
