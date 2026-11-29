@@ -25,11 +25,49 @@
   var log = $('askLog'), form = $('askForm'), input = $('askInput'), sendBtn = $('askSend'), starters = $('askStarters');
   var jdForm = $('jdForm'), jdText = $('jdText'), jdCount = $('jdCount'), jdSubmit = $('jdSubmit'), jdError = $('jdError'), jdResult = $('jdResult');
 
-  var renderAnswer;
   var history = [];
   var busy = false;
 
-  // Answer rendering uses DOM nodes and a fixed source allowlist.
+  // ---------- Safe rendering: escape first, then add only the few tags the answers need ----------
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function inline(s) {
+    s = esc(s);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\b([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})\b/g, '<a href="mailto:$1">$1</a>');
+    s = s.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    s = s.replace(/(^|[\s(])(https:\/\/[^\s<)]*[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+    return s;
+  }
+  function renderMd(text) {
+    var out = [], para = [], list = null;
+    function flushPara() { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } }
+    function flushList() {
+      if (list) {
+        out.push('<' + list.tag + '>' + list.items.map(function (i) { return '<li>' + inline(i) + '</li>'; }).join('') + '</' + list.tag + '>');
+        list = null;
+      }
+    }
+    text.replace(/\r\n/g, '\n').split('\n').forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { flushPara(); flushList(); return; }
+      var ul = /^[-*\u2022]\s+(.*)$/.exec(line), ol = /^\d+[.)]\s+(.*)$/.exec(line), m = ul || ol;
+      if (m) {
+        flushPara();
+        var tag = ul ? 'ul' : 'ol';
+        if (list && list.tag !== tag) flushList();
+        if (!list) list = { tag: tag, items: [] };
+        list.items.push(m[1]);
+        return;
+      }
+      flushList();
+      para.push(line);
+    });
+    flushPara(); flushList();
+    return out.join('');
+  }
 
   // ---------- Chat panel ----------
   function nearBottom() { return log.scrollHeight - log.scrollTop - log.clientHeight < 80; }
@@ -116,7 +154,7 @@
     function paint() {
       queued = false;
       var stick = nearBottom();
-      reply.bubble.replaceChildren(renderAnswer(document, acc));
+      reply.bubble.innerHTML = renderMd(acc);
       if (stick) toBottom();
     }
 
@@ -383,40 +421,14 @@
     cta.hidden = false;
   }
 
-  function ensureAgentStyles() {
-    var stylesheet = $('ask-agent-css');
-    if (!stylesheet) return Promise.reject(new Error('Agent stylesheet unavailable'));
-    if (stylesheet.sheet) { stylesheet.media = 'all'; return Promise.resolve(); }
-    return new Promise(function (resolve, reject) {
-      var timer = setTimeout(function () { finish(false); }, 6000);
-      function finish(ok) {
-        clearTimeout(timer);
-        stylesheet.removeEventListener('load', loaded);
-        stylesheet.removeEventListener('error', failed);
-        if (ok) { stylesheet.media = 'all'; resolve(); }
-        else reject(new Error('Agent stylesheet unavailable'));
-      }
-      function loaded() { finish(true); }
-      function failed() { finish(false); }
-      stylesheet.addEventListener('load', loaded);
-      stylesheet.addEventListener('error', failed);
-      if (stylesheet.sheet) finish(true);
-    });
-  }
-
   var healthCtrl = new AbortController();
   var healthTimer = setTimeout(function () { healthCtrl.abort(); }, 6000);
   fetch(endpoint + '/api/health', { cache: 'no-store', signal: healthCtrl.signal })
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (j) {
-      if (!j || (j.ok !== true && j.contact !== true)) return;
-      return ensureAgentStyles().then(function () {
-        if (j.contact === true) showContact();
-        if (j.ok === true) return import('./agent-answer-renderer.mjs').then(function (module) {
-          renderAnswer = module.renderAnswer;
-          showAgent();
-        });
-      });
+      if (!j) return;
+      if (j.ok === true) showAgent();
+      if (j.contact === true) showContact();
     })
     .catch(function () { /* backend unreachable: leave everything hidden */ })
     .then(function () { clearTimeout(healthTimer); });

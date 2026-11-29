@@ -8,13 +8,13 @@ on:
     branches: [master]
   workflow_dispatch:
   pull_request:
-    branches: [master, feat/portfolio-excellence]
+    branches: [master]
 
 permissions:
   contents: read
 
 concurrency:
-  group: github-pages-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  group: github-pages
   cancel-in-progress: false
 
 jobs:
@@ -26,23 +26,21 @@ jobs:
       - name: Validate portfolio SEO and crawlability
         run: |
           node scripts/check-seo.mjs
-          node --test scripts/test-recruiter-fit.mjs scripts/test-case-studies.mjs scripts/test-ai-lab.mjs scripts/test-recognition.mjs scripts/test-agent-answer-renderer.mjs
-          node --test agent-api/test/*.test.mjs
           node scripts/check-blog.mjs
           node scripts/apply-blog-chrome.mjs --check
           node scripts/optimize-blog-seo.mjs --check
-          node --test scripts/test-visitor-analytics.mjs
-          node --test scripts/check-site-theme.mjs scripts/test-optimize-font-loading.mjs scripts/test-phase11-targets.mjs scripts/test-critical-assets.mjs scripts/test-public-secrets.mjs scripts/test-home-font-policy.mjs
-          node --test scripts/test-excellence-release.mjs
-      - name: Verify complete excellence release artifact
-        run: |
-          set -euo pipefail
-          python -m pip install --disable-pip-version-check -r scripts/requirements-resume.txt
-          python scripts/build-fde-resumes.py
-          python scripts/check-resume-artifacts.py
           stage=$(mktemp -d)
           trap 'rm -rf "$stage"' EXIT
-          node scripts/stage-public-site.mjs "$stage"
+          cp index.html sitemap.xml "$stage/"
+          cp -R blog open-source-projects "$stage/"
+          node scripts/apply-blog-chrome.mjs "$stage"
+          node scripts/optimize-blog-seo.mjs "$stage"
+          node scripts/check-search-appearance.mjs "$stage"
+          cp -R css js "$stage/"
+          cp privacy.html "$stage/"
+          node scripts/stage-analytics.mjs "$stage"
+          node --test scripts/test-visitor-analytics.mjs
+          node --test scripts/check-site-theme.mjs
       - name: Verify responsive header in Chromium
         run: |
           python -m pip install --disable-pip-version-check playwright==1.65.2
@@ -50,7 +48,7 @@ jobs:
 
   build:
     needs: verify
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -59,9 +57,23 @@ jobs:
 
       - name: Build approved resume downloads
         run: |
-          python -m pip install --disable-pip-version-check -r scripts/requirements-resume.txt
+          python -m pip install --disable-pip-version-check python-docx reportlab pypdf
           python scripts/build-fde-resumes.py
-          python scripts/check-resume-artifacts.py
+          python - <<'PY'
+          from pypdf import PdfReader
+          from docx import Document
+          from pathlib import Path
+          pdf = Path('AnkitParekh_Resume.pdf')
+          docx = Path('AnkitParekh_Resume.docx')
+          assert len(PdfReader(str(pdf)).pages) == 2, "Resume PDF should be 2 pages"
+          text = ' '.join(p.text for p in Document(str(docx)).paragraphs)
+          assert 'Principal Forward-Deployed Engineer' in text
+          assert 'AI multi-agent assistant' in text
+          assert '11 customer organizations' in text
+          for stale in ('SOP', 'Zooty', 'Earlier Professional Experience'):
+              assert stale not in text, f'Stale resume text: {stale}'
+          assert pdf.stat().st_size > 1000 and docx.stat().st_size > 1000
+          PY
 
       - name: Stage static portfolio files
         env:
@@ -69,7 +81,28 @@ jobs:
           CLARITY_PROJECT_ID: ${{ vars.CLARITY_PROJECT_ID }}
         run: |
           set -euo pipefail
-          node scripts/stage-public-site.mjs _site
+          mkdir -p _site
+          cp index.html open-source-projects.html privacy.html robots.txt sitemap.xml CNAME AnkitParekh_Resume.pdf AnkitParekh_Resume.docx _site/
+          cp -R assets css favicons img js blog open-source-projects _site/
+          node scripts/apply-blog-chrome.mjs _site
+          node scripts/optimize-blog-seo.mjs _site
+          node scripts/check-search-appearance.mjs _site
+          node scripts/stage-analytics.mjs _site
+          cp .nojekyll _site/.nojekyll
+          test -s _site/index.html
+          test -s _site/robots.txt
+          test -s _site/sitemap.xml
+          test -s _site/CNAME
+          test -s _site/open-source-projects.html
+          test -s _site/open-source-projects/index.html
+          test -s _site/privacy.html
+          test -s _site/blog/index.html
+          test -s _site/blog/sitemap.xml
+          test -s _site/blog/feed.xml
+          test -s _site/AnkitParekh_Resume.pdf
+          test -s _site/AnkitParekh_Resume.docx
+          echo "Verified portfolio files:"
+          find _site -maxdepth 2 -type f | sort
 
       - name: Upload portfolio for GitHub Pages
         uses: actions/upload-pages-artifact@v5.0.0

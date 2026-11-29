@@ -73,7 +73,6 @@ function clip(value, max) {
 export function sanitizeFit(input) {
   if (!isPlainObject(input)) return null;
   if (input.is_job_description === false) return { notJobDescription: true };
-  if (input.is_job_description !== true) return null;
   if (!VERDICTS.includes(input.verdict)) return null;
   const summary = clip(input.summary, 600);
   if (!summary) return null;

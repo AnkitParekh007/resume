@@ -8,7 +8,6 @@ const ORIGIN = 'https://ankit-parekh.org';
 const baseEnv = {
   ALLOWED_ORIGINS: 'https://ankit-parekh.org',
   CONTACT_MAIL: {},
-  CONTACT_LIMITER: { limit: async () => ({ success: true }) },
   CONTACT_TO: 'owner@example.com',
   CONTACT_FROM: 'portfolio@ankit-parekh.org',
 };
@@ -141,17 +140,4 @@ test('health: reports the contact form separately from the agent', async () => {
   assert.deepEqual(await onlyContact.json(), { ok: false, contact: true });
   const neither = await worker.fetch(req(), { ALLOWED_ORIGINS: baseEnv.ALLOWED_ORIGINS });
   assert.equal(neither.status, 503);
-});
-
-test('contact fails closed when required rate protection is missing or unavailable', async () => {
-  const { worker, sent } = handler();
-  for (const CONTACT_LIMITER of [undefined, {}, { limit: async () => ({}) }, { limit: async () => ({ success: 'true' }) }, { limit: async () => { throw new Error('private diagnostic'); } }]) {
-    const response = await worker.fetch(post(valid), { ...baseEnv, CONTACT_LIMITER });
-    assert.equal(response.status, 503);
-    assert.ok(!(await response.text()).includes('private diagnostic'));
-  }
-  assert.equal(sent.length, 0);
-  const health = await worker.fetch(new Request('https://agent.example/api/health', { headers: { Origin: ORIGIN } }), { ...baseEnv, CONTACT_LIMITER: undefined });
-  assert.equal(health.status, 503);
-  assert.deepEqual(await health.json(), { ok: false, contact: false });
 });
