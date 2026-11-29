@@ -128,6 +128,18 @@ try:
                 assert not picker.is_visible()
                 # Reveal only the existing local markup; never call the production agent API.
                 page.locator("#ask").evaluate("(el) => el.hidden = false")
+                agent_cards = page.locator("#ask .ask-grid > .ask-card")
+                assert agent_cards.count() == 2
+                left, right = [card.bounding_box() for card in agent_cards.all()]
+                if width > 860:
+                    assert abs(left["y"] - right["y"]) < 1, (theme, width, "agent card alignment")
+                    assert abs(left["height"] - right["height"]) < 1, (theme, width, "unequal agent card heights")
+                    chat_button = page.locator("#askOpen").bounding_box()
+                    fit_button = page.locator("#jdSubmit").bounding_box()
+                    assert abs(chat_button["y"] + chat_button["height"] - fit_button["y"] - fit_button["height"]) < 1, (theme, width, "agent action alignment")
+                    assert page.locator("#jdText").bounding_box()["height"] >= 150
+                else:
+                    assert right["y"] >= left["y"] + left["height"], (theme, width, "stacked agent cards")
                 how = page.locator("#ask .ask-how")
                 principles = how.locator(":scope > li")
                 assert principles.count() == 4
