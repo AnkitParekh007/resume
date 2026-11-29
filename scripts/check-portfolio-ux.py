@@ -52,7 +52,21 @@ try:
                     assert page.locator("#neural-circuit .nc-right").count() == 0
                     assert page.locator("#neural-circuit .nc-agent").is_visible() == (width >= 1280)
                     no_overflow(page, prefix + " hero")
+                    assert page.locator(".credential-picks a").count() == 4
+                    assert page.locator(".utility-dock > #tocBtn").count() == 1
+                    assert page.locator(".utility-dock > #askLaunch").count() == 1
+                    # Exercise the visual dock without contacting the real AI service.
+                    page.locator("#askLaunch").evaluate("(el)=>el.hidden=false")
+                    assert page.locator("#askLaunch").is_visible()
+                    page.mouse.move(width/2, 30)
+                    assert page.locator(".ask-launch-label").evaluate("(el)=>getComputedStyle(el).visibility==='hidden'")
+                    if width < 1536:
+                        first=page.locator("#tocBtn").bounding_box()
+                        second=page.locator("#askLaunch").bounding_box()
+                        assert first and second and first["y"]+first["height"] <= second["y"]
+                    no_overflow(page, prefix + " dock")
                     shot(page, prefix + "-home")
+                    page.locator("#askLaunch").evaluate("(el)=>el.hidden=true")
                     if width >= 1280 and theme == "light" and palette == "aurora":
                         page.locator("[data-site-theme]").click()
                         picker = page.get_by_role("dialog", name="Theme settings")
