@@ -301,7 +301,7 @@ try:
                 # Allow one pixel for browser rounding and one for the painted stroke.
                 if width >= 1280:
                     page.mouse.move(width/2, 30)
-                    # Rail bends use the new balanced positions inside the same protected lane.
+                    # Only the outer bends move right; inner bends and entry remain fixed.
                     assert circuit.locator(".nc-route").evaluate("""(route) => {
                         const clip = document.querySelector('#nc-left-clip rect');
                         const start = Number(clip.getAttribute('x'));
@@ -309,9 +309,16 @@ try:
                         const radius = span >= 72 ? 17 : 8;
                         const clamp = (v) => Math.max(radius, Math.min(span-radius, v));
                         const box = route.getBBox();
-                        return Math.abs(box.x-(start+clamp(span*.19))) < .1 &&
-                            Math.abs(box.x+box.width-(start+clamp(span*.66))) < .1;
-                    }"""), (theme,width,"balanced rail anchors")
+                        const lo=start+clamp(span*.33), hi=start+clamp(span*.66);
+                        const originalLo=start+clamp(span*.19);
+                        const anchors=[...document.querySelectorAll('.nc-checkpoint circle')];
+                        return lo >= originalLo && (span < 72 || lo > originalLo) &&
+                            Math.abs(box.x-lo) < .1 &&
+                            Math.abs(box.x+box.width-hi) < .1 &&
+                            Math.abs(route.getPointAtLength(0).x-(originalLo+hi)/2) < .1 &&
+                            anchors.length === 12 && anchors.every((node,i) =>
+                                Math.abs(Number(node.getAttribute('cx'))-(i%2?hi:lo)) < .1);
+                    }"""), (theme,width,"selective outer bend inset")
                     fractions = [i/12 for i in range(13)]
                     for fraction in fractions + fractions[-2::-1]:
                         page.evaluate("(p) => window.scrollTo({top:p*(document.documentElement.scrollHeight-innerHeight),behavior:'instant'})", fraction)
