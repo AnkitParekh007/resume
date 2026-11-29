@@ -126,6 +126,23 @@ try:
                 assert picker.is_visible()
                 trigger.click()
                 assert not picker.is_visible()
+                # Reveal only the existing local markup; never call the production agent API.
+                page.locator("#ask").evaluate("(el) => el.hidden = false")
+                how = page.locator("#ask .ask-how")
+                principles = how.locator(":scope > li")
+                assert principles.count() == 4
+                assert principles.locator("b").all_inner_texts() == ["Grounded", "Evidence labelled", "Gaps stated", "Private"]
+                assert principles.locator(".ask-how-icon").count() == 4
+                available = page.locator(".ask-how-section").bounding_box()["width"]
+                expected = 4 if available >= 720 else 2 if available >= 400 else 1
+                boxes = [item.bounding_box() for item in principles.all()]
+                assert sum(abs(b["y"] - boxes[0]["y"]) < 1 for b in boxes) == expected, (theme, width, available, "principle columns")
+                assert max(b["width"] for b in boxes) - min(b["width"] for b in boxes) < 1, (theme, width, "unequal principle widths")
+                for item, b in zip(principles.all(), boxes):
+                    assert b["x"] >= 0 and b["x"] + b["width"] <= width + 1, (theme, width, "principle overflow")
+                    assert item.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), (theme, width, "principle clipping")
+                if expected == 4:
+                    assert max(b["height"] for b in boxes) - min(b["height"] for b in boxes) < 1, (theme, width, "unequal card heights")
                 print(f"PASS {theme} {width}px", flush=True)
             page.close()
         browser.close()
