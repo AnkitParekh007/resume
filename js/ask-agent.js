@@ -353,6 +353,8 @@
     if (tocItem) tocItem.hidden = false;
     var nav = $('askNav');
     if (nav) nav.hidden = false;
+    var heroFit = $('heroFit');
+    if (heroFit) heroFit.hidden = false;
     launcher.hidden = false;
     $('ctaFit').hidden = false;
     $('ctaAsk').hidden = false;
