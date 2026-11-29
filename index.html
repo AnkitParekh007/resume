@@ -700,6 +700,53 @@ a.o1-item:hover b { color: var(--link) }
   @container (max-width: 489px) { .tech-ai-grid,.tech-domain-grid { grid-template-columns: repeat(2,minmax(0,1fr)) } }
 }
 @media print { .tech-ai,.tech-engineering,.tech-ai-grid li,.tech-domain-grid li { background: #fff !important; break-inside: avoid-page } }
+
+/* Fill the final two cells of the ten-skill backend group without leaving a blank row. */
+@media (min-width: 861px) {
+  .tech-domain[aria-labelledby="tech-domain-1"] .tech-domain-grid > li:nth-last-child(-n+2) { grid-column: span 2 }
+}
+@supports (container-type: inline-size) {
+  @container (min-width: 490px) { .tech-domain[aria-labelledby="tech-domain-1"] .tech-domain-grid > li:nth-last-child(-n+2) { grid-column: span 2 } }
+  @container (max-width: 489px) { .tech-domain[aria-labelledby="tech-domain-1"] .tech-domain-grid > li:nth-last-child(-n+2) { grid-column: auto } }
+}
+
+/* Experience: progressive scroll-linked rail, theme-aware milestone emphasis.
+   The default/no-JS timeline remains fully readable and visible. */
+#work .c-rail[data-scroll-timeline]::before {
+  top: var(--timeline-start,10px); bottom: auto; height: var(--timeline-length,0px);
+  background: var(--line);
+}
+#work .c-rail[data-scroll-timeline]::after {
+  content: ""; position: absolute; left: calc(var(--dcol) + var(--rail) / 2 - 1px);
+  top: var(--timeline-start,10px); height: var(--timeline-length,0px); width: 2px;
+  transform: scaleY(var(--timeline-progress,0)); transform-origin: top;
+  background: linear-gradient(var(--spark-2),var(--spark-1)); pointer-events: none;
+}
+#work .c-rail[data-scroll-timeline] .c-dot {
+  background: var(--paper); border-color: var(--line); box-shadow: none;
+  transition: background .25s ease,border-color .25s ease,box-shadow .25s ease,scale .25s ease;
+}
+#work .c-rail[data-scroll-timeline] .c-item.is-reached .c-dot {
+  background: var(--spark-2); border-color: var(--spark-2);
+}
+#work .c-rail[data-scroll-timeline] .c-item.is-current .c-dot {
+  box-shadow: 0 0 0 5px color-mix(in srgb,var(--spark-2) 20%,transparent); scale: 1.1;
+}
+#work .c-rail[data-scroll-timeline] .c-item > article { transition: opacity .35s ease,transform .35s ease }
+#work .c-rail[data-scroll-timeline] .c-item:not(.is-reached):not(:focus-within) > article {
+  transform: translateY(5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  #work .c-rail[data-scroll-timeline]::after { transform: none }
+  #work .c-rail[data-scroll-timeline] .c-item > article, #work .c-rail[data-scroll-timeline] .c-dot {
+    transition: none; transform: none; scale: 1;
+  }
+  #work .c-rail[data-scroll-timeline] .c-dot { background: var(--paper); border-color: var(--spark-2); box-shadow: none }
+}
+@media print {
+  #work .c-rail[data-scroll-timeline]::after { transform: none }
+  #work .c-rail[data-scroll-timeline] .c-item > article { transform: none; transition: none }
+}
 </style>
 <meta name="ask-agent-endpoint" content="https://api.ankit-parekh.org">
 <link rel="stylesheet" href="css/ask-agent.css">
@@ -1041,7 +1088,7 @@ a.o1-item:hover b { color: var(--link) }
         </div>
         <div>
           <div class="tech-stack" aria-labelledby="tech-stack-title">
-            <h3 id="tech-stack-title" class="tech-stack-heading">Technology stack <span>7 domains · 56 skills</span></h3>
+            <h3 id="tech-stack-title" class="tech-stack-heading">Technology stack <span>7 domains · 58 skills</span></h3>
             <section class="tech-ai" aria-labelledby="tech-ai-title">
               <div class="tech-ai-head"><span class="tech-ai-mark"><svg class="ic" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-bot"></use></svg></span><div><h4 id="tech-ai-title">AI &amp; agents</h4><p>Production AI engineering &amp; continuing training</p></div><span class="tech-count">16 skills</span></div>
               <ul class="tech-ai-grid">
@@ -1075,7 +1122,7 @@ a.o1-item:hover b { color: var(--link) }
                 <li><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" style="color:var(--link)"><use href="#i-layers"></use></svg><span>Micro Frontends</span></li>
                 <li><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" style="color:var(--link)"><use href="#i-layout-dashboard"></use></svg><span>Frontend Architecture</span></li>
               </ul></section>
-              <section class="tech-domain" aria-labelledby="tech-domain-1"><div class="tech-domain-head"><h5 id="tech-domain-1"><span class="tech-domain-icon"><svg class="ic" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-server"></use></svg></span>Backend &amp; APIs</h5><span class="tech-count">8 skills</span></div><ul class="tech-domain-grid">
+              <section class="tech-domain" aria-labelledby="tech-domain-1"><div class="tech-domain-head"><h5 id="tech-domain-1"><span class="tech-domain-icon"><svg class="ic" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-server"></use></svg></span>Backend &amp; APIs</h5><span class="tech-count">10 skills</span></div><ul class="tech-domain-grid">
                 <li><svg class="ic" width="16" height="16" aria-hidden="true" style="color:#e0234e"><use href="#b-nestjs"></use></svg><span>NestJS</span></li>
                 <li><svg class="ic" width="16" height="16" aria-hidden="true" style="color:#5fa04e"><use href="#b-nodedotjs"></use></svg><span>Node.js</span></li>
                 <li><svg class="ic" width="16" height="16" aria-hidden="true" style="color:#3776ab"><use href="#b-python"></use></svg><span>Python</span></li>
@@ -1084,6 +1131,8 @@ a.o1-item:hover b { color: var(--link) }
                 <li><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" style="color:var(--ink)"><use href="#i-zap"></use></svg><span>Fastify</span></li>
                 <li><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" style="color:var(--link)"><use href="#i-radio"></use></svg><span>REST APIs</span></li>
                 <li><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" style="color:#e535ab"><use href="#i-route"></use></svg><span>GraphQL</span></li>
+                <li><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" style="color:#009688"><use href="#i-zap"></use></svg><span>FastAPI</span></li>
+                <li><svg class="ic" width="20" height="20" aria-hidden="true" focusable="false" style="color:var(--link)"><use href="#i-shield-check"></use></svg><span>OAuth</span></li>
               </ul></section>
               <section class="tech-domain" aria-labelledby="tech-domain-2"><div class="tech-domain-head"><h5 id="tech-domain-2"><span class="tech-domain-icon"><svg class="ic" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-cog"></use></svg></span>Platform &amp; tooling</h5><span class="tech-count">8 skills</span></div><ul class="tech-domain-grid">
                 <li><svg class="ic" width="18" height="18" aria-hidden="true" style="color:var(--ink)"><use href="#i-code-xml"></use></svg><span>Next.js</span></li>
@@ -1382,6 +1431,45 @@ document.querySelectorAll('.d-wrap').forEach(w => {
   const pick = i => { tabs.forEach((t, j) => t.setAttribute('aria-selected', i === j)); panes.forEach((p, j) => p.hidden = i !== j) };
   tabs.forEach((t, i) => { t.addEventListener('click', () => pick(i)); t.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) pick(i) }) });
 });
+</script>
+<script>
+/* Scroll-linked experience progress. No external motion runtime; no hidden resume content. */
+(() => {
+  const rail = document.querySelector('#work .c-rail');
+  if (!rail) return;
+  const items = [...rail.querySelectorAll(':scope > .c-item')];
+  const dots = items.map(item => item.querySelector('.c-dot'));
+  if (dots.length < 2 || dots.some(dot => !dot)) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+  function render() {
+    frame = 0;
+    const r = rail.getBoundingClientRect();
+    const centers = dots.map(dot => { const box = dot.getBoundingClientRect(); return box.top + box.height / 2; });
+    const first = centers[0], length = Math.max(1, centers[centers.length-1] - first);
+    const readingLine = window.innerHeight * .65;
+    const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (readingLine-first)/length));
+    rail.style.setProperty('--timeline-start', (first-r.top)+'px');
+    rail.style.setProperty('--timeline-length', length+'px');
+    rail.style.setProperty('--timeline-progress', String(progress));
+    let active = -1;
+    if (!reduced.matches) centers.forEach((center,i) => { if(center<=readingLine) active=i; });
+    items.forEach((item,i) => {
+      item.classList.toggle('is-reached', reduced.matches || i<=active);
+      item.classList.toggle('is-current', !reduced.matches && i===active);
+    });
+    rail.setAttribute('data-scroll-timeline','');
+  }
+  function queue() { if (!frame) frame=requestAnimationFrame(render); }
+  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue,{passive:true});
+  window.addEventListener('pageshow',queue);
+  reduced.addEventListener('change',queue);
+  if ('ResizeObserver' in window) new ResizeObserver(queue).observe(rail);
+  rail.addEventListener('toggle',queue,true);
+  if (document.fonts) document.fonts.ready.then(queue);
+  queue();
+})();
 </script>
 <script src="js/ask-agent.js" defer></script>
 
