@@ -84,3 +84,8 @@
 :root[data-palette]:not([data-palette="aurora"]) #oss .explore-icon { background: linear-gradient(145deg,var(--btn-1),var(--btn-2)); }
 :root[data-palette]:not([data-palette="aurora"]) #oss .explore-blog .explore-icon { background: var(--btn-2); }
 @media print { .theme-picker-panel { display: none !important; } }
+
+.theme-picker-motion { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; padding:4px; border:1px solid var(--line); border-radius:12px; background:var(--paper) }
+.theme-picker-motion-note { margin:5px 3px 0; font-size:11px; color:var(--muted) }
+:root[data-robot-motion="off"] #neural-circuit { visibility:hidden }
+:root[data-robot-motion="off"] #neural-circuit * { animation:none!important; transition:none!important }
