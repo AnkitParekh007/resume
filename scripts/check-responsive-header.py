@@ -11,7 +11,7 @@ root = Path(__file__).resolve().parents[1]
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
 Thread(target=server.serve_forever, daemon=True).start()
 origin = f"http://127.0.0.1:{server.server_port}"
-labels = ["Experience", "Selected work", "Open Source Projects", "Engineering Insights",
+labels = ["Experience", "Selected work", "Open Source Projects", "Blog",
           "Skills", "Contact", "Ask my agent"]
 
 try:
