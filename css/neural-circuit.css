@@ -14,3 +14,37 @@
   #neural-circuit .nc-module, #neural-circuit .nc-checkpoint { transition: none }
 }
 @media print { #neural-circuit { display: none !important } }
+
+/* Hover reactions are decorative. Never raise layer opacity or enable pointer events. */
+#neural-circuit .nc-eye { transform-box: fill-box; transform-origin: center }
+#neural-circuit .nc-smile { opacity: 0 }
+#neural-circuit .nc-antenna-ring { opacity: 0; transform-box: fill-box; transform-origin: center }
+#neural-circuit .nc-speech-stop-a { stop-color: var(--sheet) }
+#neural-circuit .nc-speech-stop-b { stop-color: var(--sheet) }
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #neural-circuit .nc-agent.is-hovered .nc-eye { animation: nc-blink 2.6s ease-in-out infinite }
+  #neural-circuit .nc-agent.is-hovered .nc-eye-right { animation-delay: .12s }
+  #neural-circuit .nc-agent.is-hovered .nc-mouth { opacity: 0 }
+  #neural-circuit .nc-agent.is-hovered .nc-smile { opacity: 1 }
+  #neural-circuit .nc-agent.is-hovered .nc-antenna-ring { animation: nc-pulse 1.7s ease-out infinite }
+  #neural-circuit[data-agent-hover="true"] .nc-speech-stop-a { animation: nc-bubble-a 2.8s ease-in-out infinite alternate }
+  #neural-circuit[data-agent-hover="true"] .nc-speech-stop-b { animation: nc-bubble-b 2.8s ease-in-out infinite alternate }
+  #neural-circuit .nc-agent.is-hovered .nc-speech > rect { stroke: var(--spark-1) }
+}
+@keyframes nc-blink {
+  0%, 18%, 35%, 80%, 100% { transform: scale(1.08,1.08) }
+  7%, 26% { transform: scale(1.15,.12) }
+  56% { transform: scale(1.2,1.2) }
+}
+@keyframes nc-pulse {
+  0% { opacity: .72; transform: scale(.65) }
+  100% { opacity: 0; transform: scale(2.15) }
+}
+@keyframes nc-bubble-a {
+  from { stop-color: color-mix(in srgb,var(--spark-2) 25%,var(--sheet)) }
+  to { stop-color: color-mix(in srgb,var(--spark-1) 8%,var(--sheet)) }
+}
+@keyframes nc-bubble-b {
+  from { stop-color: color-mix(in srgb,var(--spark-1) 8%,var(--sheet)) }
+  to { stop-color: color-mix(in srgb,var(--spark-3) 28%,var(--sheet)) }
+}
