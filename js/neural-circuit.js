@@ -7,6 +7,7 @@
   const svg = layer?.querySelector('svg');
   if (!canvas || !svg || !window.requestAnimationFrame) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const paused=()=>document.documentElement.dataset.robotMotion==='off';
   const hoverMedia = matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const stages = [
     ['.hero','INTENT'], ['#selected','TOOLS'], ['#work','ORCHESTRATE'],
@@ -88,7 +89,7 @@
   function layoutAgent(){
     if(!lastPoint||!speechLane||!face||!speech||!halo)return;
     const pt=lastPoint, {start,end,height,scale}=speechLane;
-    const hovered=hoverMedia.matches && marker.classList.contains('is-hovered');
+    const hovered=!paused() && hoverMedia.matches && marker.classList.contains('is-hovered');
     const usable=Math.max(1,end-start-4);
     const hoverScale=Math.max(scale,Math.min(scale*1.22,usable/76));
     const size=hovered?hoverScale:scale;
@@ -128,7 +129,7 @@
   function updateHover(){
     hoverFrame=0;
     let hovered=false;
-    if(pointer && face && marker && hoverMedia.matches && !document.hidden &&
+    if(pointer && face && marker && !paused() && hoverMedia.matches && !document.hidden &&
        !document.querySelector('dialog[open], .toc.open')){
       const r=face.getBoundingClientRect(), x=pointer.x, y=pointer.y;
       const hit=r.width>0 && r.height>0 && x>=r.left-3 && x<=r.right+3 && y>=r.top-3 && y<=r.bottom+3;
@@ -163,7 +164,7 @@
     const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
     const p=clamp(scrollY/max,0,1),h=canvas.offsetHeight;
     const target=p>=.999?h-26:clamp(-canvas.getBoundingClientRect().top+innerHeight*.40+p*innerHeight*.18,12,h-26);
-    const staticOn=reduced.matches;
+    const staticOn=reduced.matches||paused();
     if(staticOn){
       // Commit the stopped state in the same render as the static trail.
       pointer=null;
@@ -202,6 +203,7 @@
     if(reduced.matches){pointer=null;updateHover();}
     queue();
   });
+  if('MutationObserver' in window) new MutationObserver(()=>{if(paused())clearHover();queue();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-robot-motion']});
   canvas.addEventListener('toggle',queueBuild,true);
   if('ResizeObserver' in window){const ro=new ResizeObserver(queueBuild);ro.observe(canvas);const wrap=canvas.querySelector('.hero .wrap');if(wrap)ro.observe(wrap);}
   document.fonts?.ready.then(queueBuild);
