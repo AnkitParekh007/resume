@@ -37,6 +37,19 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox]]){
     const complete=await headline.textContent();
     assert.ok(await page.locator('.statement .sizer').evaluateAll((els,value)=>els.some(el=>el.textContent===value),complete),'mobile headline must change by complete phrases');
     await page.emulateMedia({reducedMotion:'reduce'});
+    // MediaQueryList change events are asynchronous across browser engines.
+    // Wait for both the preference and the headline's real restored state.
+    await page.waitForFunction(first=>matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      document.querySelector('#typed').textContent===first,initial,{timeout:10000});
+    // Verify no stale rotation timer changes the headline after restoration.
+    // Observe longer than the normal 5-second mobile rotation interval.
+    const mutations=await page.evaluate(ms=>new Promise(resolve=>{
+      let changes=0;
+      const observer=new MutationObserver(records=>{changes+=records.length;});
+      observer.observe(document.querySelector('#typed'),{childList:true,characterData:true,subtree:true});
+      setTimeout(()=>{changes+=observer.takeRecords().length;observer.disconnect();resolve(changes);},ms);
+    }),5200);
+    assert.equal(mutations,0,name+' reduced-motion headline must stay static');
     assert.equal(await headline.textContent(),initial);
    }
    const tabs=page.locator('#sectors [role="tab"]'),panels=page.locator('#sectors [role="tabpanel"]');

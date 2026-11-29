@@ -160,9 +160,18 @@ ul { list-style: none }
 #work summary .ic { transition: transform .2s }
 #work details[open] > summary .ic { transform: rotate(180deg) }
 #work summary:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 6px }
-.kr { display: grid; gap: 6px; margin-top: 10px; font-size: 15px; line-height: 1.45 }
-.kr li { padding-left: 16px; position: relative }
-.kr li::before { content: ""; position: absolute; left: 0; top: .7em; width: 7px; height: 1px; background: var(--muted) }
+.kr { display: grid; gap: 9px; margin-top: 12px; font-size: 15px; line-height: 1.5 }
+.kr > li { position: relative; min-width: 0; padding-inline-start: 22px; overflow-wrap: anywhere }
+.kr > li::before {
+  content: ""; position: absolute; inset-inline-start: 3px; top: calc(.75em - 4px);
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--link);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--link) 14%, transparent);
+}
+@media print {
+  .kr { gap: 5px }
+  .kr > li::before { background: #333; border: 1px solid #333; box-shadow: none }
+}
 .c-feat > details > summary, .c-body > details > summary { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-weight: 600; font-size: 14.5px; color: var(--ink) }
 @media (prefers-reduced-motion: reduce) { #work * { transition: none !important } }
 
