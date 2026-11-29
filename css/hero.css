@@ -142,7 +142,7 @@
 .hero-impact > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb,var(--sheet) 78%,transparent) }
 .hero-impact dt { font-size: 12px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere }
 .hero-impact dd { order: -1; margin: 0; font: 800 clamp(22px,2.2vw,30px)/1.05 var(--display); color: var(--link) }
-.hero-impact small { font-size: 11px; color: var(--muted) }
+.hero-impact .impact-note { order: 0; font: 400 11px/1.35 var(--text); color: var(--muted) }
 .hero .cta { margin-top: 18px }
 .hero .btn:not(.primary) { box-shadow: none }
 .case-study, .delivery-context { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px }
@@ -154,5 +154,12 @@
 .case-study dt { font-weight: 700; font-size: 13px; color: var(--ink) }
 .case-study dd { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--body); overflow-wrap: anywhere }
 .case-study a { font-size: 14px; color: var(--link) }
-@media (max-width:760px) { .hero-impact { gap: 5px } .hero-impact > div { padding: 9px 7px } .hero-impact dt { font-size: 11px } .hero-impact small { font-size: 10px } }
+@media (max-width:760px) { .hero-impact { gap: 5px } .hero-impact > div { padding: 9px 7px } .hero-impact dt { font-size: 11px } .hero-impact .impact-note { font-size: 10px } }
 @media print { .hero-impact > div { background: #fff; break-inside: avoid } }
+
+.hero .hero-fit-link { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--link); font-weight: 600; flex-basis: 100%; min-height: 32px }
+.hero .hero-fit-link[hidden] { display:none }
+.skill-evidence { display:grid; gap:6px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; margin-bottom:14px; font-size:13px; color:var(--body) }
+.skill-evidence strong { color:var(--ink) }
+.skill-evidence a { color:var(--link); text-decoration:underline; text-underline-offset:3px }
+@media (min-width:961px) { .hero .cta { align-self:start } }
