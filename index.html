@@ -1090,7 +1090,7 @@ a.o1-item:hover b { color: var(--link) }
   resBtn.addEventListener('click', function (e) { e.stopPropagation(); setRes(resMenu.hidden); });
   resMenu.addEventListener('click', function () { setRes(false); });
   document.addEventListener('click', function (e) { if (!resMenu.contains(e.target)) setRes(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !resMenu.hidden) { setRes(false); resBtn.focus(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !resMenu.hidden) { e.preventDefault(); setRes(false); resBtn.focus(); } });
 
   // Keep all existing navigation destinations accessible at compact widths.
   var siteNav = document.getElementById('siteNav');
@@ -1116,7 +1116,7 @@ a.o1-item:hover b { color: var(--link) }
     if (compactNav.matches && !siteHeader.contains(e.target)) setNav(false);
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && compactNav.matches && navToggle.getAttribute('aria-expanded') === 'true' && document.activeElement !== resBtn) setNav(false, true);
+    if (e.key === 'Escape' && compactNav.matches && navToggle.getAttribute('aria-expanded') === 'true' && !e.defaultPrevented) setNav(false, true);
   });
   function resetNav() {
     var focused = document.activeElement;
