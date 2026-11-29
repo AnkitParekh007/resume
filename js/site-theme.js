@@ -4,7 +4,7 @@
   'use strict';
   const root = document.documentElement;
   const media = window.matchMedia('(prefers-color-scheme: dark)');
-  const MODE_KEY = 'theme', PALETTE_KEY = 'portfolio.palette';
+  const MODE_KEY = 'theme', PALETTE_KEY = 'portfolio.palette', MOTION_KEY = 'portfolio.robotMotion';
   const modes = [
     {id:'light',label:'Light',icon:'sun'},
     {id:'dark',label:'Dark',icon:'moon'},
@@ -23,12 +23,13 @@
   };
   const svg = name => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+icons[name]+'</svg>';
   const gradient = p => 'conic-gradient('+p.swatch.concat(p.swatch[0]).join(',')+')';
-  let preference = 'system', palette = 'aurora';
+  let preference = 'system', palette = 'aurora', robotMotion = 'system';
   let syncControls = () => {};
   function restore() {
     try {
       const mode = localStorage.getItem(MODE_KEY);
       const pal = localStorage.getItem(PALETTE_KEY);
+      robotMotion = localStorage.getItem(MOTION_KEY) === 'off' ? 'off' : 'system';
       preference = modes.some(m=>m.id===mode) ? mode : 'system';
       palette = palettes.some(p=>p.id===pal) ? pal : 'aurora';
     } catch { /* retain the session preference when storage is unavailable */ }
@@ -41,6 +42,7 @@
     root.dataset.theme = resolved;
     root.dataset.palette = palette;
     root.dataset.themePreference = preference;
+    root.dataset.robotMotion = robotMotion;
     root.style.colorScheme = resolved;
     syncControls();
   }
@@ -48,7 +50,7 @@
   apply(); // before the first paint; retain the existing theme storage key
   media.addEventListener('change',apply);
   window.addEventListener('storage',event=>{
-    if(event.key===MODE_KEY || event.key===PALETTE_KEY || event.key===null){restore();apply();}
+    if(event.key===MODE_KEY || event.key===PALETTE_KEY || event.key===MOTION_KEY || event.key===null){restore();apply();}
   });
   window.addEventListener('pageshow',()=>{restore();apply();});
 
@@ -74,6 +76,11 @@
       '</div></fieldset><fieldset class="theme-picker-field"><legend>Palette</legend><div class="theme-picker-palettes">'+
       palettes.map(p=>'<label class="theme-picker-palette"><input type="radio" name="portfolio-palette" value="'+p.id+'"><span class="theme-picker-choice"><span class="theme-picker-swatch" aria-hidden="true" style="background:'+gradient(p)+'"></span><span class="theme-picker-copy"><strong>'+p.name+'</strong><small>'+p.note+'</small></span><span class="theme-picker-check">'+svg('check')+'</span></span></label>').join('')+
       '</div></fieldset>';
+    if(document.getElementById('neural-circuit')) panel.insertAdjacentHTML('beforeend',
+      '<fieldset class="theme-picker-field"><legend>Robot animation</legend><div class="theme-picker-motion">'+
+      '<label class="theme-picker-mode"><input type="radio" name="portfolio-robot-motion" value="system"><span>System</span></label>'+
+      '<label class="theme-picker-mode"><input type="radio" name="portfolio-robot-motion" value="off"><span>Off</span></label>'+
+      '</div><p class="theme-picker-motion-note">System respects reduced-motion settings.</p></fieldset>');
     const topLayer=typeof panel.showPopover==='function';
     if(topLayer) panel.setAttribute('popover','manual');
     document.body.append(panel);
@@ -115,7 +122,7 @@
       const label='Theme settings ('+current.name+', '+(preference==='system'?'Auto':preference==='dark'?'Dark':'Light')+')';
       button.setAttribute('aria-label',label);
       button.title=label;
-      for(const input of panel.querySelectorAll('input'))input.checked=input.value===(input.name==='portfolio-mode'?preference:palette);
+      for(const input of panel.querySelectorAll('input'))input.checked=input.value===(input.name==='portfolio-mode'?preference:input.name==='portfolio-robot-motion'?robotMotion:palette);
       position();
     };
     button.addEventListener('click',()=>open?close(true):show());
@@ -126,6 +133,8 @@
         preference=input.value;persist(MODE_KEY,preference);
       }else if(input.name==='portfolio-palette'&&palettes.some(p=>p.id===input.value)){
         palette=input.value;persist(PALETTE_KEY,palette);
+      }else if(input.name==='portfolio-robot-motion'&&['system','off'].includes(input.value)){
+        robotMotion=input.value;persist(MOTION_KEY,robotMotion);
       }else return;
       apply();
     });
