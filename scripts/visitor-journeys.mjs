@@ -53,6 +53,14 @@ try{
   await step('article navigation and scroll',async()=>{await go('/blog/');await page.locator('a[href="'+article+'"]').first().click();await page.waitForURL(base+article);assert.ok(await page.locator('.prose p').count()>0);await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));});
   await step('resume PDF available',async()=>{const response=await context.request.get(base+'/AnkitParekh_Resume.pdf');assert.ok(response.ok());assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');});
   await step('privacy controls reachable and disabled locally',async()=>{await go('/privacy.html');await page.locator('[data-analytics-settings]').click();await page.locator('.analytics-dialog').waitFor({state:'visible'});assert.ok(await page.locator('[name=ga]').isDisabled());assert.ok(await page.locator('[name=clarity]').isDisabled());await page.locator('[data-choice=reject]').click();});
+  await step('engineering case studies and native architecture explorer',async()=>{
+    await go('/');await page.locator('a[href="/case-studies/"]').click();await page.waitForURL(base+'/case-studies/');
+    assert.equal(await page.locator('article.ex-section').count(),3);
+    const step=page.locator('.case-flow details').nth(1);
+    await step.locator('summary').click();assert.equal(await step.getAttribute('open'),'');
+    assert.match(await step.innerText(),/Retrieval and citations/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  });
   await context.close();
  }
 }finally{await browser.close();}
