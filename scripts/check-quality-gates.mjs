@@ -9,7 +9,9 @@ export function inspectReport(report){
 export function checkReports(dir,expected=['home','projects','blog']){
  const failures=[];const files=readdirSync(dir);
  for(const route of expected){const file='lighthouse-'+route+'.json';if(!files.includes(file)){failures.push(file+': missing');continue;}
-  try{const r=JSON.parse(readFileSync(join(dir,file),'utf8'));for(const v of inspectReport(r))failures.push(file+': '+v);}catch(e){failures.push(file+': invalid JSON');}
+  try{const r=JSON.parse(readFileSync(join(dir,file),'utf8'));const violations=inspectReport(r);for(const v of violations)failures.push(file+': '+v);
+   if(violations.length){for(const category of Object.keys(FLOOR)){if(r.categories?.[category]?.score>=FLOOR[category])continue;for(const ref of r.categories?.[category]?.auditRefs||[]){const audit=r.audits?.[ref.id];if(audit?.score===null||!Number.isFinite(audit?.score)||audit.score>=1)continue;console.error('AUDIT',file,ref.id,JSON.stringify((audit.details?.items||[]).slice(0,12).map(item=>({selector:item.node?.selector,explanation:item.node?.explanation}))));}}}
+  }catch(e){failures.push(file+': invalid JSON');}
  }
  return failures;
 }

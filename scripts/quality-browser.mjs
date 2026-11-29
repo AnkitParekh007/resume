@@ -11,7 +11,22 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox]]){
  for(const [route,path] of [['home','/'],['projects','/open-source-projects/'],['blog','/blog/']]){
   const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.ok(response?.ok(),path);
   await page.locator('h1').first().waitFor({state:'visible'});assert.equal(await page.locator('h1').count(),1);
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' '+mode+' '+route+' overflow');
+  const layout=await page.evaluate(()=>{
+   const viewport=innerWidth, width=document.documentElement.scrollWidth;
+   const offenders=width>viewport+1?[...document.querySelectorAll('body *')].map(el=>({el,r:el.getBoundingClientRect()})).filter(({r})=>r.width>0&&(r.right>viewport+1||r.left< -1)).slice(0,25).map(({el,r})=>({tag:el.tagName,id:el.id,classes:el.getAttribute('class'),left:Math.round(r.left),right:Math.round(r.right)})):[];
+   return {viewport,width,offenders};
+  });
+  assert.ok(layout.width<=layout.viewport+1,name+' '+mode+' '+route+' overflow '+JSON.stringify(layout));
+  if(route==='home'){
+   const tabs=page.locator('#sectors [role="tab"]'),panels=page.locator('#sectors [role="tabpanel"]');
+   await tabs.first().focus();await page.keyboard.press('ArrowDown');
+   assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
+   assert.equal(await tabs.nth(1).getAttribute('tabindex'),'0');
+   assert.equal(await panels.nth(1).isVisible(),true);
+   assert.equal(await panels.first().isVisible(),false);
+   await page.keyboard.press('Home');assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
+   await page.evaluate(()=>scrollTo(0,0));
+  }
   await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>document.activeElement&&document.activeElement!==document.body),'No keyboard focus');
   await page.screenshot({path:join(output,'quality-'+name+'-'+mode+'-'+route+'.png'),animations:'disabled'});
   results.push({engine:name,device:mode,route,status:'pass'});
