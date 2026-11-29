@@ -152,13 +152,22 @@
   document.documentElement.addEventListener('pointerleave',clearHover,{passive:true});
   addEventListener('blur',clearHover);
   document.addEventListener('visibilitychange',clearHover);
-  hoverMedia.addEventListener('change',queueHover);
+  hoverMedia.addEventListener('change',()=>{
+    if(!hoverMedia.matches){pointer=null;updateHover();}
+    else queueHover();
+  });
   function render(){
     frame=0;if(!track||!length)return;
     const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
     const p=clamp(scrollY/max,0,1),h=canvas.offsetHeight;
     const target=p>=.999?h-26:clamp(-canvas.getBoundingClientRect().top+innerHeight*.40+p*innerHeight*.18,12,h-26);
     const staticOn=reduced.matches;
+    if(staticOn){
+      // Commit the stopped state in the same render as the static trail.
+      pointer=null;
+      marker.classList.remove('is-hovered');
+      layer.dataset.agentHover='false';
+    }
     let low=0,high=length;
     for(let i=0;i<18;i++){const m=(low+high)/2;if(track.getPointAtLength(m).y<target)low=m;else high=m;}
     const dist=p>=.999?length:(low+high)/2,pt=track.getPointAtLength(dist);
@@ -188,7 +197,10 @@
   addEventListener('scroll',queue,{passive:true});
   addEventListener('resize',queueBuild,{passive:true});
   addEventListener('pageshow',queueBuild);
-  reduced.addEventListener('change',queue);
+  reduced.addEventListener('change',()=>{
+    if(reduced.matches){pointer=null;updateHover();}
+    queue();
+  });
   canvas.addEventListener('toggle',queueBuild,true);
   if('ResizeObserver' in window){const ro=new ResizeObserver(queueBuild);ro.observe(canvas);const wrap=canvas.querySelector('.hero .wrap');if(wrap)ro.observe(wrap);}
   document.fonts?.ready.then(queueBuild);

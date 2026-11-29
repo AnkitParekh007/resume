@@ -82,3 +82,13 @@
   from { stop-color: var(--nc-bubble-b,color-mix(in srgb,var(--spark-1) 18%,var(--sheet))) }
   to { stop-color: var(--nc-bubble-c,color-mix(in srgb,var(--spark-3) 42%,var(--sheet))) }
 }
+
+/* Explicit final override: reduced motion wins over all interactive states,
+   including a hover already in progress when the preference changes. */
+@media (prefers-reduced-motion: reduce) {
+  #neural-circuit, #neural-circuit * {
+    animation: none !important;
+    transition: none !important;
+  }
+  #neural-circuit .nc-agent { display: none !important }
+}

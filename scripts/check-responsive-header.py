@@ -316,9 +316,36 @@ try:
                     assert circuit.locator(".nc-agent.is-hovered").count() == 0
 
                 page.emulate_media(reduced_motion="reduce")
-                page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'static' && document.querySelector('#neural-circuit').dataset.agentHover === 'false'")
-                assert circuit.locator(".nc-eye-left").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
-                assert face.evaluate("(el) => getComputedStyle(el).transitionDuration === '0s'")
+                # The media change, JS static state and browser style update must all settle.
+                # Check the actual absence of running animations, including gradient stops.
+                page.wait_for_function("""() => {
+                    const layer = document.querySelector('#neural-circuit');
+                    return matchMedia('(prefers-reduced-motion: reduce)').matches &&
+                        layer.dataset.motion === 'static' && layer.dataset.agentHover === 'false' &&
+                        !layer.querySelector('.nc-agent.is-hovered') &&
+                        layer.getAnimations({subtree:true}).length === 0;
+                }""")
+                assert not circuit.locator(".nc-agent").is_visible()
+                assert not circuit.locator(".nc-speech").is_visible()
+                # Some Chromium builds defer computed SVG descendant styles under display:none.
+                # Expose only the hidden groups synchronously for this style probe, then restore
+                # them before yielding. Do not alter the reduced-motion media preference.
+                motion_styles = circuit.evaluate("""(layer) => {
+                    const agent=layer.querySelector('.nc-agent'), left=layer.querySelector('.nc-left');
+                    const a=agent.getAttribute('style'), l=left.getAttribute('style');
+                    try {
+                        agent.style.setProperty('display','inline','important');
+                        left.style.setProperty('visibility','visible','important');
+                        const eye=getComputedStyle(layer.querySelector('.nc-eye-left'));
+                        const face=getComputedStyle(layer.querySelector('.nc-face'));
+                        const gradient=getComputedStyle(layer.querySelector('.nc-speech-stop-a'));
+                        return [eye.animationName,face.transitionDuration,gradient.animationName];
+                    } finally {
+                        if(a===null)agent.removeAttribute('style');else agent.setAttribute('style',a);
+                        if(l===null)left.removeAttribute('style');else left.setAttribute('style',l);
+                    }
+                }""")
+                assert motion_styles == ["none", "0s", "none"], (theme, width, "reduced-motion styles", motion_styles)
                 assert not circuit.locator(".nc-agent").is_visible()
                 assert not circuit.locator(".nc-speech").is_visible()
                 assert circuit.locator(".nc-module.is-active").count() == 12
