@@ -53,6 +53,16 @@ try{
   await step('article navigation and scroll',async()=>{await go('/blog/');await page.locator('a[href="'+article+'"]').first().click();await page.waitForURL(base+article);assert.ok(await page.locator('.prose p').count()>0);await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));});
   await step('resume PDF available',async()=>{const response=await context.request.get(base+'/AnkitParekh_Resume.pdf');assert.ok(response.ok());assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');});
   await step('privacy controls reachable and disabled locally',async()=>{await go('/privacy.html');await page.locator('[data-analytics-settings]').click();await page.locator('.analytics-dialog').waitFor({state:'visible'});assert.ok(await page.locator('[name=ga]').isDisabled());assert.ok(await page.locator('[name=clarity]').isDisabled());await page.locator('[data-choice=reject]').click();});
+  await step('synthetic lab enforces review and explicit approval',async()=>{
+    await go('/');await page.locator('a[href="/lab/"]').click();await page.waitForURL(base+'/lab/');
+    const state=page.locator('#lab-output'), approve=page.locator('#lab-approve');
+    await page.locator('#scenario').selectOption('normal');assert.ok(await approve.isDisabled());
+    await page.getByRole('button',{name:'Generate proposal'}).click();assert.match(await state.innerText(),/awaiting-approval/);assert.ok(await approve.isEnabled());
+    await approve.click();assert.match(await state.innerText(),/applied-synthetic/);assert.ok(await approve.isDisabled());
+    await page.locator('#scenario').selectOption('incomplete');await page.getByRole('button',{name:'Generate proposal'}).click();assert.match(await state.innerText(),/needs-review/);assert.ok(await approve.isDisabled());
+    await page.locator('#scenario').selectOption('injection');await page.getByRole('button',{name:'Generate proposal'}).click();assert.match(await state.innerText(),/blocked/);assert.ok(await approve.isDisabled());
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+  });
   await context.close();
  }
 }finally{await browser.close();}
