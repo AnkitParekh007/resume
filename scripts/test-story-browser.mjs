@@ -17,6 +17,10 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox],['webkit',
     if(enabled){
      await page.locator('#open-source-projects.js').waitFor({state:'attached'});
      const below=reveals.last();
+     assert.equal(await below.evaluate(el=>el.getBoundingClientRect().top>=innerHeight&&!el.classList.contains('in-view')),true,name+' offscreen unrevealed fixture');
+     // Adding the enhancement class can initiate a CSS transition from 1 to 0.
+     // Wait for its endpoint rather than sampling an intermediate frame.
+     await page.waitForFunction(()=>{const el=[...document.querySelectorAll('#open-source-projects .reveal')].at(-1);return el&&!el.classList.contains('in-view')&&Number(getComputedStyle(el).opacity)===0;},null,{timeout:5000});
      assert.equal(await below.evaluate(el=>Number(getComputedStyle(el).opacity)),0,name+' offscreen reveal style');
      await below.scrollIntoViewIfNeeded();
      await page.waitForFunction(()=>document.querySelector('#open-source-projects .reveal:last-child.in-view')||[...document.querySelectorAll('#open-source-projects .reveal')].at(-1)?.classList.contains('in-view'));
