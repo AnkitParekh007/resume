@@ -72,12 +72,12 @@ Examples: Introduction to Model Context Protocol, Model Context Protocol: Advanc
 ## Skills
 - AI and agents: OpenAI, Anthropic, MCP tools, LLM routing, RAG + hybrid retrieval, Supabase pgvector, Agent Orchestration, Harness Engineering, Eval harness, AI Guardrails, Prompt Engineering, AI Observability, Human-in-the-loop. SSE streaming remains project architecture evidence, not a featured skill tile.
 - Training (credentials listed on the portfolio; do not claim production experience solely from these): LangChain, LangGraph, LangSmith.
-- Frontend: Angular (12 to 21), TypeScript, RxJS, React, Vue.js, JavaScript, Modular Frontends, Frontend Architecture.
+- Frontend: Angular (12 to 21), TypeScript, RxJS, React, Vue.js, JavaScript, Micro Frontends, Frontend Architecture.
 - Backend & APIs: NestJS, Node.js, Python, Java, PySpark, Fastify, REST APIs, GraphQL.
 - Platform & tooling: Next.js, Supabase, Playwright, Jenkins, GitHub Actions, Vite, Git, Tauri.
 - Infrastructure & DevOps: Docker, Kubernetes, AWS, CI/CD.
 - UI & web: Angular Material, AG Grid Enterprise, Service workers, i18n, HTML5, CSS3, Responsive Design, Accessibility.
-- Data & storage: PostgreSQL, SQLite, Vector Databases, Data Migrations.
+- Data & storage: PostgreSQL, SQLite, Vector Databases, MongoDB.
 
 ## How he works
 End-to-end ownership, plan-first design, eval-driven delivery, team leadership, release coordination.
