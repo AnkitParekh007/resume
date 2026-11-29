@@ -9,10 +9,10 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const hoverMedia = matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const stages = [
-    ['.hero','INTENT'], ['#focus','UI'], ['#approach','CONTEXT'],
-    ['#work','ORCHESTRATE'], ['#selected','TOOLS'], ['#sectors','RETRIEVE'],
-    ['#oss','EVALUATE'], ['#education','KNOWLEDGE'], ['#courses','VALIDATE'],
-    ['#stack','ASSEMBLE'], ['#ask','GOVERN'], ['#contact','DEPLOY']
+    ['.hero','INTENT'], ['#selected','TOOLS'], ['#work','ORCHESTRATE'],
+    ['#focus','UI'], ['#oss','EVALUATE'], ['#stack','ASSEMBLE'],
+    ['#approach','CONTEXT'], ['#sectors','RETRIEVE'], ['#education','KNOWLEDGE'],
+    ['#courses','VALIDATE'], ['#ask','GOVERN'], ['#contact','DEPLOY']
   ];
   const A='var(--spark-2)', B='var(--spark-1)', C='var(--spark-3)';
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
