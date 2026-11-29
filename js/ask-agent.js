@@ -383,18 +383,39 @@
     cta.hidden = false;
   }
 
+  function ensureAgentStyles() {
+    var stylesheet = $('ask-agent-css');
+    if (!stylesheet) return Promise.reject(new Error('Agent stylesheet unavailable'));
+    if (stylesheet.sheet) { stylesheet.media = 'all'; return Promise.resolve(); }
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { finish(false); }, 6000);
+      function finish(ok) {
+        clearTimeout(timer);
+        stylesheet.removeEventListener('load', loaded);
+        stylesheet.removeEventListener('error', failed);
+        if (ok) { stylesheet.media = 'all'; resolve(); }
+        else reject(new Error('Agent stylesheet unavailable'));
+      }
+      function loaded() { finish(true); }
+      function failed() { finish(false); }
+      stylesheet.addEventListener('load', loaded);
+      stylesheet.addEventListener('error', failed);
+      if (stylesheet.sheet) finish(true);
+    });
+  }
+
   var healthCtrl = new AbortController();
   var healthTimer = setTimeout(function () { healthCtrl.abort(); }, 6000);
   fetch(endpoint + '/api/health', { cache: 'no-store', signal: healthCtrl.signal })
     .then(function (res) { return res.ok ? res.json() : null; })
     .then(function (j) {
-      if (!j) return;
-      if (j.contact === true) showContact();
-      // Load the answer renderer only when the service is available. Keep the
-      // independent contact capability usable if the chat module cannot load.
-      if (j.ok === true) return import('./agent-answer-renderer.mjs').then(function (module) {
-        renderAnswer = module.renderAnswer;
-        showAgent();
+      if (!j || (j.ok !== true && j.contact !== true)) return;
+      return ensureAgentStyles().then(function () {
+        if (j.contact === true) showContact();
+        if (j.ok === true) return import('./agent-answer-renderer.mjs').then(function (module) {
+          renderAnswer = module.renderAnswer;
+          showAgent();
+        });
       });
     })
     .catch(function () { /* backend unreachable: leave everything hidden */ })

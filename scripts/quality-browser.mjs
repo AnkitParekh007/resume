@@ -38,6 +38,9 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox],['webkit',
   });
   assert.ok(layout.width<=layout.viewport+1,name+' '+mode+' '+route+' overflow '+JSON.stringify(layout));
   if(route==='home'){
+   const brands=page.locator('svg use[href^="/assets/home-brand-symbols.svg#"]');
+   assert.equal(await brands.count(),60);
+   await page.waitForFunction(()=>{const uses=[...document.querySelectorAll('svg use[href^="/assets/home-brand-symbols.svg#"]')].filter(el=>el.closest('svg').getClientRects().length&&getComputedStyle(el).visibility!=='hidden');return uses.length>0&&uses.every(el=>{try{const b=el.getBBox();return b.width>0&&b.height>0;}catch{return false;}});},null,{timeout:10000});
    assert.equal(loaded.has('/js/agent-answer-renderer.mjs'),false,'disabled assistant must not request answer renderer');
    assert.equal(await page.locator('head > link[href*="fonts.googleapis.com/css2"][href*="display=swap"]').count(),0);
    if(mode==='mobile'){

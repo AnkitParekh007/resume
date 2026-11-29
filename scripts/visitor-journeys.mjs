@@ -67,6 +67,30 @@ try{
     assert.equal(await found.innerText(),'');
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(overflow,false);
   });
+  await step('role lens case-study destinations and Word resume',async()=>{
+    await go('/recruiter/');
+    for(const id of ['mapping','governed-ai','performance']){
+      await page.locator('a[href="/case-studies/#'+id+'"]').click();
+      await page.waitForURL(base+'/case-studies/#'+id);
+      await page.locator('#'+id).waitFor({state:'visible'});
+      await go('/recruiter/');
+    }
+    const word=await context.request.get(base+'/AnkitParekh_Resume.docx');
+    assert.ok(word.ok());assert.equal((await word.body()).subarray(0,2).toString(),'PK');
+  });
+  await step('assistant CSS only applied when mocked health enables features',async()=>{
+    await go('/');
+    assert.equal(await page.locator('#ask-agent-css').getAttribute('media'),'print');
+    assert.equal(await page.locator('#askLaunch').isVisible(),false);
+    const mock=route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({ok:true,contact:true})});
+    await context.route(base+'/api/health',mock);
+    try{
+      await go('/?askAgent='+encodeURIComponent(base));
+      await page.locator('#askLaunch').waitFor({state:'visible'});
+      await page.locator('#ctaMsg').waitFor({state:'visible'});
+      assert.equal(await page.locator('#ask-agent-css').getAttribute('media'),'all');
+    }finally{await context.unroute(base+'/api/health',mock);}
+  });
   await step('engineering case studies and native architecture explorer',async()=>{
     await go('/');await page.locator('a[href="/case-studies/"]').click();await page.waitForURL(base+'/case-studies/');
     assert.equal(await page.locator('article.ex-section').count(),3);
