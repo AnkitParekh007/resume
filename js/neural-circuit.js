@@ -17,7 +17,7 @@
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const path=(d,c=A,o=.28,w=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const dot=(x,y,r,c=A,o=.35)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`;
-  let track, marker, checkpoints=[], nodes=[], length=0, frame=0, rebuild=0, geometry='';
+  let track, marker, speech, speechLane, checkpoints=[], nodes=[], length=0, frame=0, rebuild=0, geometry='';
   function rounded(pts,r) {
     let d=`M${pts[0][0]} ${pts[0][1]}`;
     for(let i=1;i<pts.length-1;i++){
@@ -54,28 +54,56 @@
     if(key===geometry && track){queue();return;}
     geometry=key;checkpoints=next;
     if(!checkpoints.length)return;
-    let pts=[[left,12]],deco='',mods='',chips='';
+    let pts=[[left,12]],leftDeco='',rightDeco='',mods='',chips='';
     checkpoints.forEach((s,i)=>{
       const prev=pts[pts.length-1][1],y=Math.max(prev+8,s.y),x=i%2?hi:lo;
       s.y=y;
       const turn=prev+(y-prev)*.42;
       pts.push([pts[pts.length-1][0],turn],[x,turn],[x,y]);
       const c=[A,B,C][i%3];
-      deco+=path(`M${lo} ${Math.max(0,y-45)} H${hi} V${y-17} H${x}`,c,.36)+path(`M${ri} ${Math.max(0,y-55)} V${y+35} H${ro}`,B,.24);
-      for(let j=0;j<3;j++){const xx=j%2?lo:hi;deco+=path(`M${x} ${y-18+j*8} H${xx}`,c,.22)+dot(xx,y-18+j*8,1.5,c,.5);}
-      if(i>0)deco+=path(`M${right} ${checkpoints[i-1].y} V${y}`,B,.27,1.6);
+      leftDeco+=path(`M${lo} ${Math.max(0,y-45)} H${hi} V${y-17} H${x}`,c,.36);
+      rightDeco+=path(`M${ri} ${Math.max(0,y-55)} V${y+35} H${ro}`,B,.24);
+      for(let j=0;j<3;j++){const xx=j%2?lo:hi;leftDeco+=path(`M${x} ${y-18+j*8} H${xx}`,c,.22)+dot(xx,y-18+j*8,1.5,c,.5);}
+      if(i>0)rightDeco+=path(`M${right} ${checkpoints[i-1].y} V${y}`,B,.27,1.6);
       const bw=modWide?Math.min(98,gR*.68):Math.min(18,gR-6),bh=modWide?49:20,mx=right;
-      mods+=`<g class="nc-module" data-y="${y}" data-c="${c}" data-module="${s.module}"><rect class="nc-modbox" x="${mx-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="${modWide?7:4}" fill="var(--sheet)" stroke="${c}" stroke-opacity=".6"/><rect x="${mx-bw/2+3}" y="${y-bh/2+3}" width="${bw-6}" height="${bh-6}" rx="3" fill="none" stroke="${c}" stroke-opacity=".17"/><path d="M${mx-4} ${y-4}h8v8h-8z M${mx-6} ${y-2}h2 M${mx+4} ${y-2}h2 M${mx-6} ${y+2}h2 M${mx+4} ${y+2}h2" fill="none" stroke="${c}" stroke-width="1.2"/><circle cx="${mx+bw/2-4}" cy="${y-bh/2+4}" r="1.5" fill="${c}"/>${modWide?`<text x="${mx}" y="${y+bh/2+13}" class="nc-label" fill="var(--muted)" text-anchor="middle">${s.module}</text>`:''}</g>`;
+      mods+=`<g class="nc-module" data-y="${y}" data-c="${c}" data-module="${s.module}"><rect class="nc-modbox" x="${mx-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="${modWide?7:4}" fill="var(--sheet)" stroke="${c}" stroke-opacity=".6"/><rect x="${mx-bw/2+3}" y="${y-bh/2+3}" width="${bw-6}" height="${bh-6}" rx="3" fill="none" stroke="${c}" stroke-opacity=".17"/><path d="M${mx-4} ${y-4}h8v8h-8z M${mx-6} ${y-2}h2 M${mx+4} ${y-2}h2 M${mx-6} ${y+2}h2 M${mx+4} ${y+2}h2" fill="none" stroke="${c}" stroke-width="1.2"/><circle cx="${mx+bw/2-4}" cy="${y-bh/2+4}" r="1.5" fill="${c}"/></g>`;
       chips+=`<g class="nc-checkpoint" data-y="${y}"><rect x="${x-4}" y="${y-4}" width="8" height="8" rx="2" fill="var(--sheet)" stroke="${c}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${c}" stroke-opacity=".2"/></g>`;
-      if(wide)for(let k=0;k<5;k++){const xx=lo+(hi-lo)*((k*7%11)/11),yy=y-32+k*17;deco+=dot(xx,yy,1.3,c,.5);if(k>0)deco+=path(`M${lo+(hi-lo)*(((k-1)*7%11)/11)} ${yy-17} L${xx} ${yy}`,c,.18);}
+      if(wide)for(let k=0;k<5;k++){const xx=lo+(hi-lo)*((k*7%11)/11),yy=y-32+k*17;leftDeco+=dot(xx,yy,1.3,c,.5);if(k>0)leftDeco+=path(`M${lo+(hi-lo)*(((k-1)*7%11)/11)} ${yy-17} L${xx} ${yy}`,c,.18);}
     });
     pts.push([pts[pts.length-1][0],Math.max(h-26,pts[pts.length-1][1]+8)]);
     const d=rounded(pts,Math.min(13,span*.2)),scale=wide?1:.46;
+    speechLane={start:laneStart,end:laneEnd,height:h,scale};
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-    svg.innerHTML=`<defs><pattern id="nc-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="${A}" opacity=".17"/></pattern><linearGradient id="nc-trail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><radialGradient id="nc-halo"><stop stop-color="${B}" stop-opacity=".28"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></radialGradient></defs><rect x="${laneStart}" width="${Math.max(0,laneEnd-laneStart-3)}" height="${h}" fill="url(#nc-dots)"/><rect x="${w-gR+3}" width="${gR-3}" height="${h}" fill="url(#nc-dots)"/>${deco}${path(d,A,.23,1.6)}<path class="nc-route" d="${d}" stroke="url(#nc-trail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${mods}${chips}<g class="nc-agent"><circle r="${wide?33:13}" fill="url(#nc-halo)"/><g transform="scale(${scale})"><path d="M-13 13h26" stroke="${B}" opacity=".32" stroke-width="3" stroke-linecap="round"/><rect x="-13" y="-11" width="26" height="23" rx="7" fill="var(--sheet)" stroke="${A}" stroke-width="1.8"/><rect x="-9" y="-7" width="18" height="12" rx="4" fill="var(--paper)" stroke="${B}" stroke-opacity=".7"/><circle cx="-4" cy="-1" r="1.8" fill="${B}"/><circle cx="4" cy="-1" r="1.8" fill="${B}"/><path d="M-3 8h6M0 -11v-5" stroke="${A}" stroke-width="1.7" stroke-linecap="round"/><circle cy="-17" r="2.7" fill="${B}"/><path d="M-16 -2v8M16 -2v8M-6 12v4M6 12v4" stroke="${A}" stroke-width="2.2" stroke-linecap="round"/></g></g>`;
-    track=svg.querySelector('.nc-route');marker=svg.querySelector('.nc-agent');
+    svg.innerHTML=`<defs><pattern id="nc-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="${A}" opacity=".17"/></pattern><linearGradient id="nc-trail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><radialGradient id="nc-halo"><stop stop-color="${B}" stop-opacity=".28"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></radialGradient></defs><rect x="${w-gR+3}" width="${gR-3}" height="${h}" fill="url(#nc-dots)"/>${rightDeco}${mods}<g class="nc-left"><rect x="${laneStart}" width="${Math.max(0,laneEnd-laneStart-3)}" height="${h}" fill="url(#nc-dots)"/>${leftDeco}${path(d,A,.23,1.6)}<path class="nc-route" d="${d}" stroke="url(#nc-trail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${chips}<g class="nc-agent"><circle r="${wide?33:13}" fill="url(#nc-halo)"/><g transform="scale(${scale})"><path d="M-13 13h26" stroke="${B}" opacity=".32" stroke-width="3" stroke-linecap="round"/><rect x="-13" y="-11" width="26" height="23" rx="7" fill="var(--sheet)" stroke="${A}" stroke-width="1.8"/><rect x="-9" y="-7" width="18" height="12" rx="4" fill="var(--paper)" stroke="${B}" stroke-opacity=".7"/><circle cx="-4" cy="-1" r="1.8" fill="${B}"/><circle cx="4" cy="-1" r="1.8" fill="${B}"/><path d="M-3 8h6M0 -11v-5" stroke="${A}" stroke-width="1.7" stroke-linecap="round"/><circle cy="-17" r="2.7" fill="${B}"/><path d="M-16 -2v8M16 -2v8M-6 12v4M6 12v4" stroke="${A}" stroke-width="2.2" stroke-linecap="round"/></g><g class="nc-speech"><rect rx="7" fill="var(--sheet)" stroke="${A}" stroke-width="1"/><path fill="var(--sheet)" stroke="${A}" stroke-width="1" stroke-linejoin="round"/><text text-anchor="middle" dominant-baseline="central"></text></g></g></g>`;
+    track=svg.querySelector('.nc-route');marker=svg.querySelector('.nc-agent');speech=svg.querySelector('.nc-speech');
     length=track.getTotalLength();nodes=[...svg.querySelectorAll('.nc-module,.nc-checkpoint')];
     render();
+  }
+  // One speech bubble follows the robot, not a fixed column of labels.
+  // Keep the complete bubble inside the available left gutter, including near the TOC.
+  function updateSpeech(pt, stage){
+    if(!speech||!speechLane)return;
+    const word=stage==='INTENT'?'INPUT':stage;
+    const {start,end,height,scale}=speechLane;
+    const inset=2,usable=end-start-inset*2,pillHeight=18;
+    const boxWidth=Math.max(36,Math.ceil(word.length*6.1+15));
+    const horizontal=usable>=boxWidth;
+    const bw=horizontal?boxWidth:pillHeight,bh=horizontal?pillHeight:boxWidth;
+    const text=speech.querySelector('text');
+    if(text.textContent!==word)text.textContent=word;
+    if(usable<bw){speech.style.display='none';return;}
+    speech.style.display='';
+    const gx=clamp(pt.x-bw/2,start+inset,end-inset-bw);
+    const gap=scale*19+5;
+    const above=pt.y-gap-bh>=2;
+    const gy=above?pt.y-gap-bh:Math.max(2,Math.min(height-bh-2,pt.y+gap));
+    const tx=clamp(pt.x-gx,5,bw-5),tailY=above?bh:0,tipY=above?bh+5:-5;
+    speech.setAttribute('transform',`translate(${gx-pt.x} ${gy-pt.y})`);
+    const rect=speech.querySelector('rect'),tail=speech.querySelector('path');
+    rect.setAttribute('width',bw);rect.setAttribute('height',bh);
+    tail.setAttribute('d',`M${tx-3} ${tailY} L${tx} ${tipY} L${tx+3} ${tailY}`);
+    text.setAttribute('x',bw/2);text.setAttribute('y',bh/2);
+    text.setAttribute('transform',horizontal?'':`rotate(-90 ${bw/2} ${bh/2})`);
   }
   function render(){
     frame=0;if(!track||!length)return;
@@ -92,6 +120,7 @@
     marker.style.display=staticOn?'none':'';
     let active=checkpoints[0];
     checkpoints.forEach(s=>{if(s.y<=target)active=s;});
+    if(!staticOn)updateSpeech(pt,active?.module||'INTENT');
     nodes.forEach(n=>{
       const reached=staticOn||p>=.999||Number(n.dataset.y)<=target;
       const rect=n.querySelector('rect');

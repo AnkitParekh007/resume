@@ -217,6 +217,15 @@ try:
                 assert circuit.get_attribute("aria-hidden") == "true"
                 assert circuit.evaluate("(el) => getComputedStyle(el).pointerEvents === 'none'")
                 assert circuit.locator(".nc-agent").count() == 1
+                assert circuit.locator(".nc-speech").count() == 1
+                assert circuit.locator(".nc-module text").count() == 0
+                expected_opacity = .26 if width <= 760 else .35
+                assert abs(float(circuit.evaluate("(el) => getComputedStyle(el).opacity")) - expected_opacity) < .001
+                assert circuit.locator(".nc-speech").evaluate("(el) => el.parentElement.classList.contains('nc-agent')")
+                assert circuit.locator(".nc-left").is_visible() == (width >= 1280)
+                assert circuit.locator(".nc-agent").is_visible() == (width >= 1280)
+                assert circuit.locator(".nc-module").first.is_visible()
+
                 assert circuit.locator(".nc-module").count() == 12, (theme, width, "architecture module count")
                 assert circuit.locator(".nc-route").evaluate("(el) => el.getTotalLength() > 0")
                 page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
@@ -226,13 +235,25 @@ try:
                 page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) >= .999")
                 assert circuit.locator(".nc-module.is-active").count() == 12
                 assert circuit.locator(".nc-agent").get_attribute("transform") != start
+                assert circuit.locator(".nc-speech text").text_content() == "DEPLOY"
+                assert circuit.locator(".nc-speech").is_visible() == (width >= 1280)
+                assert circuit.locator(".nc-speech").evaluate("""(el) => {
+                    const r = el.getBoundingClientRect(), wrap = document.querySelector('.hero .wrap');
+                    const w = wrap.getBoundingClientRect(), left = w.left + parseFloat(getComputedStyle(wrap).paddingLeft);
+                    return getComputedStyle(el).visibility === 'hidden' || getComputedStyle(el).display === 'none' || (r.left >= -1 && r.right <= left + 1);
+                }"""), (theme, width, "speech gutter overlap")
+
                 page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                 page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) === 0")
                 assert circuit.locator(".nc-module.is-active").count() < 12
                 assert circuit.locator(".nc-agent").get_attribute("transform") == start
+                stage = circuit.get_attribute("data-stage")
+                assert circuit.locator(".nc-speech text").text_content() == ("INPUT" if stage == "INTENT" else stage)
+
                 page.emulate_media(reduced_motion="reduce")
                 page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'static'")
                 assert not circuit.locator(".nc-agent").is_visible()
+                assert not circuit.locator(".nc-speech").is_visible()
                 assert circuit.locator(".nc-module.is-active").count() == 12
                 page.emulate_media(reduced_motion="no-preference")
                 page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'scroll'")
