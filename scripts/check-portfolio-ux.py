@@ -53,6 +53,17 @@ try:
                     assert page.locator("#neural-circuit .nc-agent").is_visible() == (width >= 1280)
                     no_overflow(page, prefix + " hero")
                     shot(page, prefix + "-home")
+                    if width >= 1280 and theme == "light" and palette == "aurora":
+                        page.locator("[data-site-theme]").click()
+                        picker = page.get_by_role("dialog", name="Theme settings")
+                        picker.locator('input[name="portfolio-robot-motion"][value="off"] + span').click()
+                        page.wait_for_function("document.documentElement.dataset.robotMotion==='off' && document.querySelector('#neural-circuit').dataset.motion==='static'")
+                        assert not page.locator("#neural-circuit .nc-agent").is_visible()
+                        assert page.evaluate("localStorage.getItem('portfolio.robotMotion')") == "off"
+                        picker.locator('input[name="portfolio-robot-motion"][value="system"] + span').click()
+                        page.wait_for_function("document.documentElement.dataset.robotMotion==='system' && document.querySelector('#neural-circuit').dataset.motion==='scroll'")
+                        page.keyboard.press("Escape")
+                        assert page.locator("#neural-circuit .nc-agent").is_visible()
                     cases = page.locator("#selected details.case-study")
                     assert cases.count() == 3
                     for case in cases.all():
@@ -62,6 +73,7 @@ try:
                         assert case.get_attribute("open") is not None
                         assert case.locator("dt").all_inner_texts() == ["Business problem","Architecture & trade-offs","My contribution","Outcome & evidence"]
                         assert case.locator("dd").count() == 4
+                        assert case.locator(".case-flow > li").count() >= 3
                         no_overflow(page, prefix + " case")
                         summary.press("Enter")
                         assert case.get_attribute("open") is None
