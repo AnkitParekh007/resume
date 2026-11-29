@@ -1,0 +1,15 @@
+/* Portfolio-owned presentation layer for BlogOps-generated pages. */
+.blog-featured { grid-column: 1 / -1; }
+@media(min-width:681px) {
+  .cards > .blog-featured { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); align-items:stretch }
+  .blog-featured .card-cover-link { display:block; height:100% }
+  .blog-featured .cover { height:100%; min-height:220px; aspect-ratio:auto }
+  .blog-featured .card-content { justify-content:center; padding:24px }
+}
+.blog-featured .card-meta::before { content:"Latest"; color:var(--link); font-weight:700; margin-inline-end:6px }
+.top .nav a:focus-visible { outline-offset:3px }
+@media(max-width:680px) {
+  .top .nav { gap:8px; padding-block:8px }
+  .top .nav nav { gap:10px; font-size:13px }
+}
+@media print { .blog-featured { break-inside:avoid } }
