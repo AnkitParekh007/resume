@@ -218,7 +218,17 @@ try:
                 assert circuit.evaluate("(el) => getComputedStyle(el).pointerEvents === 'none'")
                 assert circuit.locator(".nc-agent").count() == 1
                 assert circuit.locator(".nc-speech").count() == 1
-                assert circuit.locator(".nc-module text").count() == 0
+                # No right-hand decoration may exist, even as a hidden SVG group.
+                assert circuit.locator(".nc-right, .nc-module, .nc-modbox").count() == 0
+                assert circuit.locator("svg > :not(defs)").count() == 1
+                assert circuit.locator("svg > .nc-left[clip-path='url(#nc-left-clip)']").count() == 1
+                assert circuit.locator("svg > defs > #nc-left-clip rect").evaluate("""(clip) => {
+                    const r=document.querySelector('.hero .wrap').getBoundingClientRect();
+                    const left=r.left+parseFloat(getComputedStyle(document.querySelector('.hero .wrap')).paddingLeft);
+                    const base=document.querySelector('#resume-view').getBoundingClientRect();
+                    return Number(clip.getAttribute('x'))>=0 &&
+                        base.left+Number(clip.getAttribute('x'))+Number(clip.getAttribute('width'))<=left+1;
+                }"""), (theme, width, "all circuit painting restricted to left gutter")
                 expected_opacity = .26 if width <= 760 else .35
                 assert all(abs(float(o) - expected_opacity) < .001 for o in circuit.locator(".nc-ambient").evaluate_all("(els) => els.map(el => getComputedStyle(el).opacity)"))
                 assert circuit.locator(".nc-robot-visual").evaluate("(el) => Number(getComputedStyle(el).opacity) <= .96")
@@ -235,16 +245,16 @@ try:
                 assert circuit.locator(".nc-speech").evaluate("(el) => el.parentElement.classList.contains('nc-agent')")
                 assert circuit.locator(".nc-left").is_visible() == (width >= 1280)
                 assert circuit.locator(".nc-agent").is_visible() == (width >= 1280)
-                assert circuit.locator(".nc-module").first.is_visible()
-
-                assert circuit.locator(".nc-module").count() == 12, (theme, width, "architecture module count")
+                assert circuit.locator(".nc-checkpoint").first.is_visible() == (width >= 1280)
+                assert circuit.locator(".nc-checkpoint").count() == 12, (theme, width, "left checkpoint count")
                 assert circuit.locator(".nc-route").evaluate("(el) => el.getTotalLength() > 0")
                 page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                 page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) === 0 && document.querySelector('#neural-circuit').dataset.motion === 'scroll'")
                 start = circuit.locator(".nc-agent").get_attribute("transform")
                 page.evaluate("window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})")
                 page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) >= .999")
-                assert circuit.locator(".nc-module.is-active").count() == 12
+                assert circuit.locator(".nc-checkpoint.is-active").count() == 12
+                assert circuit.locator(".nc-right, .nc-module, .nc-modbox").count() == 0
                 assert circuit.locator(".nc-agent").get_attribute("transform") != start
                 assert circuit.locator(".nc-speech text").text_content() == "DEPLOY"
                 assert circuit.locator(".nc-speech").is_visible() == (width >= 1280)
@@ -256,7 +266,7 @@ try:
 
                 page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
                 page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) === 0")
-                assert circuit.locator(".nc-module.is-active").count() < 12
+                assert circuit.locator(".nc-checkpoint.is-active").count() < 12
                 assert circuit.locator(".nc-agent").get_attribute("transform") == start
                 stage = circuit.get_attribute("data-stage")
                 assert circuit.locator(".nc-speech text").text_content() == ("INPUT" if stage == "INTENT" else stage)
@@ -348,7 +358,7 @@ try:
                 assert motion_styles == ["none", "0s", "none"], (theme, width, "reduced-motion styles", motion_styles)
                 assert not circuit.locator(".nc-agent").is_visible()
                 assert not circuit.locator(".nc-speech").is_visible()
-                assert circuit.locator(".nc-module.is-active").count() == 12
+                assert circuit.locator(".nc-checkpoint.is-active").count() == 12
                 page.emulate_media(reduced_motion="no-preference")
                 page.wait_for_function("document.querySelector('#neural-circuit').dataset.motion === 'scroll'")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (theme, width, "circuit overflow")

@@ -8,7 +8,7 @@
   if (!canvas || !svg || !window.requestAnimationFrame) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const hoverMedia = matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const modules = [
+  const stages = [
     ['.hero','INTENT'], ['#focus','UI'], ['#approach','CONTEXT'],
     ['#work','ORCHESTRATE'], ['#selected','TOOLS'], ['#sectors','RETRIEVE'],
     ['#oss','EVALUATE'], ['#education','KNOWLEDGE'], ['#courses','VALIDATE'],
@@ -37,8 +37,7 @@
     const rect=wrap.getBoundingClientRect(),style=getComputedStyle(wrap);
     // Actual text boundaries, including the original responsive padding.
     const gL=rect.left-base.left+parseFloat(style.paddingLeft);
-    const gR=base.right-rect.right+parseFloat(style.paddingRight);
-    if(!Number.isFinite(gL)||!Number.isFinite(gR)||Math.min(gL,gR)<18)return;
+    if(!Number.isFinite(gL)||gL<18)return;
     let laneStart=0,laneEnd=gL;
     // The persistent wide-screen table of contents retains its original space.
     const toc=document.getElementById('toc');
@@ -47,15 +46,15 @@
       if(before>20 && before<gL)laneEnd=before-3;
       else if(gL-after>=20)laneStart=after+2;
     }
-    const span=Math.max(18,laneEnd-laneStart),wide=span>=72,modWide=gR>=72;
+    const span=Math.max(18,laneEnd-laneStart),wide=span>=72;
     const radius=wide?17:8,lo=laneStart+clamp(span*.22,radius,span-radius),hi=laneStart+clamp(span*.78,radius,span-radius);
-    const left=(lo+hi)/2,right=w-gR/2,ro=w-gR*.22,ri=w-gR*.78;
-    const next=modules.map(([sel,module])=>{const el=canvas.querySelector(sel);if(!el||el.hidden||!el.getClientRects().length)return null;const r=el.getBoundingClientRect();return {module,y:r.top-base.top+Math.min(90,r.height*.22)};}).filter(Boolean);
-    const key=JSON.stringify([w,h,gL,gR,laneStart,laneEnd,next.map(s=>[s.module,Math.round(s.y)])]);
+    const left=(lo+hi)/2;
+    const next=stages.map(([sel,module])=>{const el=canvas.querySelector(sel);if(!el||el.hidden||!el.getClientRects().length)return null;const r=el.getBoundingClientRect();return {module,y:r.top-base.top+Math.min(90,r.height*.22)};}).filter(Boolean);
+    const key=JSON.stringify([w,h,gL,laneStart,laneEnd,next.map(s=>[s.module,Math.round(s.y)])]);
     if(key===geometry && track){queue();return;}
     geometry=key;checkpoints=next;
     if(!checkpoints.length)return;
-    let pts=[[left,12]],leftDeco='',rightDeco='',mods='',chips='';
+    let pts=[[left,12]],leftDeco='',chips='';
     checkpoints.forEach((s,i)=>{
       const prev=pts[pts.length-1][1],y=Math.max(prev+8,s.y),x=i%2?hi:lo;
       s.y=y;
@@ -63,11 +62,7 @@
       pts.push([pts[pts.length-1][0],turn],[x,turn],[x,y]);
       const c=[A,B,C][i%3];
       leftDeco+=path(`M${lo} ${Math.max(0,y-45)} H${hi} V${y-17} H${x}`,c,.36);
-      rightDeco+=path(`M${ri} ${Math.max(0,y-55)} V${y+35} H${ro}`,B,.24);
       for(let j=0;j<3;j++){const xx=j%2?lo:hi;leftDeco+=path(`M${x} ${y-18+j*8} H${xx}`,c,.22)+dot(xx,y-18+j*8,1.5,c,.5);}
-      if(i>0)rightDeco+=path(`M${right} ${checkpoints[i-1].y} V${y}`,B,.27,1.6);
-      const bw=modWide?Math.min(98,gR*.68):Math.min(18,gR-6),bh=modWide?49:20,mx=right;
-      mods+=`<g class="nc-module" data-y="${y}" data-c="${c}" data-module="${s.module}"><rect class="nc-modbox" x="${mx-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="${modWide?7:4}" fill="var(--sheet)" stroke="${c}" stroke-opacity=".6"/><rect x="${mx-bw/2+3}" y="${y-bh/2+3}" width="${bw-6}" height="${bh-6}" rx="3" fill="none" stroke="${c}" stroke-opacity=".17"/><path d="M${mx-4} ${y-4}h8v8h-8z M${mx-6} ${y-2}h2 M${mx+4} ${y-2}h2 M${mx-6} ${y+2}h2 M${mx+4} ${y+2}h2" fill="none" stroke="${c}" stroke-width="1.2"/><circle cx="${mx+bw/2-4}" cy="${y-bh/2+4}" r="1.5" fill="${c}"/></g>`;
       chips+=`<g class="nc-checkpoint" data-y="${y}"><rect x="${x-4}" y="${y-4}" width="8" height="8" rx="2" fill="var(--sheet)" stroke="${c}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${c}" stroke-opacity=".2"/></g>`;
       if(wide)for(let k=0;k<5;k++){const xx=lo+(hi-lo)*((k*7%11)/11),yy=y-32+k*17;leftDeco+=dot(xx,yy,1.3,c,.5);if(k>0)leftDeco+=path(`M${lo+(hi-lo)*(((k-1)*7%11)/11)} ${yy-17} L${xx} ${yy}`,c,.18);}
     });
@@ -75,9 +70,9 @@
     const d=rounded(pts,Math.min(13,span*.2)),scale=wide?.44:.20;
     speechLane={start:laneStart,end:laneEnd,height:h,scale};
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-    svg.innerHTML=`<defs><pattern id="nc-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="${A}" opacity=".17"/></pattern><linearGradient id="nc-trail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><linearGradient id="nc-speech-gradient" x1="0" y1="0" x2="1" y2="1"><stop class="nc-speech-stop-a" offset="0"/><stop class="nc-speech-stop-b" offset="1"/></linearGradient><clipPath id="nc-left-clip" clipPathUnits="userSpaceOnUse"><rect x="${laneStart}" y="0" width="${Math.max(0,laneEnd-laneStart)}" height="${h}"/></clipPath><radialGradient id="nc-halo"><stop stop-color="${B}" stop-opacity=".34"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></radialGradient></defs><g class="nc-ambient nc-right"><rect x="${w-gR+3}" width="${gR-3}" height="${h}" fill="url(#nc-dots)"/>${rightDeco}${mods}</g><g class="nc-left" clip-path="url(#nc-left-clip)"><g class="nc-ambient"><rect x="${laneStart}" width="${Math.max(0,laneEnd-laneStart-3)}" height="${h}" fill="url(#nc-dots)"/>${leftDeco}${path(d,A,.23,1.6)}<path class="nc-route" d="${d}" stroke="url(#nc-trail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${chips}</g><g class="nc-agent"><g class="nc-robot-visual"><circle class="nc-halo" r="52" fill="url(#nc-halo)"/><g class="nc-face"><rect class="nc-robot-shell" x="-30" y="-25" width="60" height="51" rx="15" stroke-width="2"/><rect class="nc-robot-screen" x="-22" y="-17" width="44" height="31" rx="10"/><circle class="nc-eye nc-eye-left" cx="-9" cy="-6" r="4" fill="${B}"/><circle class="nc-eye nc-eye-right" cx="9" cy="-6" r="4" fill="${B}"/><path class="nc-mouth" d="M-5 5h10" stroke="${B}" stroke-width="2" stroke-linecap="round"/><path class="nc-smile" d="M-7 3Q0 13 7 3" stroke="${B}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="nc-robot-detail" d="M0 -25v-12 M-35 -5v13 M35 -5v13 M-13 26v7 M13 26v7" stroke="${A}" stroke-width="4" stroke-linecap="round"/><circle class="nc-antenna-ring" cy="-39" r="8" fill="none" stroke="${B}" stroke-width="1.5"/><circle class="nc-antenna-tip" cy="-39" r="5" fill="${B}"/></g></g><g class="nc-speech"><rect rx="10" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1"/><path class="nc-speech-tail" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1" stroke-linejoin="round"/><text text-anchor="middle" dominant-baseline="central"></text></g></g></g>`;
+    svg.innerHTML=`<defs><pattern id="nc-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="${A}" opacity=".17"/></pattern><linearGradient id="nc-trail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><linearGradient id="nc-speech-gradient" x1="0" y1="0" x2="1" y2="1"><stop class="nc-speech-stop-a" offset="0"/><stop class="nc-speech-stop-b" offset="1"/></linearGradient><clipPath id="nc-left-clip" clipPathUnits="userSpaceOnUse"><rect x="${laneStart}" y="0" width="${Math.max(0,laneEnd-laneStart)}" height="${h}"/></clipPath><radialGradient id="nc-halo"><stop stop-color="${B}" stop-opacity=".34"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></radialGradient></defs><g class="nc-left" clip-path="url(#nc-left-clip)"><g class="nc-ambient"><rect x="${laneStart}" width="${Math.max(0,laneEnd-laneStart-3)}" height="${h}" fill="url(#nc-dots)"/>${leftDeco}${path(d,A,.23,1.6)}<path class="nc-route" d="${d}" stroke="url(#nc-trail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${chips}</g><g class="nc-agent"><g class="nc-robot-visual"><circle class="nc-halo" r="52" fill="url(#nc-halo)"/><g class="nc-face"><rect class="nc-robot-shell" x="-30" y="-25" width="60" height="51" rx="15" stroke-width="2"/><rect class="nc-robot-screen" x="-22" y="-17" width="44" height="31" rx="10"/><circle class="nc-eye nc-eye-left" cx="-9" cy="-6" r="4" fill="${B}"/><circle class="nc-eye nc-eye-right" cx="9" cy="-6" r="4" fill="${B}"/><path class="nc-mouth" d="M-5 5h10" stroke="${B}" stroke-width="2" stroke-linecap="round"/><path class="nc-smile" d="M-7 3Q0 13 7 3" stroke="${B}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="nc-robot-detail" d="M0 -25v-12 M-35 -5v13 M35 -5v13 M-13 26v7 M13 26v7" stroke="${A}" stroke-width="4" stroke-linecap="round"/><circle class="nc-antenna-ring" cy="-39" r="8" fill="none" stroke="${B}" stroke-width="1.5"/><circle class="nc-antenna-tip" cy="-39" r="5" fill="${B}"/></g></g><g class="nc-speech"><rect rx="10" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1"/><path class="nc-speech-tail" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1" stroke-linejoin="round"/><text text-anchor="middle" dominant-baseline="central"></text></g></g></g>`;
     track=svg.querySelector('.nc-route');marker=svg.querySelector('.nc-agent');speech=svg.querySelector('.nc-speech');face=svg.querySelector('.nc-face');halo=svg.querySelector('.nc-halo');
-    length=track.getTotalLength();nodes=[...svg.querySelectorAll('.nc-module,.nc-checkpoint')];
+    length=track.getTotalLength();nodes=[...svg.querySelectorAll('.nc-checkpoint')];
     render();
   }
   // Preserve the exact approved robot silhouette, at its compact idle scale.
@@ -183,8 +178,7 @@
       const reached=staticOn||p>=.999||Number(n.dataset.y)<=target;
       const rect=n.querySelector('rect');
       n.classList.toggle('is-active',reached);
-      if(n.classList.contains('nc-module')){n.style.opacity=reached?'1':'.34';rect.setAttribute('fill',reached?n.dataset.c:'var(--sheet)');rect.setAttribute('fill-opacity',reached?'.14':'1');}
-      else rect.setAttribute('fill',reached?A:'var(--sheet)');
+      rect.setAttribute('fill',reached?A:'var(--sheet)');
     });
     layer.dataset.progress=String(p);
     layer.dataset.stage=active?.module||'INTENT';
