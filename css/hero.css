@@ -169,3 +169,12 @@
 .case-flow li:not(:last-child)::after { content:"→"; color:var(--link) }
 .credential-focus { padding:12px 14px; margin-bottom:12px; border-left:3px solid var(--link); border-radius:8px; background:var(--sheet); color:var(--body); font-size:14px }
 .credential-focus strong { color:var(--ink) }
+
+/* Keep experience evidence readable without adding another prominent panel. */
+#work .c-chips li:nth-child(1),#work .c-chips li:nth-child(5) { font-weight:700; border:1px solid color-mix(in srgb,var(--link) 28%,var(--line)) }
+.credential-picks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; list-style:none; padding:0; margin:10px 0 0 }
+.credential-picks a { display:block; height:100%; padding:9px 10px; border:1px solid var(--line); border-radius:9px; background:var(--paper); text-decoration:none; overflow-wrap:anywhere }
+.credential-picks a:hover,.credential-picks a:focus-visible { border-color:var(--link); color:var(--link) }
+.credential-picks strong,.credential-picks small { display:block }
+.credential-picks small { color:var(--muted); font-size:11px; margin-top:3px }
+@media(max-width:480px) { .credential-picks { grid-template-columns:minmax(0,1fr) } }
