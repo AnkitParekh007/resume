@@ -210,3 +210,15 @@ html.ask-lock { overflow: hidden }
 .ask-launch:is(:hover,:focus-visible):not([aria-expanded="true"]) .ask-launch-label { opacity: 1; visibility: visible }
 @media (hover:none) { .ask-launch:hover:not(:focus-visible) .ask-launch-label { opacity: 0; visibility: hidden } }
 @media (prefers-reduced-motion:reduce) { .ask-launch-label { transition: none } }
+
+/* Keep the two existing, independently operable buttons in one utility dock.
+   The existing panel/TOC offsets and accessible names remain in place. */
+.utility-dock { position:fixed; z-index:41; right:calc(21px + env(safe-area-inset-right,0px)); bottom:var(--fab-bottom); display:flex; flex-direction:column; align-items:center; gap:12px; pointer-events:none }
+.utility-dock .toc-btn,.utility-dock .ask-launch { position:relative; inset:auto; pointer-events:auto; flex:none }
+.utility-dock .toc-btn:focus-visible { outline:2px solid var(--link); outline-offset:3px }
+@media(max-width:1535px) {
+  .utility-dock:has(.ask-launch:not([hidden])) { padding:5px; right:calc(16px + env(safe-area-inset-right,0px)); bottom:calc(var(--fab-bottom) - 5px); border-radius:999px; background:color-mix(in srgb,var(--sheet) 85%,transparent); border:1px solid var(--line) }
+  .utility-dock .toc-btn { background:var(--sheet); color:var(--link); border:1px solid var(--line); box-shadow:none }
+  .utility-dock:not(:has(.ask-launch:not([hidden]))) .toc-btn { margin-bottom:64px }
+}
+@media print { .utility-dock { display:none!important } }
