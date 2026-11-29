@@ -18,10 +18,21 @@ try{
   const page=await context.newPage();
   const step=async(label,fn)=>{const start=Date.now();try{await fn();results.push({device:name,step:label,status:'pass',ms:Date.now()-start});}catch(e){results.push({device:name,step:label,status:'fail',error:String(e.message).slice(0,250)});}};
   const go=async path=>{const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.ok(response?.ok(),path+' failed');await page.locator('h1').first().waitFor({state:'visible'});};
+  // Match the real responsive navigation: compact links are hidden until the menu opens.
+  const openPortfolioNav=async()=>{
+    const toggle=page.locator('#navToggle');
+    await page.locator('header.top.nav-ready').waitFor({state:'attached'});
+    if(await toggle.isVisible()){
+      if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
+      assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    }
+    await page.locator('#siteNav').waitFor({state:'visible'});
+  };
   await step('portfolio and stable heading',async()=>{await go('/');assert.match(await page.locator('h1').innerText(),/Ankit Parekh/);assert.equal(await page.locator('.analytics-notice').count(),0);});
   await step('theme toggle persists',async()=>{await go('/');const before=await page.locator('html').getAttribute('data-theme');await page.locator('[data-site-theme]').click();const after=await page.locator('html').getAttribute('data-theme');assert.notEqual(before,after);await go('/open-source-projects/');assert.equal(await page.locator('html').getAttribute('data-theme'),after);});
-  await step('projects via navigation',async()=>{await go('/');await page.locator('a.oss-nav').click();await page.waitForURL(base+'/open-source-projects/');assert.equal(await page.locator('article.project').count(),8);assert.equal(await page.getByText('Skip to projects',{exact:true}).count(),0);});
-  await step('blog via navigation',async()=>{await page.locator('nav[aria-label="Portfolio navigation"] a[href="/blog/"]').click();await page.waitForURL(base+'/blog/');assert.equal(await page.locator('h1').innerText(),'Engineering Insights');});
+  await step('projects via navigation',async()=>{await go('/');await openPortfolioNav();await page.locator('#siteNav a.oss-nav').click();await page.waitForURL(base+'/open-source-projects/');assert.equal(await page.locator('article.project').count(),8);assert.equal(await page.getByText('Skip to projects',{exact:true}).count(),0);});
+  await step('blog via navigation',async()=>{await go('/open-source-projects/');await page.locator('nav[aria-label="Portfolio navigation"] a[href="/blog/"]').click();await page.waitForURL(base+'/blog/');assert.equal(await page.locator('h1').innerText(),'Engineering Insights');});
+  await step('blog via portfolio navigation',async()=>{await go('/');await openPortfolioNav();await page.locator('#siteNav a[href="/blog/"]').click();await page.waitForURL(base+'/blog/');assert.equal(await page.locator('h1').innerText(),'Engineering Insights');});
   await step('article navigation and scroll',async()=>{await go('/blog/');await page.locator('a[href="'+article+'"]').first().click();await page.waitForURL(base+article);assert.ok(await page.locator('.prose p').count()>0);await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));});
   await step('resume PDF available',async()=>{const response=await context.request.get(base+'/AnkitParekh_Resume.pdf');assert.ok(response.ok());assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');});
   await step('privacy controls reachable and disabled locally',async()=>{await go('/privacy.html');await page.locator('[data-analytics-settings]').click();await page.locator('.analytics-dialog').waitFor({state:'visible'});assert.ok(await page.locator('[name=ga]').isDisabled());assert.ok(await page.locator('[name=clarity]').isDisabled());await page.locator('[data-choice=reject]').click();});
