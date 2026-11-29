@@ -143,8 +143,15 @@ try:
                 assert picker.is_visible()
                 trigger.click()
                 assert not picker.is_visible()
-                # Reveal only the existing local markup; never call the production agent API.
+                # Mirror the production stylesheet activation before revealing local markup.
+                # The external health request is blocked, so its success path cannot do this for us.
+                page.locator("#ask-agent-css").evaluate("(el) => el.media = 'all'")
+                page.wait_for_function("""() => {
+                    const link = document.querySelector('#ask-agent-css');
+                    return link.media === 'all' && !!link.sheet;
+                }""")
                 page.locator("#ask").evaluate("(el) => el.hidden = false")
+                assert page.locator("#ask .ask-how").evaluate("(el) => getComputedStyle(el).display === 'grid'"), (theme, width, "agent stylesheet inactive")
                 agent_cards = page.locator("#ask .ask-grid > .ask-card")
                 assert agent_cards.count() == 2
                 left, right = agent_cards.evaluate_all("(els) => els.map(el => el.getBoundingClientRect().toJSON())")
