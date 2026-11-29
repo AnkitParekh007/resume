@@ -70,6 +70,20 @@ try:
                     page.set_viewport_size({"width": width, "height": 800})
                     page.wait_for_function("document.querySelector('#navToggle').getAttribute('aria-expanded') === 'false'")
                     assert not nav.is_visible()
+                # Hero legibility, target sizes and keyboard focus at every existing breakpoint.
+                for button in page.locator(".hero .cta .btn").all():
+                    b = button.bounding_box()
+                    assert b and b["height"] >= 44 and b["x"] >= -1 and b["x"] + b["width"] <= width + 1, (theme, width, "hero target", b)
+                for pill in page.locator(".hero .role-pill").all():
+                    assert pill.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), (theme, width, "role label clipping")
+                for card in page.locator(".hero .expertise-card").all():
+                    card.focus()
+                    assert card.evaluate("(el) => document.activeElement === el"), (theme, width, "hero focus")
+                if width == 320:
+                    page.emulate_media(reduced_motion="reduce", forced_colors="active")
+                    assert page.locator("#neural-circuit").evaluate("(el) => getComputedStyle(el).display === 'none'")
+                    assert page.locator(".hero .caret").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
+                    page.emulate_media(reduced_motion="no-preference", forced_colors="none")
                 # Contextual navigation: all four destinations, separate click targets and no clipping.
                 grid = page.locator("#oss .explore-grid")
                 cards = grid.locator(".explore-card")
@@ -129,8 +143,15 @@ try:
                 assert picker.is_visible()
                 trigger.click()
                 assert not picker.is_visible()
-                # Reveal only the existing local markup; never call the production agent API.
+                # Mirror the production stylesheet activation before revealing local markup.
+                # The external health request is blocked, so its success path cannot do this for us.
+                page.locator("#ask-agent-css").evaluate("(el) => el.media = 'all'")
+                page.wait_for_function("""() => {
+                    const link = document.querySelector('#ask-agent-css');
+                    return link.media === 'all' && !!link.sheet;
+                }""")
                 page.locator("#ask").evaluate("(el) => el.hidden = false")
+                assert page.locator("#ask .ask-how").evaluate("(el) => getComputedStyle(el).display === 'grid'"), (theme, width, "agent stylesheet inactive")
                 agent_cards = page.locator("#ask .ask-grid > .ask-card")
                 assert agent_cards.count() == 2
                 left, right = agent_cards.evaluate_all("(els) => els.map(el => el.getBoundingClientRect().toJSON())")

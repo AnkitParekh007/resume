@@ -4,8 +4,8 @@
  const cfg=window.portfolioAnalyticsConfig||{}, key='portfolio.analytics.consent.v1';
  const prod=location.origin==='https://ankit-parekh.org';
  const safeUrl=prod&&!location.search&&!location.hash;
- const isBlog=location.pathname.startsWith('/blog/'),isProjects=location.pathname==='/open-source-projects/';
- const eligible=safeUrl&&(location.pathname==='/'||isBlog||isProjects);
+ const policy=cfg.routes?.[location.pathname];
+ const eligible=safeUrl&&policy?.ga===true;
  const blocked=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
  const ga=/^G-[A-Z0-9]{4,20}$/.test(cfg.ga||'')?cfg.ga:'';
  const clarity=/^[a-z0-9]{4,20}$/.test(cfg.clarity||'')?cfg.clarity:'';
@@ -15,7 +15,7 @@
  function load(src){const script=document.createElement('script');script.async=true;script.src=src;script.referrerPolicy='no-referrer';document.head.append(script);}
  function cleanReferrer(){try{return new URL(document.referrer).origin+'/';}catch{return '';}}
  function event(name,params={}){
-   if(!eligible||blocked||!gaStarted||!choice?.ga)return;
+   if(!eligible||blocked||location.search||location.hash||!gaStarted||!choice?.ga)return;
    window.gtag('event',name,{...params,send_to:ga,page_location:location.origin+location.pathname,page_referrer:cleanReferrer()});
  }
  function start(){
@@ -33,7 +33,7 @@
      if(location.pathname.startsWith('/blog/articles/'))timer=window.setTimeout(()=>event('article_engaged'),30000);
    }
    // Clarity is intentionally limited to public projects and articles; no portfolio forms, blog search listings, or privacy page.
-   if(clarity&&choice?.clarity&&!clarityStarted&&(isProjects||location.pathname.startsWith('/blog/articles/'))){
+   if(clarity&&choice?.clarity&&!clarityStarted&&policy?.record===true){
      clarityStarted=true;
      document.querySelectorAll('input,textarea,select,[contenteditable],form').forEach(el=>el.setAttribute('data-clarity-mask','true'));
      window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments);};

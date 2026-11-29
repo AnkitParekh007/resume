@@ -60,7 +60,7 @@ Evidence label: employer work (private; ask for a walkthrough). User-reported us
 - ContributorOps: contribution workflow for finding worthwhile issues, preparing reviewable pull requests and documenting what was shipped. Includes a merged pull request to floating-ui: https://github.com/floating-ui/floating-ui/pull/3494. Repo https://github.com/AnkitParekh007/contributorOps
 - Agentic Engineering Playbook: project-first academy for model gateways, RAG, workflow orchestration, MCP, agentic UI and browser automation. Repo https://github.com/AnkitParekh007/Agentic-Engineering-Playbook
 - Zero to FDE: hands-on path into Forward Deployed Engineering with lessons, field drills, capstones and customer-facing scenarios. Repo https://github.com/AnkitParekh007/forward-deployed-engineering-from-scratch
-All eight are listed at https://ankit-parekh.org/open-source-projects.html
+All eight are listed at https://ankit-parekh.org/open-source-projects/
 
 ## Education
 B.E. Computer Science, Atharva College of Engineering, University of Mumbai (2013).

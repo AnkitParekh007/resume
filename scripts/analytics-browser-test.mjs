@@ -1,6 +1,7 @@
 // Simulate the production origin entirely inside Playwright routing; no production or vendor requests.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {routes,publicRoutes} from './public-routes.mjs';
 const base='http://127.0.0.1:8765',site='https://ankit-parekh.org';
 const browser=await chromium.launch({headless:true});
 try{
@@ -9,7 +10,7 @@ try{
  await context.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(url.origin===site){
-     if(url.pathname==='/js/analytics-config.js')return route.fulfill({contentType:'application/javascript',body:'window.portfolioAnalyticsConfig={ga:"G-TEST1234",clarity:"test123"};'});
+     if(url.pathname==='/js/analytics-config.js')return route.fulfill({contentType:'application/javascript',body:'window.portfolioAnalyticsConfig='+JSON.stringify({ga:'G-TEST1234',clarity:'test123',routes:Object.fromEntries(publicRoutes('_site').map(r=>[r.path,{ga:r.ga,record:r.record}]))})+';'});
      const response=await context.request.get(base+url.pathname);
      return route.fulfill({status:response.status(),headers:response.headers(),body:await response.body()});
    }
@@ -40,6 +41,13 @@ try{
  await page.waitForFunction(()=>typeof window.clarity==='function');
  await page.waitForRequest(req=>req.url().includes('clarity.ms'),{timeout:3000}).catch(()=>{});
  assert.ok(vendors.includes('www.clarity.ms'));
+ for(const r of routes.filter(r=>['recruiter','case-studies','lab','recognition'].includes(r.id))){
+  const before=vendors.filter(v=>v==='www.clarity.ms').length;
+  await page.goto(site+r.path);await page.waitForLoadState('networkidle');
+  assert.ok(await page.evaluate(()=>window.dataLayer?.some(x=>x[0]==='event'&&x[1]==='page_view')));
+  assert.equal(vendors.filter(v=>v==='www.clarity.ms').length,before);
+  assert.equal(await page.locator('[data-analytics-settings]').count(),1);
+ }
  await page.goto(site+'/privacy.html');
  await page.locator('[data-analytics-settings]').click();
  await page.locator('[data-choice=reject]').click();
