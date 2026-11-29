@@ -31,6 +31,38 @@ function visit(directory) {
       assert.ok(output.includes('class="brand site-brand"'), path + ': shared brand missing');
       assert.equal(output.split(button).length, 2, path + ': expected one shared theme button');
       assert.ok(!output.includes('<select id="theme"'), path + ': old selector remains');
+      // These UX refinements apply on every publication, without editing BlogOps articles.
+      const uxCSS = '<link rel="stylesheet" href="/css/blog-ux.css">';
+      if (!output.includes(uxCSS)) output = output.replace('</head>', uxCSS + '</head>');
+      if (path === join(root, 'blog', 'index.html')) {
+        output = output.replace('<h1>Engineering Insights</h1>', '<h1>Blog</h1>');
+        output = output.replace('Engineering journal / Ankit Parekh', 'Engineering Insights / Ankit Parekh');
+        // The most recent reviewed article is featured; no editorial ranking is implied.
+        output = output.replace('<div class="cards"><article class="card">', '<div class="cards"><article class="card blog-featured">');
+        assert.ok(output.includes('<h1>Blog</h1>'), path + ': blog heading');
+      }
+      output = output.replace(/<article class="card(?: blog-featured)?">[\s\S]*?<\/article>/g, card => {
+        const summary = card.match(/<p class="card-summary">An engineering article in the [\s\S]*?<\/p>/);
+        if (!summary) return card;
+        const href = card.match(/<h2><a href="(\/blog\/articles\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\/)">/)?.[1];
+        if (!href) return card;
+        const article = read(href.slice(1) + 'index.html');
+        const first = article.match(/<div class="prose">[\s\S]*?<p>([\s\S]*?)<\/p>/)?.[1];
+        if (!first) return card;
+        // Escape after decoding the common entities. Only a text excerpt is inserted.
+        const cleaned = first.replace(/<[^>]*>/g,' ').replace(/&(?:amp|quot|apos|lt|gt|#39);/g, e => ({'&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>','&#39;':"'"}[e])).replace(/\s+/g,' ').trim();
+        if (!cleaned) return card;
+        let excerpt = '';
+        for (const word of cleaned.split(' ')) {
+          if ((excerpt + ' ' + word).trim().length > 180) break;
+          excerpt = (excerpt + ' ' + word).trim();
+        }
+        if (!excerpt) return card;
+        if (excerpt !== cleaned) excerpt = excerpt.replace(/[,;:]$/, '') + '…';
+        const safe = excerpt.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+        return card.replace(summary[0], () => '<p class="card-summary">' + safe + '</p>');
+      });
+      assert.ok(output.includes(uxCSS), path + ': blog UX stylesheet');
       if (!check) writeFileSync(path, output);
       count++;
     }
