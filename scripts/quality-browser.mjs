@@ -11,6 +11,15 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox]]){
  for(const [route,path] of [['home','/'],['projects','/open-source-projects/'],['blog','/blog/']]){
   const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});assert.ok(response?.ok(),path);
   await page.locator('h1').first().waitFor({state:'visible'});assert.equal(await page.locator('h1').count(),1);
+  if(route==='projects'){
+   const story=page.locator('#open-source-projects .opening-grid');
+   assert.equal(await story.evaluate(el=>getComputedStyle(el).display),'grid',name+' story CSS must be applied');
+   const image=page.locator('#open-source-projects .assistant-art img');
+   assert.ok(await image.evaluate(el=>el.getBoundingClientRect().width<=el.parentElement.clientWidth+1),name+' project artwork exceeds its container');
+  }
+  if(route==='blog'){
+   assert.equal(await page.locator('link[href*="fonts.googleapis.com/css2"][href*="display=swap"]').count(),0);
+  }
   const layout=await page.evaluate(()=>{
    const viewport=innerWidth, width=document.documentElement.scrollWidth;
    const offenders=width>viewport+1?[...document.querySelectorAll('body *')].map(el=>({el,r:el.getBoundingClientRect()})).filter(({r})=>r.width>0&&(r.right>viewport+1||r.left< -1)).slice(0,25).map(({el,r})=>({tag:el.tagName,id:el.id,classes:el.getAttribute('class'),left:Math.round(r.left),right:Math.round(r.right)})):[];

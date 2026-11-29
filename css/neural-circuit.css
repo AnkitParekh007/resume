@@ -7,11 +7,11 @@
 #neural-circuit .nc-speech { pointer-events: none }
 /* Keep the left journey out of tablet and mobile reading space. */
 @media (max-width: 1279px) { #neural-circuit .nc-left { visibility: hidden } }
-#neural-circuit .nc-module, #neural-circuit .nc-checkpoint { transition: opacity .18s ease }
+#neural-circuit .nc-checkpoint { transition: opacity .18s ease }
 @media (max-width: 760px) { #neural-circuit { --nc-ambient-opacity: .26 } }
 @media (prefers-reduced-motion: reduce) {
   #neural-circuit .nc-agent { display: none }
-  #neural-circuit .nc-module, #neural-circuit .nc-checkpoint { transition: none }
+  #neural-circuit .nc-checkpoint { transition: none }
 }
 @media print { #neural-circuit { display: none !important } }
 

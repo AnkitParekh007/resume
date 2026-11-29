@@ -27,6 +27,10 @@ function visit(directory) {
         output = input.replace(previousControl, () => button).replace(previousTheme, assetTags);
       }
       output = output.replace('<a class="brand" href="/"><span class="brand-mark"', '<a class="brand site-brand" href="/"><span class="brand-mark"');
+      // Optional fonts retain the existing design when available before first paint,
+      // but never replace fallback text late and shift the entire journal.
+      output = output.replace(/(https:\/\/fonts\.googleapis\.com\/css2\?[^"<>]*?display=)swap(?=["&])/g, '$1optional');
+      assert.ok(!/https:\/\/fonts\.googleapis\.com\/css2\?[^"<>]*display=swap/.test(output), path + ': late font swapping remains');
       assert.ok(output.includes(assetTags), path + ': shared assets missing');
       assert.ok(output.includes('class="brand site-brand"'), path + ': shared brand missing');
       assert.equal(output.split(button).length, 2, path + ': expected one shared theme button');
