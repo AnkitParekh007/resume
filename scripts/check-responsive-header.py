@@ -271,6 +271,30 @@ try:
                 stage = circuit.get_attribute("data-stage")
                 assert circuit.locator(".nc-speech text").text_content() == ("INPUT" if stage == "INTENT" else stage)
 
+                # Exercise the whole scroll route in both directions, not just the endpoints.
+                # Allow one pixel for browser rounding and one for the painted stroke.
+                if width >= 1280:
+                    page.mouse.move(width/2, 30)
+                    fractions = [i/12 for i in range(13)]
+                    for fraction in fractions + fractions[-2::-1]:
+                        page.evaluate("(p) => window.scrollTo({top:p*(document.documentElement.scrollHeight-innerHeight),behavior:'instant'})", fraction)
+                        page.wait_for_function("""p => {
+                            const l=document.querySelector('#neural-circuit');
+                            return Math.abs(Number(l.dataset.progress)-p)<.001 &&
+                                l.dataset.agentHover==='false';
+                        }""", arg=fraction)
+                        # Both geometry and actual transformed SVG bounds must stay clear.
+                        gaps = circuit.evaluate("""(layer) => {
+                            const wrap=document.querySelector('.hero .wrap'), base=document.querySelector('#resume-view');
+                            const edge=wrap.getBoundingClientRect().left+parseFloat(getComputedStyle(wrap).paddingLeft);
+                            const clip=layer.querySelector('#nc-left-clip rect'), matrix=layer.querySelector('svg').getScreenCTM();
+                            const right=matrix.e+(Number(clip.getAttribute('x'))+Number(clip.getAttribute('width')))*matrix.a;
+                            const bounds=sel=>layer.querySelector(sel).getBoundingClientRect();
+                            return {clip:edge-right,rail:edge-bounds('.nc-route').right,
+                                face:edge-bounds('.nc-face').right,bubble:edge-bounds('.nc-speech').right};
+                        }""")
+                        assert all(gap >= 23 for gap in gaps.values()), (theme,width,fraction,"scroll clearance",gaps)
+                    page.wait_for_function("Number(document.querySelector('#neural-circuit').dataset.progress) === 0")
                 # Real pointer movement activates the face and gradient without intercepting any clicks.
                 face = circuit.locator(".nc-face")
                 assert face.evaluate("(el) => getComputedStyle(el).pointerEvents === 'none'")
@@ -306,7 +330,7 @@ try:
                     assert circuit.locator(".nc-speech").evaluate("""(el) => {
                         const r=el.getBoundingClientRect(), wrap=document.querySelector('.hero .wrap');
                         const w=wrap.getBoundingClientRect(), limit=w.left+parseFloat(getComputedStyle(wrap).paddingLeft);
-                        return r.left>=-1 && r.right<=limit+1;
+                        return r.left>=-1 && r.right<=limit-23;
                     }"""), (theme, width, "expanded speech gutter overlap")
                     assert circuit.locator(".nc-eye-left").evaluate("(el) => getComputedStyle(el).animationName === 'nc-blink'")
                     assert circuit.locator(".nc-smile").evaluate("(el) => getComputedStyle(el).opacity === '1'")
