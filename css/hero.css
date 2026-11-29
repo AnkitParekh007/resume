@@ -163,3 +163,9 @@
 .skill-evidence strong { color:var(--ink) }
 .skill-evidence a { color:var(--link); text-decoration:underline; text-underline-offset:3px }
 @media (min-width:961px) { .hero .cta { align-self:start } }
+
+.case-flow { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:0; margin:10px 0 14px }
+.case-flow li { display:inline-flex; align-items:center; gap:8px; min-width:0; padding:6px 9px; border:1px solid var(--line); border-radius:8px; background:color-mix(in srgb,var(--link) 8%,var(--sheet)); color:var(--ink); font-size:12px; overflow-wrap:anywhere }
+.case-flow li:not(:last-child)::after { content:"→"; color:var(--link) }
+.credential-focus { padding:12px 14px; margin-bottom:12px; border-left:3px solid var(--link); border-radius:8px; background:var(--sheet); color:var(--body); font-size:14px }
+.credential-focus strong { color:var(--ink) }
