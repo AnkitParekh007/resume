@@ -1,16 +1,16 @@
 import {readFileSync,statSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
-export const routes=['','open-source-projects/','blog/','recruiter/','case-studies/','lab/','recognition/'];
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {publicRoutes,routes} from './public-routes.mjs';
+export {routes};
 export function verify(root){
  const errors=[];
- const read=path=>{try{return readFileSync(join(root,path),'utf8')}catch{errors.push('Missing '+path);return ''}};
- const sitemap=read('sitemap.xml');
- for(const route of routes){
-  const page=route+'index.html',html=read(page),url='https://ankit-parekh.org/'+route;
-  if(!html.includes(url)||!/<link\b[^>]*rel=["']canonical["'][^>]*>/i.test(html))errors.push('Canonical metadata missing: '+page);
-  if(!sitemap.includes('<loc>'+url+'</loc>'))errors.push('Sitemap route missing: '+route);
- }
+ try{
+  const result=spawnSync('python3',[fileURLToPath(new URL('./check-canonicals.py',import.meta.url)),root],{input:JSON.stringify(publicRoutes(root)),encoding:'utf8'});
+  if(result.status!==0||result.error)errors.push('Canonical parser failed');
+  else errors.push(...JSON.parse(result.stdout));
+ }catch{errors.push('Canonical route inventory or parser failed');}
  for(const file of ['privacy.html','robots.txt','CNAME','.nojekyll','AnkitParekh_Resume.pdf','AnkitParekh_Resume.docx','blog/feed.xml','blog/sitemap.xml']){
   try{const s=statSync(join(root,file));if(!s.isFile()||(file!=='.nojekyll'&&s.size===0))errors.push('Invalid '+file)}catch{errors.push('Missing '+file)}
  }

@@ -34,7 +34,7 @@ jobs:
           stage=$(mktemp -d)
           trap 'rm -rf "$stage"' EXIT
           cp index.html sitemap.xml "$stage/"
-          cp -R blog open-source-projects "$stage/"
+          cp -R blog open-source-projects recruiter case-studies lab recognition "$stage/"
           node scripts/apply-blog-chrome.mjs "$stage"
           node scripts/optimize-blog-seo.mjs "$stage"
           node scripts/check-search-appearance.mjs "$stage"
