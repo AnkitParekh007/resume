@@ -32,12 +32,12 @@ jobs:
           node scripts/apply-blog-chrome.mjs --check
           node scripts/optimize-blog-seo.mjs --check
           node --test scripts/test-visitor-analytics.mjs
-          node --test scripts/check-site-theme.mjs scripts/test-optimize-font-loading.mjs scripts/test-phase11-targets.mjs
+          node --test scripts/check-site-theme.mjs scripts/test-optimize-font-loading.mjs scripts/test-phase11-targets.mjs scripts/test-critical-assets.mjs
           node --test scripts/test-excellence-release.mjs
       - name: Verify complete excellence release artifact
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check python-docx reportlab pypdf
+          python -m pip install --disable-pip-version-check -r scripts/requirements-resume.txt
           python scripts/build-fde-resumes.py
           python scripts/check-resume-artifacts.py
           stage=$(mktemp -d)
@@ -59,7 +59,7 @@ jobs:
 
       - name: Build approved resume downloads
         run: |
-          python -m pip install --disable-pip-version-check python-docx reportlab pypdf
+          python -m pip install --disable-pip-version-check -r scripts/requirements-resume.txt
           python scripts/build-fde-resumes.py
           python scripts/check-resume-artifacts.py
 
