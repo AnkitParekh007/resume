@@ -24,6 +24,9 @@ try:
             for width in (320, 360, 390, 414, 768, 1024, 1199, 1200, 1280, 1440, 1920):
                 page.set_viewport_size({"width": width, "height": 800})
                 page.goto(origin + "/", wait_until="domcontentloaded")
+                # Layout assertions must not sample different scroll positions during smooth anchor navigation.
+                # Timeline behavior is exercised separately below with explicit instant scroll offsets.
+                page.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
                 toggle = page.locator("#navToggle")
                 nav = page.locator("#siteNav")
                 header = page.locator("header.top")
@@ -74,8 +77,8 @@ try:
                 group = page.locator("#oss .explore-group")
                 assert group.get_attribute("aria-labelledby") == "explore-label"
                 assert page.locator("#explore-label").inner_text().lower() == "explore more"
-                featured = page.locator("#oss .feat").bounding_box()
-                group_box = group.bounding_box()
+                featured, group_box = page.locator("#oss .feat, #oss .explore-group").evaluate_all(
+                    "(els) => els.map(el => el.getBoundingClientRect().toJSON())")
                 assert group_box["y"] - featured["y"] - featured["height"] >= 27, (theme, width, "destination separation")
                 styles = cards.evaluate_all("(els) => els.map(el => { const s = getComputedStyle(el); return [s.backgroundColor, s.borderInlineStartWidth, s.borderInlineStartColor]; })")
                 assert styles[0][0] != styles[1][0] and styles[0][2] != styles[1][2], (theme, width, "distinct accents")
@@ -83,7 +86,7 @@ try:
                 assert grid.locator("a").evaluate_all("(links) => links.map(a => a.getAttribute('href'))") == [
                     "/open-source-projects/", "https://ankitparekh007.github.io/ngx-copilot-platform/",
                     "https://github.com/AnkitParekh007", "/blog/"]
-                first, second = [c.bounding_box() for c in cards.all()]
+                first, second = cards.evaluate_all("(els) => els.map(el => el.getBoundingClientRect().toJSON())")
                 if width <= 1050:
                     assert second["y"] >= first["y"] + first["height"], (theme, width, "stacked cards")
                 else:
@@ -130,7 +133,7 @@ try:
                 page.locator("#ask").evaluate("(el) => el.hidden = false")
                 agent_cards = page.locator("#ask .ask-grid > .ask-card")
                 assert agent_cards.count() == 2
-                left, right = [card.bounding_box() for card in agent_cards.all()]
+                left, right = agent_cards.evaluate_all("(els) => els.map(el => el.getBoundingClientRect().toJSON())")
                 if width > 860:
                     assert abs(left["y"] - right["y"]) < 1, (theme, width, "agent card alignment")
                     assert abs(left["height"] - right["height"]) < 1, (theme, width, "unequal agent card heights")
@@ -147,7 +150,7 @@ try:
                 assert principles.locator(".ask-how-icon").count() == 4
                 available = page.locator(".ask-how-section").bounding_box()["width"]
                 expected = 4 if available >= 720 else 2 if available >= 400 else 1
-                boxes = [item.bounding_box() for item in principles.all()]
+                boxes = principles.evaluate_all("(els) => els.map(el => el.getBoundingClientRect().toJSON())")
                 assert sum(abs(b["y"] - boxes[0]["y"]) < 1 for b in boxes) == expected, (theme, width, available, "principle columns")
                 assert max(b["width"] for b in boxes) - min(b["width"] for b in boxes) < 1, (theme, width, "unequal principle widths")
                 for item, b in zip(principles.all(), boxes):
@@ -169,7 +172,7 @@ try:
                 expected_cols = 4 if stack.bounding_box()["width"] >= 490 else 2
                 for skill_grid in stack.locator(".tech-ai-grid, .tech-domain-grid").all():
                     items = skill_grid.locator(":scope > li")
-                    bounds = [item.bounding_box() for item in items.all()]
+                    bounds = items.evaluate_all("(els) => els.map(el => el.getBoundingClientRect().toJSON())")
                     assert sum(abs(b["y"] - bounds[0]["y"]) < 1 for b in bounds) == expected_cols, (theme, width, "skill columns")
                     grid_box = skill_grid.bounding_box()
                     rows = []
