@@ -1048,13 +1048,13 @@ a.o1-item:hover b { color: var(--link) }
             <div class="ask-result" id="jdResult" aria-live="polite" hidden></div>
           </article>
         </div>
-        <div>
-          <h3 class="ask-how-title">How it works</h3>
+        <div class="ask-how-section" role="group" aria-labelledby="ask-how-title">
+          <h3 class="ask-how-title" id="ask-how-title">How it works</h3>
           <ul class="ask-how">
-            <li><b>Grounded</b><p>It answers only from the profile on this site, and says so when something isn't in it.</p></li>
-            <li><b>Evidence labelled</b><p>Fit checks tag each match: public repo, live demo, employer work (private), credential, or my own statement.</p></li>
-            <li><b>Gaps stated</b><p>It lists what I haven't done instead of spinning it.</p></li>
-            <li><b>Private</b><p>Your text is sent to the Anthropic API to write the answer. I don't store chats or job descriptions.</p></li>
+            <li><span class="ask-how-icon" aria-hidden="true"><svg class="ic" width="22" height="22" focusable="false"><use href="#i-file-text"></use></svg></span><b>Grounded</b><p>It answers only from the profile on this site, and says so when something isn't in it.</p></li>
+            <li><span class="ask-how-icon" aria-hidden="true"><svg class="ic" width="22" height="22" focusable="false"><use href="#i-badge-check"></use></svg></span><b>Evidence labelled</b><p>Fit checks tag each match: public repo, live demo, employer work (private), credential, or my own statement.</p></li>
+            <li><span class="ask-how-icon" aria-hidden="true"><svg class="ic" width="22" height="22" focusable="false"><use href="#i-list-checks"></use></svg></span><b>Gaps stated</b><p>It lists what I haven't done instead of spinning it.</p></li>
+            <li><span class="ask-how-icon" aria-hidden="true"><svg class="ic" width="22" height="22" focusable="false"><use href="#i-shield-check"></use></svg></span><b>Private</b><p>Your text is sent to the Anthropic API to write the answer. I don't store chats or job descriptions.</p></li>
           </ul>
         </div>
       </div>
