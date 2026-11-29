@@ -147,3 +147,10 @@
   .oss-showcase .project,.oss-showcase .project-media {break-inside:avoid}
   .oss-showcase .grid {grid-template-columns:1fr 1fr}
 }
+
+.oss-showcase .project-search-wrap { display:grid; gap:6px; margin:0 0 16px; max-width:480px }
+.oss-showcase .project-search-wrap label { color:var(--ink); font-weight:600; font-size:14px }
+.oss-showcase #project-search { width:100%; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font:inherit; color:var(--ink); background:var(--sheet) }
+.oss-showcase #project-search:focus-visible { outline:2px solid var(--link); outline-offset:3px }
+.oss-showcase #project-empty { padding:16px; border:1px dashed var(--line); border-radius:12px; color:var(--body) }
+.oss-showcase #project-empty[hidden] { display:none }
