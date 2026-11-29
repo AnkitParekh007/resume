@@ -27,6 +27,18 @@ for(const [name,engine] of [['chromium',chromium],['firefox',firefox]]){
   });
   assert.ok(layout.width<=layout.viewport+1,name+' '+mode+' '+route+' overflow '+JSON.stringify(layout));
   if(route==='home'){
+   assert.equal(await page.locator('head > link[href*="fonts.googleapis.com/css2"][href*="display=swap"]').count(),0);
+   if(mode==='mobile'){
+    assert.equal(await page.locator('.hero .role-pill').first().evaluate(el=>getComputedStyle(el).backdropFilter),'none');
+    const headline=page.locator('#typed'), initial=await headline.textContent();
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    // Observe the actual mobile behavior, with no production request.
+    await page.waitForFunction(first=>document.querySelector('#typed').textContent!==first,initial,{timeout:10000});
+    const complete=await headline.textContent();
+    assert.ok(await page.locator('.statement .sizer').evaluateAll((els,value)=>els.some(el=>el.textContent===value),complete),'mobile headline must change by complete phrases');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await headline.textContent(),initial);
+   }
    const tabs=page.locator('#sectors [role="tab"]'),panels=page.locator('#sectors [role="tabpanel"]');
    await tabs.first().focus();await page.keyboard.press('ArrowDown');
    assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');

@@ -161,3 +161,13 @@
   .hero .btn, .hero .expertise-card { forced-color-adjust: auto; border: 1px solid ButtonText }
   .hero .expertise-card .ic { forced-color-adjust: auto; border: 1px solid currentColor }
 }
+
+/* Touch layouts do not need expensive live backdrop compositing. Keep the same
+   palette, card outlines, hierarchy and complete headline copy. */
+@media (max-width: 960px), (hover: none), (pointer: coarse) {
+  .hero .role-pills .role-pill, .hero .btn:not(.primary), .hero .expertise-card {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    background: color-mix(in srgb, var(--sheet) 90%, var(--paper));
+  }
+  .hero .caret { animation: none; visibility: hidden; }
+}

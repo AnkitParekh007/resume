@@ -12,9 +12,17 @@ export function checkReports(dir,expected=['home','projects','blog']){
   let r;
   try{r=JSON.parse(readFileSync(join(dir,file),'utf8'));}catch(e){failures.push(file+': invalid JSON');continue;}
   const violations=inspectReport(r);for(const v of violations)failures.push(file+': '+v);
-  try{
-   if(violations.length){for(const category of Object.keys(FLOOR)){if(r.categories?.[category]?.score>=FLOOR[category])continue;for(const ref of r.categories?.[category]?.auditRefs||[]){const audit=r.audits?.[ref.id];if(audit?.score===null||!Number.isFinite(audit?.score)||audit.score>=1)continue;console.error('AUDIT',file,ref.id,JSON.stringify((audit.details?.items||[]).slice(0,12).map(item=>({selector:item.node?.selector,explanation:item.node?.explanation}))));}}}
-  }catch(e){console.error('AUDIT diagnostic unavailable',file,String(e));}
+  if(violations.length){
+   for(const category of Object.keys(FLOOR)){
+    if(r.categories?.[category]?.score>=FLOOR[category])continue;
+    const refs=r.categories?.[category]?.auditRefs;
+    for(const ref of Array.isArray(refs)?refs:[]){
+     const audit=r.audits?.[ref.id];if(!Number.isFinite(audit?.score)||audit.score>=1)continue;
+     const items=Array.isArray(audit.details?.items)?audit.details.items:[];
+     console.error('AUDIT',file,ref.id,JSON.stringify({displayValue:audit.displayValue,numericValue:audit.numericValue,items:items.slice(0,12).map(item=>({selector:item.node?.selector,explanation:item.node?.explanation,duration:item.duration,url:item.url}))}));
+    }
+   }
+  }
  }
  return failures;
 }

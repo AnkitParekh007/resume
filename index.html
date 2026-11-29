@@ -29,7 +29,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://ankit-parekh.org/#website","name":"Ankit Parekh","url":"https://ankit-parekh.org/","inLanguage":"en","description":"Frontend Architect and Principal Forward Deployed Engineer specializing in enterprise AI, Angular, React, TypeScript, RAG and governed AI systems.","alternateName":["Ankit Parekh Portfolio","ankit-parekh.org"],"publisher":{"@id":"https://ankit-parekh.org/#person"}},{"@type":"Person","@id":"https://ankit-parekh.org/#person","name":"Ankit Parekh","url":"https://ankit-parekh.org/","image":"https://ankit-parekh.org/img/profile.jpg","jobTitle":"Frontend Architect | Principal Forward Deployed Engineer | Enterprise AI","description":"Architect of enterprise frontend systems and governed AI applications.","address":{"@type":"PostalAddress","addressLocality":"Mumbai","addressCountry":"IN"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Atharva College of Engineering"},"knowsAbout":["Angular","React","TypeScript","Frontend Architecture","AI Application Architecture","Retrieval-Augmented Generation","Model Context Protocol","AI Agents","Human-in-the-loop workflows"],"sameAs":["https://in.linkedin.com/in/akkiparekh","https://github.com/AnkitParekh007"]},{"@type":"ProfilePage","@id":"https://ankit-parekh.org/#webpage","url":"https://ankit-parekh.org/","name":"Ankit Parekh | Frontend Architect & Forward Deployed Engineer","description":"Frontend Architect and Principal Forward Deployed Engineer specializing in enterprise AI, Angular, React, TypeScript, RAG and governed AI systems.","inLanguage":"en","isPartOf":{"@id":"https://ankit-parekh.org/#website"},"mainEntity":{"@id":"https://ankit-parekh.org/#person"},"relatedLink":["https://ankit-parekh.org/open-source-projects/","https://ankit-parekh.org/blog/"]}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=optional">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=optional"></noscript>
 <style>
 /* Layout: a resume read like a ledger. Every section is a row with a fixed label column, so skimmers run down the left edge. */
 :root {
@@ -1286,7 +1287,8 @@ a.o1-item:hover b { color: var(--link) }
 
 <script>
 (function () {
-  // Typewriter: holds a finished line, deletes it, then types the next. Reduced motion shows every line.
+  // Desktop retains the typewriter; touch and small screens rotate complete
+  // phrases instead of repeatedly laying out the headline on every keystroke.
   var phrases = [
     'I understand the problem first, then ship the software end to end.',
     'I build software people can rely on, and I use AI only where it earns its place.',
@@ -1294,21 +1296,42 @@ a.o1-item:hover b { color: var(--link) }
     'I architect enterprise frontend and AI solutions, working directly with customers from discovery to production.'
   ];
   var typed = document.getElementById('typed');
-  var p = 0, n = phrases[0].length, deleting = true;
+  var motion = matchMedia('(prefers-reduced-motion: reduce)');
+  var detailedMotion = matchMedia('(min-width: 961px) and (hover: hover) and (pointer: fine)');
+  var timer = 0, p = 0, n = phrases[0].length, deleting = true;
+  function schedule(ms) { clearTimeout(timer); timer = setTimeout(tick, ms); }
   function tick() {
+    if (!typed || document.hidden || motion.matches) return;
+    if (!detailedMotion.matches) {
+      p = (p + 1) % phrases.length;
+      typed.textContent = phrases[p];
+      schedule(5000);
+      return;
+    }
     var word = phrases[p];
     if (deleting) {
-      n--;
+      n = Math.max(0, n - 1);
       typed.textContent = word.slice(0, n) || '\u200b';
-      if (n === 0) { deleting = false; p = (p + 1) % phrases.length; return setTimeout(tick, 240); }
-      return setTimeout(tick, 10);
+      if (n === 0) { deleting = false; p = (p + 1) % phrases.length; schedule(240); return; }
+      schedule(32);
+    } else {
+      n++;
+      typed.textContent = word.slice(0, n);
+      if (n === word.length) { deleting = true; schedule(2800); return; }
+      schedule(48);
     }
-    n++;
-    typed.textContent = word.slice(0, n);
-    if (n === word.length) { deleting = true; return setTimeout(tick, 2800); }
-    setTimeout(tick, 24 + Math.random() * 22);
   }
-  if (typed && !matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(tick, 1600);
+  function restartHeadline() {
+    clearTimeout(timer);
+    if (!typed) return;
+    p = 0; n = phrases[0].length; deleting = true;
+    if (typed.textContent !== phrases[0]) typed.textContent = phrases[0];
+    if (!motion.matches && !document.hidden) schedule(detailedMotion.matches ? 2800 : 5000);
+  }
+  motion.addEventListener('change', restartHeadline);
+  detailedMotion.addEventListener('change', restartHeadline);
+  document.addEventListener('visibilitychange', restartHeadline);
+  restartHeadline();
 
   var resBtn = document.getElementById('resBtn');
   var resMenu = document.getElementById('resMenu');
