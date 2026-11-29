@@ -1,10 +1,11 @@
-// Reduce critical request count on the measured blog entry page.
+// Reduce critical request count on the two measured entry pages.
 // Source files remain separate, cacheable and untouched on other pages.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 export const plans=Object.freeze({
+ 'index.html':['css/ask-agent.css','css/hero.css','/css/site-header.css','/css/neural-circuit.css','/js/site-theme.js','/css/visitor-analytics.css'],
  'blog/index.html':['/blog/assets/blog.css','/css/site-header.css','/js/site-theme.js','/css/visitor-analytics.css']
 });
 export function inlineCritical(html,assets,read){
@@ -30,5 +31,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const path=join(root,file),original=readFileSync(path,'utf8');
   writeFileSync(path,inlineCritical(original,assets,p=>readFileSync(join(root,p),'utf8')));
  }
- console.log('PASS exact critical asset inlining for blog index; unchanged stylesheet order');
+ console.log('PASS exact critical asset inlining for homepage and blog index; unchanged stylesheet order');
 }

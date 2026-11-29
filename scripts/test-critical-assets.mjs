@@ -12,4 +12,4 @@ test('fails closed for missing, duplicate, unsafe and relative resources',()=>{
  assert.throws(()=>inlineCritical('<script src="/theme.js"></script>',['/theme.js'],()=>'</script>'));
 });
 
-test('homepage keeps its separately loaded critical assets after measured CLS regression',()=>{assert.deepEqual(Object.keys(plans),['blog/index.html']);});
+test('only home and blog index inline critical assets, preserving other page caching',()=>{assert.deepEqual(Object.keys(plans),['index.html','blog/index.html']);});

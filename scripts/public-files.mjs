@@ -2,6 +2,13 @@
 export const TOP_FILES=Object.freeze(['index.html','open-source-projects.html','privacy.html','robots.txt','sitemap.xml','CNAME','.nojekyll','AnkitParekh_Resume.pdf','AnkitParekh_Resume.docx']);
 export const PUBLIC_DIRS=Object.freeze(["assets","css","favicons","img","js","blog","open-source-projects","recruiter","case-studies","lab","recognition"]);
 export const STATIC_FILES=Object.freeze([
+  "assets/fonts/bricolage-grotesque-latin-standard-normal.woff2",
+  "assets/fonts/figtree-latin-wght-normal.woff2",
+  "assets/fonts/ibm-plex-mono-latin-400-normal.woff2",
+  "assets/fonts/ibm-plex-mono-latin-500-normal.woff2",
+  "assets/fonts/bricolage-grotesque-LICENSE.txt",
+  "assets/fonts/figtree-LICENSE.txt",
+  "assets/fonts/ibm-plex-mono-LICENSE.txt",
   "assets/gitbanner.png",
   "assets/icons/accessibility.svg",
   "assets/icons/action-approval.svg",
