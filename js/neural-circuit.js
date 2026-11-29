@@ -38,16 +38,18 @@
     // Actual text boundaries, including the original responsive padding.
     const gL=rect.left-base.left+parseFloat(style.paddingLeft);
     if(!Number.isFinite(gL)||gL<18)return;
-    let laneStart=0,laneEnd=gL;
+    // Reserve a quiet strip beside the content; keep hidden mobile geometry valid.
+    const contentLimit=Math.max(18,gL-24);
+    let laneStart=0,laneEnd=contentLimit;
     // The persistent wide-screen table of contents retains its original space.
     const toc=document.getElementById('toc');
     if(toc && getComputedStyle(toc).display!=='none' && !toc.classList.contains('open')){
       const t=toc.getBoundingClientRect(),before=t.left-base.left,after=t.right-base.left;
-      if(before>20 && before<gL)laneEnd=before-3;
-      else if(gL-after>=20)laneStart=after+2;
+      if(before>20 && before<laneEnd)laneEnd=Math.min(laneEnd,before-3);
+      else if(contentLimit-after>=20)laneStart=after+2;
     }
     const span=Math.max(18,laneEnd-laneStart),wide=span>=72;
-    const radius=wide?17:8,lo=laneStart+clamp(span*.22,radius,span-radius),hi=laneStart+clamp(span*.78,radius,span-radius);
+    const radius=wide?17:8,lo=laneStart+clamp(span*.14,radius,span-radius),hi=laneStart+clamp(span*.58,radius,span-radius);
     const left=(lo+hi)/2;
     const next=stages.map(([sel,module])=>{const el=canvas.querySelector(sel);if(!el||el.hidden||!el.getClientRects().length)return null;const r=el.getBoundingClientRect();return {module,y:r.top-base.top+Math.min(90,r.height*.22)};}).filter(Boolean);
     const key=JSON.stringify([w,h,gL,laneStart,laneEnd,next.map(s=>[s.module,Math.round(s.y)])]);
