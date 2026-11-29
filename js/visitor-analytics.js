@@ -43,16 +43,16 @@
  }
  function save(next){
    try{localStorage.setItem(key,JSON.stringify(next));}catch{dialog.querySelector('[role=status]').textContent='Your browser cannot save preferences. Tracking stays off.';return;}
-   const revoke=(gaStarted&&!next.ga)||(clarityStarted&&!next.clarity);
+   const revokeGa=Boolean(choice?.ga&&!next.ga),revokeClarity=Boolean(choice?.clarity&&!next.clarity);
+   const reload=(gaStarted&&revokeGa)||(clarityStarted&&revokeClarity);
    choice=next;
-   if(revoke){
-     window.clearTimeout(timer);
-     if(gaStarted){window['ga-disable-'+ga]=true;window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}
-     if(clarityStarted)window.clarity('consentv2',{analytics_Storage:'denied',ad_Storage:'denied'});
-     for(const name of document.cookie.split(';').map(x=>x.split('=')[0].trim()).filter(x=>/^(_ga(?:_|$)|_clck$|_clsk$)/.test(x))){
+   if(revokeGa||revokeClarity){
+     if(revokeGa){window.clearTimeout(timer);if(gaStarted){window['ga-disable-'+ga]=true;window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});}}
+     if(revokeClarity&&clarityStarted)window.clarity('consentv2',{analytics_Storage:'denied',ad_Storage:'denied'});
+     for(const name of document.cookie.split(';').map(x=>x.split('=')[0].trim()).filter(x=>(revokeGa&&/^_ga(?:_|$)/.test(x))||(revokeClarity&&/^_cl(?:ck|sk)$/.test(x)))){
        for(const domain of ['', '; domain=ankit-parekh.org'])document.cookie=name+'=; Max-Age=0; path=/'+domain+'; Secure; SameSite=Lax';
      }
-     location.reload();return;
+     if(reload){location.reload();return;}
    }
    dialog.close();start();
  }
@@ -95,6 +95,11 @@
    else if(u.hostname==='linkedin.com'||u.hostname.endsWith('.linkedin.com'))event('contact_intent',{channel:'linkedin'});
  });
  let scrolled=false;window.addEventListener('scroll',()=>{if(!scrolled&&document.documentElement.scrollHeight>innerHeight&&scrollY/(document.documentElement.scrollHeight-innerHeight)>=.75){scrolled=true;event('scroll_depth',{percent:75});}},{passive:true});
- window.addEventListener('storage',e=>{if(e.key===key&&prod)location.reload();});
+ window.addEventListener('storage',e=>{
+   if(e.key!==key||!prod)return;
+   if(gaStarted){window['ga-disable-'+ga]=true;window.clearTimeout(timer);}
+   if(clarityStarted)window.clarity('consentv2',{analytics_Storage:'denied',ad_Storage:'denied'});
+   location.reload();
+ });
  start();
 })();

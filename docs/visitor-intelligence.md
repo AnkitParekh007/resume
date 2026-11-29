@@ -38,3 +38,5 @@ The report uses read-only scopes, a delayed 29-day inclusive window, and records
 
 ### Synthetic dashboard
 The daily and PR workflow **Portfolio visitor intelligence (synthetic)** tests 14 desktop/mobile journey steps using Playwright with external requests blocked. Lighthouse audits three loopback pages and publishes a GitHub Actions job summary and JSON artifacts. It does not visit Google or the live production domain. Lighthouse may load public fonts or images; no analytics are configured in its staging copy. Lab scores do not imply field performance. No score threshold is imposed until a baseline is established.
+
+The synthetic workflow also runs a production-origin simulation using mocked provider scripts and a loopback server, to verify explicit consent and cross-page revocation without contacting real analytics providers. The live AI endpoint is removed from the staged test copy.

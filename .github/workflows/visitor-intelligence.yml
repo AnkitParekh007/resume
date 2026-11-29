@@ -28,6 +28,8 @@ jobs:
           node scripts/optimize-blog-seo.mjs _site
           node scripts/check-search-appearance.mjs _site
           node scripts/stage-analytics.mjs _site
+          # Keep the synthetic copy disconnected from the production AI service.
+          sed -i '/<meta name="ask-agent-endpoint"/d' _site/index.html
       - name: Install browser tooling
         run: |
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 lighthouse@12.8.2
@@ -39,6 +41,8 @@ jobs:
           exit 1
       - name: Test desktop and mobile visitor journeys
         run: node scripts/visitor-journeys.mjs _site visitor-reports
+      - name: Verify opt-in and revocation using mocked vendors
+        run: node scripts/analytics-browser-test.mjs
       - name: Lighthouse baseline (local lab only)
         if: always()
         run: |
