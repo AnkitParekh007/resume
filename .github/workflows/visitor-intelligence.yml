@@ -1,7 +1,7 @@
 name: Portfolio visitor intelligence (synthetic)
 on:
   pull_request:
-    branches: [master]
+    branches: [master, feat/portfolio-excellence]
   workflow_dispatch:
   schedule:
     - cron: '30 2 * * *'
