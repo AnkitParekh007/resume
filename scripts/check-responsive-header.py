@@ -67,6 +67,26 @@ try:
                     page.set_viewport_size({"width": width, "height": 800})
                     page.wait_for_function("document.querySelector('#navToggle').getAttribute('aria-expanded') === 'false'")
                     assert not nav.is_visible()
+                # Contextual navigation: all four destinations, separate click targets and no clipping.
+                grid = page.locator("#oss .explore-grid")
+                cards = grid.locator(".explore-card")
+                assert cards.count() == 2
+                assert grid.locator("a").evaluate_all("(links) => links.map(a => a.getAttribute('href'))") == [
+                    "/open-source-projects/", "https://ankitparekh007.github.io/ngx-copilot-platform/",
+                    "https://github.com/AnkitParekh007", "/blog/"]
+                first, second = [c.bounding_box() for c in cards.all()]
+                if width <= 1050:
+                    assert second["y"] >= first["y"] + first["height"], (theme, width, "stacked cards")
+                else:
+                    assert abs(first["y"] - second["y"]) < 2 and second["x"] >= first["x"] + first["width"], (theme, width, "side by side cards")
+                for item in grid.locator(".explore-card, .explore-copy, .explore-actions a").all():
+                    b = item.bounding_box()
+                    assert b["x"] >= 0 and b["x"] + b["width"] <= width + 1, (theme, width, "explore overflow", b)
+                    assert item.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), (theme, width, "explore clipping")
+                for link in grid.locator("a").all():
+                    link.focus()
+                    assert link.evaluate("(el) => document.activeElement === el")
+                    link.click(trial=True)
                 print(f"PASS {theme} {width}px", flush=True)
             page.close()
         browser.close()

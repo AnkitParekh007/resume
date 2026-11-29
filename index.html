@@ -605,6 +605,36 @@ a.o1-item:hover b { color: var(--link) }
   .role-pill { font-size: 10px; letter-spacing: .045em; padding: 8px 10px 8px 9px; gap: 7px }
 }
 
+
+/* Contextual destinations below the featured repositories. */
+#oss .explore-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; margin-top: 20px }
+#oss .explore-card { position: relative; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--sheet); transition: border-color .18s, box-shadow .18s }
+#oss .explore-card:hover, #oss .explore-card:focus-within { border-color: var(--link); box-shadow: 0 6px 20px var(--glow-1) }
+#oss .explore-main { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 18px; flex: 1 }
+#oss .explore-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; color: var(--link); background: color-mix(in srgb, var(--link) 12%, transparent) }
+#oss .explore-copy h3 { font: 700 18px/1.25 var(--display); margin: 0 0 5px; text-wrap: wrap }
+#oss .explore-copy h3 a { color: var(--ink); text-decoration: none }
+#oss .explore-copy h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 15px }
+#oss .explore-copy h3 a:focus-visible { outline: none }
+#oss .explore-copy h3 a:focus-visible::after { outline: 2px solid var(--link); outline-offset: 3px }
+#oss .explore-main:hover h3 a { color: var(--link) }
+#oss .explore-copy p { font-size: 14px; line-height: 1.5; color: var(--body) }
+#oss .explore-arrow { color: var(--link); align-self: center; transition: transform .18s }
+#oss .explore-main:hover .explore-arrow { transform: translateX(3px) }
+#oss .explore-actions { display: flex; flex-wrap: wrap; gap: 6px 16px; border-top: 1px solid var(--line); padding: 6px 18px }
+#oss .explore-actions a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; max-width: 100%; font-size: 13px; font-weight: 600; color: var(--link); text-decoration: none; overflow-wrap: anywhere }
+#oss .explore-actions a:hover { text-decoration: underline; text-underline-offset: 3px }
+@media (max-width: 1050px) { #oss .explore-grid { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 420px) {
+  #oss .explore-main { padding: 14px; gap: 10px }
+  #oss .explore-icon { width: 34px; height: 34px; border-radius: 9px }
+  #oss .explore-icon svg { width: 19px; height: 19px }
+  #oss .explore-copy h3 { font-size: 16px }
+  #oss .explore-actions { padding-inline: 14px; gap: 0 12px }
+}
+@media (prefers-reduced-motion: reduce) { #oss .explore-card, #oss .explore-arrow { transition: none } #oss .explore-main:hover .explore-arrow { transform: none } }
+@media print { #oss .explore-card { break-inside: avoid; box-shadow: none } }
+
 /* Full labels at every viewport; the compact menu is progressively enhanced. */
 .top nav .oss-nav-short, .top nav .ask-nav-short { display: none }
 @media (max-width: 1199px) {
@@ -815,8 +845,32 @@ a.o1-item:hover b { color: var(--link) }
           <a class="repo" href="https://github.com/AnkitParekh007/rebound-ops"><span class="repo-top"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-code-xml"></use></svg><svg class="ic" width="15" height="15" aria-hidden="true"><use href="#i-out"></use></svg></span><b>ReboundOps</b><p>Open-source local-first career recovery and job-search workspace with evidence-based role evaluation, application preparation and tracking. Local developer preview, not a hosted SaaS deployment.</p><span class="repo-meta mono">Angular · Node.js · TypeScript</span><span class="tags"><em>Angular</em><em>Local-first</em><em>Node.js</em><em>Playwright</em></span></a>
           <a class="repo" href="https://github.com/AnkitParekh007/org-ai-force"><span class="repo-top"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-code-xml"></use></svg><svg class="ic" width="15" height="15" aria-hidden="true"><use href="#i-out"></use></svg></span><b>org-ai-force</b><p>Angular 21 AI agent workspace with a NestJS orchestrator, RAG, MCP tools, SSE streaming, Playwright workers and an admin console.</p><span class="repo-meta mono">TypeScript · Updated Oct 2026</span><span class="tags"><em>Angular 21</em><em>NestJS</em><em>RAG</em><em>MCP</em></span></a>
         </div>
-        <p class="note"><a href="/open-source-projects/">Open Source Projects</a> — explore eight AI engineering and open-source projects.<a href="https://ankitparekh007.github.io/ngx-copilot-platform/"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-out"></use></svg>Live demo of ngx-copilot-platform</a><a href="https://github.com/AnkitParekh007"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#b-github"></use></svg>See all on GitHub</a></p>
-        <p class="note"><span><a href="/blog/">Blog</a> — AI engineering, system architecture and technical articles.</span></p>
+        <div class="explore-grid" aria-label="Explore more">
+          <article class="explore-card explore-projects">
+            <div class="explore-main">
+              <span class="explore-icon" aria-hidden="true"><svg class="ic" width="22" height="22"><use href="#i-folder-git-2"></use></svg></span>
+              <div class="explore-copy">
+                <h3><a href="/open-source-projects/">Open Source Projects</a></h3>
+                <p>Explore eight AI engineering and open-source projects.</p>
+              </div>
+              <svg class="ic explore-arrow" width="18" height="18" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </div>
+            <div class="explore-actions">
+              <a href="https://ankitparekh007.github.io/ngx-copilot-platform/"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-out"></use></svg>Live demo of ngx-copilot-platform</a>
+              <a href="https://github.com/AnkitParekh007"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#b-github"></use></svg>See all on GitHub</a>
+            </div>
+          </article>
+          <article class="explore-card explore-blog">
+            <div class="explore-main">
+              <span class="explore-icon" aria-hidden="true"><svg class="ic" width="22" height="22"><use href="#i-newspaper"></use></svg></span>
+              <div class="explore-copy">
+                <h3><a href="/blog/">Blog</a></h3>
+                <p>AI engineering, system architecture and technical articles.</p>
+              </div>
+              <svg class="ic explore-arrow" width="18" height="18" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
