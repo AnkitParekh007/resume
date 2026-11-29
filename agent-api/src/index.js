@@ -1,3 +1,4 @@
+import { readJson } from './request-body.js';
 import { CHAT_SYSTEM, JD_SYSTEM, FIT_TOOL } from './prompts.js';
 import { HttpError, parseChatBody, parseContactBody, parseJdBody, sanitizeFit } from './validate.js';
 import { buildRawEmail, sendWithBinding } from './mail.js';
@@ -40,9 +41,8 @@ function json(data, status, origin) {
   });
 }
 
-import { readJson } from './request-body.js';
 
-async function callAnthropic(env, payload) {
+async function callAnthropic(env, payload, signal) {
   const base = env.ANTHROPIC_BASE_URL || DEFAULT_BASE_URL;
   let res;
   try {
@@ -54,7 +54,7 @@ async function callAnthropic(env, payload) {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]),
     });
   } catch (err) {
     console.error('anthropic request failed', err?.name);
@@ -63,6 +63,7 @@ async function callAnthropic(env, payload) {
   if (!res.ok) {
     // Log only the HTTP status, never upstream error details or visitor content.
     console.error('anthropic returned', res.status);
+    res.body?.cancel().catch(() => {});
     throw new HttpError(502, 'The agent is unavailable right now. Please try again shortly.');
   }
   return res;
@@ -77,42 +78,57 @@ function systemBlock(text) {
 function textFromEventStream() {
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
+  const maxEventChars = 65536;
   let buffer = '';
+  let stopped = false;
+
+  function fail(controller) {
+    if (stopped) return;
+    stopped = true;
+    controller.enqueue(encoder.encode('\n\nThe agent stopped unexpectedly. Please try again.'));
+    controller.terminate();
+  }
 
   function handleEvent(raw, controller) {
-    const data = raw
-      .split('\n')
-      .filter((line) => line.startsWith('data:'))
-      .map((line) => line.slice(5).trim())
-      .join('');
+    const data = raw.split(/\r?\n/)
+      .filter(line => line.startsWith('data:'))
+      .map(line => line.slice(5).replace(/^ /, ''))
+      .join('\n');
     if (!data) return;
     let event;
-    try {
-      event = JSON.parse(data);
-    } catch {
-      return;
-    }
-    if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') {
+    try { event = JSON.parse(data); } catch { return; }
+    if (event?.type === 'content_block_delta' && event.delta?.type === 'text_delta'
+        && typeof event.delta.text === 'string') {
       controller.enqueue(encoder.encode(event.delta.text));
-    } else if (event.type === 'error') {
-      console.error('anthropic stream error', event.error?.type);
-      controller.enqueue(encoder.encode('\n\nThe agent stopped unexpectedly. Please try again.'));
-      controller.terminate();
+    } else if (event?.type === 'error') {
+      console.error('anthropic stream error');
+      fail(controller);
     }
+  }
+
+  function consume(controller) {
+    // Match CRLF pairs only after the chunks are assembled, including boundaries.
+    let match;
+    while (!stopped && (match = /\r?\n\r?\n/.exec(buffer))) {
+      const raw = buffer.slice(0, match.index);
+      buffer = buffer.slice(match.index + match[0].length);
+      if (raw.length > maxEventChars) { fail(controller); return; }
+      handleEvent(raw, controller);
+    }
+    if (!stopped && buffer.length > maxEventChars) fail(controller);
   }
 
   return new TransformStream({
     transform(chunk, controller) {
-      buffer += decoder.decode(chunk, { stream: true }).replace(/\r\n/g, '\n');
-      let index;
-      while ((index = buffer.indexOf('\n\n')) !== -1) {
-        const raw = buffer.slice(0, index);
-        buffer = buffer.slice(index + 2);
-        handleEvent(raw, controller);
-      }
+      if (stopped) return;
+      buffer += decoder.decode(chunk, {stream:true});
+      consume(controller);
     },
     flush(controller) {
-      if (buffer.trim()) handleEvent(buffer, controller);
+      if (stopped) return;
+      buffer += decoder.decode();
+      consume(controller);
+      if (!stopped && buffer.trim()) handleEvent(buffer, controller);
     },
   });
 }
@@ -125,7 +141,8 @@ async function handleChat(request, env, origin) {
     stream: true,
     system: systemBlock(CHAT_SYSTEM),
     messages,
-  });
+  }, request.signal);
+  if (!upstream.body) throw new HttpError(502, 'The agent returned an empty response.');
   return new Response(upstream.body.pipeThrough(textFromEventStream()), {
     status: 200,
     headers: {
@@ -148,7 +165,7 @@ async function handleJdMatch(request, env, origin) {
     tools: [FIT_TOOL],
     tool_choice: { type: 'tool', name: FIT_TOOL.name },
     messages: [{ role: 'user', content: `<job_description>\n${safe}\n</job_description>` }],
-  });
+  }, request.signal);
   const data = await upstream.json();
   const block = Array.isArray(data.content) ? data.content.find((b) => b.type === 'tool_use') : null;
   const fit = sanitizeFit(block?.input);

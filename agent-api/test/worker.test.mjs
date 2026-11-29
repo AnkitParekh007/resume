@@ -199,3 +199,17 @@ test('jd-match: non-job text gets a 422 and malformed model output a 502', async
     console.error = log;
   }
 });
+
+test('chat tolerates split CRLF, split Unicode, malformed events and null data',async()=>{
+  const chunks=new TextEncoder().encode('data: null\r\n\r\ndata: invalid\r\n\r\ndata: '+JSON.stringify({type:'content_block_delta',delta:{type:'text_delta',text:'hello 🌱'}})+'\r\n\r\n');
+  await withFetch(()=>new Response(new ReadableStream({start(c){for(const byte of chunks)c.enqueue(Uint8Array.of(byte));c.close();}})),async()=>{
+    const res=await worker.fetch(post('/api/chat',{messages:[{role:'user',content:'hello'}]}),env);
+    assert.equal(res.status,200);assert.equal(await res.text(),'hello 🌱');
+  });
+});
+test('chat oversized event buffer terminates safely and does not leak content',async()=>{
+  await withFetch(()=>new Response(new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('data: '+'x'.repeat(70000)));c.close();}})),async()=>{
+    const res=await worker.fetch(post('/api/chat',{messages:[{role:'user',content:'hello'}]}),env);
+    const value=await res.text();assert.match(value,/stopped unexpectedly/);assert.ok(value.length<150);
+  });
+});

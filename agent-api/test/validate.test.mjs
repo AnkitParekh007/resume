@@ -70,3 +70,5 @@ test('fit: flags non-job text and rejects malformed output', () => {
   assert.equal(sanitizeFit({ is_job_description: true, verdict: 'strong', summary: '', matches: [], gaps: [] }), null);
   assert.equal(sanitizeFit('nope'), null);
 });
+
+test('fit rejects missing or non-boolean classification',()=>{for(const v of [undefined,'true',1,null])assert.equal(sanitizeFit({is_job_description:v,verdict:'strong',summary:'x',matches:[],gaps:[]}),null);});
