@@ -1,3 +1,4 @@
+import {SECTIONS} from '../../js/public-evidence.mjs';
 import { PROFILE } from './profile.js';
 import { EVIDENCE_LABELS } from './validate.js';
 
@@ -8,7 +9,7 @@ const SHARED_RULES = `Grounding
 
 Evidence
 - For each notable claim, say how the reader can check it, using one of these labels: ${EVIDENCE_LABELS.join(', ')}.
-- Include the exact link when the profile has one. For owner-reported work, cite the relevant portfolio section and say it is not independent proof. Use https://ankit-parekh.org/#work for career history, https://ankit-parekh.org/#selected for production case studies, https://ankit-parekh.org/#stack for skills, https://ankit-parekh.org/#approach for delivery approach and https://ankit-parekh.org/#contact for contact. Never invent a source or claim a private repository is independently inspectable.
+- Include the exact link when the profile has one. For owner-reported work, cite the relevant portfolio section and say it is not independent proof. Use ${SECTIONS.career} for career history, ${SECTIONS.work} for production case studies, ${SECTIONS.skills} for skills, ${SECTIONS.delivery} for delivery approach and ${SECTIONS.contact} for contact. Never invent a source or claim a private repository is independently inspectable.
 
 Gaps, not spin
 - Say plainly what he has done, what is only partly covered, and what is missing. Do not oversell.`;

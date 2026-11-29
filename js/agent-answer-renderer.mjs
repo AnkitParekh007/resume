@@ -1,34 +1,11 @@
-// Model output is untrusted. Links are restricted to known public profile destinations.
-const LINKS=new Set([
-  "https://github.com/AnkitParekh007/ngx-copilot-platform",
-  "https://ankitparekh007.github.io/ngx-copilot-platform/",
-  "https://github.com/AnkitParekh007/org-ai-force",
-  "https://github.com/AnkitParekh007/rebound-ops",
-  "https://rebound-ops.org/",
-  "https://github.com/AnkitParekh007/job-search-assistant",
-  "https://github.com/AnkitParekh007/contextOps",
-  "https://github.com/floating-ui/floating-ui/pull/3494",
-  "https://github.com/AnkitParekh007/contributorOps",
-  "https://github.com/AnkitParekh007/Agentic-Engineering-Playbook",
-  "https://github.com/AnkitParekh007/forward-deployed-engineering-from-scratch",
-  "https://ankit-parekh.org/open-source-projects.html",
-  "https://in.linkedin.com/in/akkiparekh",
-  "https://github.com/AnkitParekh007",
-  "https://ankit-parekh.org/AnkitParekh_Resume.pdf",
-  "https://ankit-parekh.org/",
-  "https://ankit-parekh.org/#work",
-  "https://ankit-parekh.org/#selected",
-  "https://ankit-parekh.org/#approach",
-  "https://ankit-parekh.org/#stack",
-  "https://ankit-parekh.org/#contact",
-  "https://ankit-parekh.org/open-source-projects/",
-  "https://ankit-parekh.org/blog/"
-]);
-const EMAIL='ankit77parekh@gmail.com';
+// Model output is untrusted. Only exact approved destinations can become links.
+import {PUBLIC_EVIDENCE_URLS, CONTACT_EMAIL} from './public-evidence.mjs';
+const LINKS = new Set(PUBLIC_EVIDENCE_URLS);
+const EMAIL = CONTACT_EMAIL;
 export function safeDestination(value){
  if(value===EMAIL||value==='mailto:'+EMAIL)return 'mailto:'+EMAIL;
  if(typeof value!=='string')return null;
- try{const url=new URL(value);if(url.protocol!=='https:'||url.username||url.password||!LINKS.has(url.href))return null;return url.href;}catch{return null;}
+ try{const url=new URL(value);if(url.protocol!=='https:'||url.username||url.password||url.href!==value||!LINKS.has(value))return null;return url.href;}catch{return null;}
 }
 export function inlineTokens(text){
  const tokens=[];let cursor=0;

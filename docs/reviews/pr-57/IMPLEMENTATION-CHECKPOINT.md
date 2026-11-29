@@ -14,3 +14,5 @@ Third batch: correct staging replacement-string interpolation syntax exposed by 
 Fourth batch: bounded SSE events, CRLF/UTF-8 split handling, upstream abort propagation, strict JD boolean validation, locked Wrangler version and a separate no-deploy qualification workflow/runbook. Tests and dry-run are not yet verified at the new head; live Worker version and actual model semantics remain unqualified.
 
 Fifth batch: actual Node test discovery defect found in run 46258104441 (directory argument); package script now targets existing .test.mjs files. Add axe serious/critical gates on representative routes and interaction states and project reveal/no-JS/print tests in all three engines. No WCAG conformance or visual inspection claimed. Browser and Worker qualification pending.
+
+Sixth batch: verified eight public project repositories and upstream directory PR #4520 still open/unmerged; introduce shared approved evidence URL list, canonical project route, exact raw URL matching and profile/prompt/renderer drift tests. No career claims altered. Public visibility was verified, not project feature implementation or live demo availability.
