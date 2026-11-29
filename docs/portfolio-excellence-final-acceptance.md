@@ -18,3 +18,6 @@ Status: NOT ACCEPTED. No production merge is authorized until each phase has doc
 Integrate phase PRs in dependency order, resolving overlapping sitemap, homepage, CSS, visitor journeys and staging workflow changes without dropping existing coverage. Final PR must be from feat/portfolio-excellence to master. Reconcile current master, check protections, inspect all required checks and record final candidate SHA plus evidence links. Do not deploy a partially accepted candidate.
 
 Run the combined artifact checker on the exact staged output. The checker verifies route presence, canonical metadata, sitemap entries and excludes common nonpublic directories. It does not attest independent review, live search rankings, field Web Vitals or actual backend functionality. No private analytics or credentials may enter the public artifact. If the release is merged and regression occurs, prefer a reviewed revert PR over force-resetting master. Backup ref: backup/pre-portfolio-excellence-20261129.
+
+## Remediation checkpoint 2026-11-29
+Still NOT ACCEPTED. See docs/reviews/pr-57/RELEASE-READINESS.md and REQUIREMENTS-TRACEABILITY.md. The evidence registry is a 50-candidate public text screening, not comparable qualification. Historical successful steps do not satisfy exact-head CI. No merge or deployment authorized.
