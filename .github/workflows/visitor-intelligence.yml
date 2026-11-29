@@ -34,7 +34,7 @@ jobs:
           sed -i '/<meta name="ask-agent-endpoint"/d' _site/index.html
       - name: Install browser tooling
         run: |
-          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 lighthouse@12.8.2
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 lighthouse@12.8.2 axe-core@4.10.3
           npx --no-install playwright install --with-deps chromium firefox webkit
       - name: Start local server
         run: |
@@ -47,6 +47,10 @@ jobs:
         run: node scripts/analytics-browser-test.mjs
       - name: Cross-browser visual and keyboard evidence
         run: node scripts/quality-browser.mjs visitor-reports
+      - name: Verify progressive project story across engines
+        run: node scripts/test-story-browser.mjs visitor-reports
+      - name: Automated accessibility qualification
+        run: node scripts/axe-quality.mjs visitor-reports
       - name: Lighthouse baseline (local lab only)
         if: always()
         run: |
