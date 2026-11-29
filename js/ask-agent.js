@@ -1,3 +1,4 @@
+import { renderAnswer } from './agent-answer-renderer.mjs';
 /* Ask my agent: chat panel and job-description fit check.
    The module stays hidden until the agent backend answers GET /api/health. There are no canned answers:
    if the backend is unreachable the section, the launcher and the table-of-contents entry simply do not appear. */
@@ -28,46 +29,7 @@
   var history = [];
   var busy = false;
 
-  // ---------- Safe rendering: escape first, then add only the few tags the answers need ----------
-  function esc(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-  function inline(s) {
-    s = esc(s);
-    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    s = s.replace(/\b([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})\b/g, '<a href="mailto:$1">$1</a>');
-    s = s.replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-    s = s.replace(/(^|[\s(])(https:\/\/[^\s<)]*[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
-    return s;
-  }
-  function renderMd(text) {
-    var out = [], para = [], list = null;
-    function flushPara() { if (para.length) { out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } }
-    function flushList() {
-      if (list) {
-        out.push('<' + list.tag + '>' + list.items.map(function (i) { return '<li>' + inline(i) + '</li>'; }).join('') + '</' + list.tag + '>');
-        list = null;
-      }
-    }
-    text.replace(/\r\n/g, '\n').split('\n').forEach(function (raw) {
-      var line = raw.trim();
-      if (!line) { flushPara(); flushList(); return; }
-      var ul = /^[-*\u2022]\s+(.*)$/.exec(line), ol = /^\d+[.)]\s+(.*)$/.exec(line), m = ul || ol;
-      if (m) {
-        flushPara();
-        var tag = ul ? 'ul' : 'ol';
-        if (list && list.tag !== tag) flushList();
-        if (!list) list = { tag: tag, items: [] };
-        list.items.push(m[1]);
-        return;
-      }
-      flushList();
-      para.push(line);
-    });
-    flushPara(); flushList();
-    return out.join('');
-  }
+  // Answer rendering uses DOM nodes and a fixed source allowlist.
 
   // ---------- Chat panel ----------
   function nearBottom() { return log.scrollHeight - log.scrollTop - log.clientHeight < 80; }
@@ -154,7 +116,7 @@
     function paint() {
       queued = false;
       var stick = nearBottom();
-      reply.bubble.innerHTML = renderMd(acc);
+      reply.bubble.replaceChildren(renderAnswer(document, acc));
       if (stick) toBottom();
     }
 

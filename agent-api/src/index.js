@@ -46,7 +46,7 @@ async function readJson(request, maxBytes = MAX_BODY_BYTES) {
   const declared = Number(request.headers.get('Content-Length'));
   if (declared > maxBytes) throw new HttpError(413, 'That request is too large.');
   const text = await request.text();
-  if (text.length > maxBytes) throw new HttpError(413, 'That request is too large.');
+  if (new TextEncoder().encode(text).byteLength > maxBytes) throw new HttpError(413, 'That request is too large.');
   try {
     return JSON.parse(text);
   } catch {
@@ -74,8 +74,7 @@ async function callAnthropic(env, payload) {
   }
   if (!res.ok) {
     // Log only Anthropic's error type and message (never the question or the response body).
-    const detail = await res.json().then((j) => j?.error, () => null);
-    console.error('anthropic returned', res.status, detail?.type, String(detail?.message || '').slice(0, 200));
+    console.error('anthropic returned', res.status);
     throw new HttpError(502, 'The agent is unavailable right now. Please try again shortly.');
   }
   return res;

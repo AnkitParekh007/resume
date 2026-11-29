@@ -26,6 +26,8 @@ jobs:
       - name: Validate portfolio SEO and crawlability
         run: |
           node scripts/check-seo.mjs
+          node --test scripts/test-agent-answer-renderer.mjs
+          node --test agent-api/test/*.test.mjs
           node scripts/check-blog.mjs
           node scripts/apply-blog-chrome.mjs --check
           node scripts/optimize-blog-seo.mjs --check
