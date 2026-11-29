@@ -7,6 +7,7 @@
   const svg = layer?.querySelector('svg');
   if (!canvas || !svg || !window.requestAnimationFrame) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const hoverMedia = matchMedia('(min-width: 1280px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const modules = [
     ['.hero','INTENT'], ['#focus','UI'], ['#approach','CONTEXT'],
     ['#work','ORCHESTRATE'], ['#selected','TOOLS'], ['#sectors','RETRIEVE'],
@@ -17,7 +18,7 @@
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const path=(d,c=A,o=.28,w=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const dot=(x,y,r,c=A,o=.35)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`;
-  let track, marker, speech, speechLane, checkpoints=[], nodes=[], length=0, frame=0, rebuild=0, geometry='';
+  let track, marker, speech, speechLane, face, pointer=null, hoverFrame=0, checkpoints=[], nodes=[], length=0, frame=0, rebuild=0, geometry='';
   function rounded(pts,r) {
     let d=`M${pts[0][0]} ${pts[0][1]}`;
     for(let i=1;i<pts.length-1;i++){
@@ -74,8 +75,8 @@
     const d=rounded(pts,Math.min(13,span*.2)),scale=wide?1:.46;
     speechLane={start:laneStart,end:laneEnd,height:h,scale};
     svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-    svg.innerHTML=`<defs><pattern id="nc-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="${A}" opacity=".17"/></pattern><linearGradient id="nc-trail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><radialGradient id="nc-halo"><stop stop-color="${B}" stop-opacity=".28"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></radialGradient></defs><rect x="${w-gR+3}" width="${gR-3}" height="${h}" fill="url(#nc-dots)"/>${rightDeco}${mods}<g class="nc-left"><rect x="${laneStart}" width="${Math.max(0,laneEnd-laneStart-3)}" height="${h}" fill="url(#nc-dots)"/>${leftDeco}${path(d,A,.23,1.6)}<path class="nc-route" d="${d}" stroke="url(#nc-trail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${chips}<g class="nc-agent"><circle r="${wide?33:13}" fill="url(#nc-halo)"/><g transform="scale(${scale})"><path d="M-13 13h26" stroke="${B}" opacity=".32" stroke-width="3" stroke-linecap="round"/><rect x="-13" y="-11" width="26" height="23" rx="7" fill="var(--sheet)" stroke="${A}" stroke-width="1.8"/><rect x="-9" y="-7" width="18" height="12" rx="4" fill="var(--paper)" stroke="${B}" stroke-opacity=".7"/><circle cx="-4" cy="-1" r="1.8" fill="${B}"/><circle cx="4" cy="-1" r="1.8" fill="${B}"/><path d="M-3 8h6M0 -11v-5" stroke="${A}" stroke-width="1.7" stroke-linecap="round"/><circle cy="-17" r="2.7" fill="${B}"/><path d="M-16 -2v8M16 -2v8M-6 12v4M6 12v4" stroke="${A}" stroke-width="2.2" stroke-linecap="round"/></g><g class="nc-speech"><rect rx="7" fill="var(--sheet)" stroke="${A}" stroke-width="1"/><path fill="var(--sheet)" stroke="${A}" stroke-width="1" stroke-linejoin="round"/><text text-anchor="middle" dominant-baseline="central"></text></g></g></g>`;
-    track=svg.querySelector('.nc-route');marker=svg.querySelector('.nc-agent');speech=svg.querySelector('.nc-speech');
+    svg.innerHTML=`<defs><pattern id="nc-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".65" fill="${A}" opacity=".17"/></pattern><linearGradient id="nc-trail" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${A}"/><stop offset="1" stop-color="${B}"/></linearGradient><linearGradient id="nc-speech-gradient" x1="0" y1="0" x2="1" y2="1"><stop class="nc-speech-stop-a" offset="0"/><stop class="nc-speech-stop-b" offset="1"/></linearGradient><radialGradient id="nc-halo"><stop stop-color="${B}" stop-opacity=".28"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></radialGradient></defs><rect x="${w-gR+3}" width="${gR-3}" height="${h}" fill="url(#nc-dots)"/>${rightDeco}${mods}<g class="nc-left"><rect x="${laneStart}" width="${Math.max(0,laneEnd-laneStart-3)}" height="${h}" fill="url(#nc-dots)"/>${leftDeco}${path(d,A,.23,1.6)}<path class="nc-route" d="${d}" stroke="url(#nc-trail)" stroke-width="2.4" fill="none" stroke-linecap="round"/>${chips}<g class="nc-agent"><circle r="${wide?33:13}" fill="url(#nc-halo)"/><g class="nc-face" transform="scale(${scale})"><path d="M-13 13h26" stroke="${B}" opacity=".32" stroke-width="3" stroke-linecap="round"/><rect x="-13" y="-11" width="26" height="23" rx="7" fill="var(--sheet)" stroke="${A}" stroke-width="1.8"/><rect x="-9" y="-7" width="18" height="12" rx="4" fill="var(--paper)" stroke="${B}" stroke-opacity=".7"/><circle class="nc-eye nc-eye-left" cx="-4" cy="-2" r="1.8" fill="${B}"/><circle class="nc-eye nc-eye-right" cx="4" cy="-2" r="1.8" fill="${B}"/><path class="nc-mouth" d="M-2 2h4" stroke="${B}" stroke-width="1" stroke-linecap="round"/><path class="nc-smile" d="M-3 1 Q0 5 3 1" stroke="${B}" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M-3 8h6M0 -11v-5" stroke="${A}" stroke-width="1.7" stroke-linecap="round"/><circle class="nc-antenna-ring" cy="-17" r="3.8" fill="none" stroke="${B}" stroke-width="1"/><circle cy="-17" r="2.7" fill="${B}"/><path d="M-16 -2v8M16 -2v8M-6 12v4M6 12v4" stroke="${A}" stroke-width="2.2" stroke-linecap="round"/></g><g class="nc-speech"><rect rx="7" fill="url(#nc-speech-gradient)" stroke="${A}" stroke-width="1"/><path fill="var(--sheet)" stroke="${A}" stroke-width="1" stroke-linejoin="round"/><text text-anchor="middle" dominant-baseline="central"></text></g></g></g>`;
+    track=svg.querySelector('.nc-route');marker=svg.querySelector('.nc-agent');speech=svg.querySelector('.nc-speech');face=svg.querySelector('.nc-face');
     length=track.getTotalLength();nodes=[...svg.querySelectorAll('.nc-module,.nc-checkpoint')];
     render();
   }
@@ -105,6 +106,34 @@
     text.setAttribute('x',bw/2);text.setAttribute('y',bh/2);
     text.setAttribute('transform',horizontal?'':`rotate(-90 ${bw/2} ${bh/2})`);
   }
+  // Observe pointer proximity without turning any decorative SVG into a hit target.
+  // Re-evaluate on scroll as well: the robot can move under a stationary pointer.
+  function updateHover(){
+    hoverFrame=0;
+    let hovered=false;
+    if(pointer && face && marker && hoverMedia.matches && !document.hidden &&
+       !document.querySelector('dialog[open], .toc.open')){
+      const r=face.getBoundingClientRect(), x=pointer.x, y=pointer.y;
+      if(r.width>0 && r.height>0 && x>=r.left-3 && x<=r.right+3 && y>=r.top-3 && y<=r.bottom+3){
+        const target=document.elementFromPoint(x,y);
+        // Respect real controls, the sticky header and other foreground overlays.
+        hovered=!!target && canvas.contains(target) &&
+          !target.closest('a,button,input,textarea,select,summary,label,[role="button"],[contenteditable],dialog');
+      }
+    }
+    if(marker)marker.classList.toggle('is-hovered',hovered);
+    layer.dataset.agentHover=String(hovered);
+  }
+  function queueHover(){if(!hoverFrame)hoverFrame=requestAnimationFrame(updateHover);}
+  function clearHover(){pointer=null;queueHover();}
+  addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse' && e.pointerType!=='pen'){clearHover();return;}
+    pointer={x:e.clientX,y:e.clientY};queueHover();
+  },{passive:true});
+  document.documentElement.addEventListener('pointerleave',clearHover,{passive:true});
+  addEventListener('blur',clearHover);
+  document.addEventListener('visibilitychange',clearHover);
+  hoverMedia.addEventListener('change',queueHover);
   function render(){
     frame=0;if(!track||!length)return;
     const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
@@ -132,6 +161,7 @@
     layer.dataset.stage=active?.module||'INTENT';
     layer.dataset.motion=staticOn?'static':'scroll';
     layer.dataset.ready='true';
+    queueHover();
   }
   function queue(){if(!frame)frame=requestAnimationFrame(render);}
   function queueBuild(){if(!rebuild)rebuild=requestAnimationFrame(build);}
