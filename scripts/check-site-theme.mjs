@@ -3,33 +3,32 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 const source = readFileSync('js/site-theme.js','utf8');
-function setup({saved, dark=false, blocked=false}={}) {
-  const dataset = {}, sun = {}, moon = {}, events = {}, mediaEvents = {}, buttonEvents = {};
-  let value = saved;
-  const button = {
-    querySelector: selector => selector.includes('sun') ? sun : moon,
-    setAttribute: (key,val) => { button[key]=val; },
-    addEventListener: (key,fn) => { buttonEvents[key]=fn; },
-  };
-  const media = {matches:dark,addEventListener:(key,fn)=>{mediaEvents[key]=fn;}};
-  const storage = {getItem:()=>{if(blocked)throw Error('blocked');return value;},setItem:(_key,val)=>{if(blocked)throw Error('blocked');value=val;}};
-  runInNewContext(source,{document:{documentElement:{dataset},readyState:'complete',querySelectorAll:()=>[button]},window:{matchMedia:()=>media,addEventListener:(key,fn)=>{events[key]=fn;}},localStorage:storage});
-  return {dataset,sun,moon,button,media,events,mediaEvents,click:()=>buttonEvents.click(),getSaved:()=>value,setSaved:v=>{value=v;}};
+function setup({saved,palette,dark=false,blocked=false}={}) {
+  const dataset={},style={},events={},mediaEvents={};
+  const values=new Map([['theme',saved],['portfolio.palette',palette]]);
+  const media={matches:dark,addEventListener:(key,fn)=>{mediaEvents[key]=fn;}};
+  const storage={getItem:key=>{if(blocked)throw Error('blocked');return values.get(key);},setItem:(key,val)=>{if(blocked)throw Error('blocked');values.set(key,val);}};
+  // The head script resolves tokens before DOMContentLoaded; interaction is covered in real Chromium.
+  runInNewContext(source,{document:{documentElement:{dataset,style},readyState:'loading',addEventListener:()=>{}},window:{matchMedia:()=>media,addEventListener:(key,fn)=>{events[key]=fn;}},localStorage:storage});
+  return {dataset,style,media,events,mediaEvents,values};
 }
-test('system default, accessible action and persistent toggles',()=>{
+test('first paint defaults to Aurora and follows system changes',()=>{
   const s=setup({dark:true});
-  assert.equal(s.sun.hidden,false);assert.equal(s.moon.hidden,true);
-  assert.equal(s.button['aria-label'],'Switch to light theme');
-  s.click();assert.equal(s.dataset.theme,'light');assert.equal(s.getSaved(),'light');
-  assert.equal(s.moon.hidden,false);s.click();assert.equal(s.getSaved(),'dark');
+  assert.equal(s.dataset.theme,'dark');assert.equal(s.style.colorScheme,'dark');
+  assert.equal(s.dataset.themePreference,'system');assert.equal(s.dataset.palette,'aurora');
+  s.media.matches=false;s.mediaEvents.change();assert.equal(s.dataset.theme,'light');
 });
-test('saved selection overrides system and syncs across tabs / navigation',()=>{
-  const s=setup({saved:'light',dark:true});
-  assert.equal(s.dataset.theme,'light');assert.equal(s.sun.hidden,true);
-  s.setSaved('dark');s.events.storage({key:'theme'});assert.equal(s.sun.hidden,false);
-  s.setSaved(null);s.media.matches=false;s.events.pageshow();assert.equal(s.dataset.theme,undefined);assert.equal(s.moon.hidden,false);
-  s.media.matches=true;s.mediaEvents.change();assert.equal(s.sun.hidden,false);
+test('legacy explicit theme persists and palette syncs across tabs and navigation',()=>{
+  const s=setup({saved:'light',palette:'graphite',dark:true});
+  assert.equal(s.dataset.theme,'light');assert.equal(s.dataset.palette,'graphite');
+  s.media.matches=false;s.mediaEvents.change();assert.equal(s.dataset.theme,'light');
+  s.values.set('theme','dark');s.values.set('portfolio.palette','forest');s.events.storage({key:'portfolio.palette'});
+  assert.equal(s.dataset.theme,'dark');assert.equal(s.dataset.palette,'forest');
+  s.values.set('theme','system');s.events.pageshow();assert.equal(s.dataset.theme,'light');
 });
-test('storage failure does not break theme button',()=>{
-  const s=setup({blocked:true});s.click();assert.equal(s.dataset.theme,'dark');assert.equal(s.sun.hidden,false);
+test('invalid and blocked storage use safe defaults',()=>{
+  const bad=setup({saved:'invalid',palette:'invalid',dark:false});
+  assert.equal(bad.dataset.themePreference,'system');assert.equal(bad.dataset.palette,'aurora');
+  const blocked=setup({blocked:true,dark:true});
+  assert.equal(blocked.dataset.theme,'dark');assert.equal(blocked.dataset.palette,'aurora');
 });
