@@ -202,7 +202,7 @@ try:
                 assert detail.get_attribute("open") is not None
                 detail.locator("summary").evaluate("(el) => el.click()")
                 page.emulate_media(reduced_motion="reduce")
-                page.wait_for_function("Number(document.querySelector('#work .c-rail').style.getPropertyValue('--timeline-progress')) === 1")
+                page.wait_for_function("Number(document.querySelector('#work .c-rail').style.getPropertyValue('--timeline-progress')) === 1 && !document.querySelector('#work .c-item.is-current')")
                 assert rail.locator(".c-item.is-current").count() == 0
                 assert rail.locator(":scope > .c-item > article").count() == 4
                 page.emulate_media(reduced_motion="no-preference")
