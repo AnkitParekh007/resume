@@ -26,6 +26,7 @@ jobs:
       - name: Validate portfolio SEO and crawlability
         run: |
           node scripts/check-seo.mjs
+          node --test scripts/test-recruiter-fit.mjs
           node scripts/check-blog.mjs
           node scripts/apply-blog-chrome.mjs --check
           node scripts/optimize-blog-seo.mjs --check
@@ -83,13 +84,14 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp index.html open-source-projects.html privacy.html robots.txt sitemap.xml CNAME AnkitParekh_Resume.pdf AnkitParekh_Resume.docx _site/
-          cp -R assets css favicons img js blog open-source-projects _site/
+          cp -R assets css favicons img js blog open-source-projects recruiter _site/
           node scripts/apply-blog-chrome.mjs _site
           node scripts/optimize-blog-seo.mjs _site
           node scripts/check-search-appearance.mjs _site
           node scripts/stage-analytics.mjs _site
           cp .nojekyll _site/.nojekyll
           test -s _site/index.html
+          test -s _site/recruiter/index.html
           test -s _site/robots.txt
           test -s _site/sitemap.xml
           test -s _site/CNAME

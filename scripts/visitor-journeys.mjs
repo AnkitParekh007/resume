@@ -53,6 +53,20 @@ try{
   await step('article navigation and scroll',async()=>{await go('/blog/');await page.locator('a[href="'+article+'"]').first().click();await page.waitForURL(base+article);assert.ok(await page.locator('.prose p').count()>0);await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));});
   await step('resume PDF available',async()=>{const response=await context.request.get(base+'/AnkitParekh_Resume.pdf');assert.ok(response.ok());assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-');});
   await step('privacy controls reachable and disabled locally',async()=>{await go('/privacy.html');await page.locator('[data-analytics-settings]').click();await page.locator('.analytics-dialog').waitFor({state:'visible'});assert.ok(await page.locator('[name=ga]').isDisabled());assert.ok(await page.locator('[name=clarity]').isDisabled());await page.locator('[data-choice=reject]').click();});
+  await step('recruiter evidence matcher stays local',async()=>{
+    await go('/'); await page.locator('a[href="/recruiter/"]').click();await page.waitForURL(base+'/recruiter/');
+    assert.match(await page.locator('h1').innerText(),/customer problem/);
+    assert.equal(await page.locator('a[href="/AnkitParekh_Resume.pdf"]').count(),1);
+    await page.locator('#job-description').fill('Angular, RAG and customer delivery');
+    await page.getByRole('button',{name:'Find relevant evidence'}).click();
+    const found=page.locator('#fit-results');
+    assert.match(await found.innerText(),/Angular/);assert.match(await found.innerText(),/Retrieval-augmented generation/);
+    assert.equal(await found.locator('a').count(),3);
+    await page.getByRole('button',{name:'Clear',exact:true}).click();
+    assert.equal(await page.locator('#job-description').inputValue(),'');
+    assert.equal(await found.innerText(),'');
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(overflow,false);
+  });
   await context.close();
  }
 }finally{await browser.close();}
