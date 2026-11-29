@@ -48,3 +48,6 @@
   from { stop-color: color-mix(in srgb,var(--spark-1) 8%,var(--sheet)) }
   to { stop-color: color-mix(in srgb,var(--spark-3) 28%,var(--sheet)) }
 }
+
+/* A decorative animation must not compete with high-contrast reading. */
+@media (prefers-contrast: more), (forced-colors: active) { #neural-circuit { display: none !important } }

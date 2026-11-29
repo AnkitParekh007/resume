@@ -70,6 +70,20 @@ try:
                     page.set_viewport_size({"width": width, "height": 800})
                     page.wait_for_function("document.querySelector('#navToggle').getAttribute('aria-expanded') === 'false'")
                     assert not nav.is_visible()
+                # Hero legibility, target sizes and keyboard focus at every existing breakpoint.
+                for button in page.locator(".hero .cta .btn").all():
+                    b = button.bounding_box()
+                    assert b and b["height"] >= 44 and b["x"] >= -1 and b["x"] + b["width"] <= width + 1, (theme, width, "hero target", b)
+                for pill in page.locator(".hero .role-pill").all():
+                    assert pill.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"), (theme, width, "role label clipping")
+                for card in page.locator(".hero .expertise-card").all():
+                    card.focus()
+                    assert card.evaluate("(el) => document.activeElement === el"), (theme, width, "hero focus")
+                if width == 320:
+                    page.emulate_media(reduced_motion="reduce", forced_colors="active")
+                    assert page.locator("#neural-circuit").evaluate("(el) => getComputedStyle(el).display === 'none'")
+                    assert page.locator(".hero .caret").evaluate("(el) => getComputedStyle(el).animationName === 'none'")
+                    page.emulate_media(reduced_motion="no-preference", forced_colors="none")
                 # Contextual navigation: all four destinations, separate click targets and no clipping.
                 grid = page.locator("#oss .explore-grid")
                 cards = grid.locator(".explore-card")
