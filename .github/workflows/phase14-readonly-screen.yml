@@ -1,0 +1,39 @@
+name: One-off external portfolio screening (read only)
+on:
+  push:
+    branches: [feat/portfolio-p14-readonly-benchmark-20261129]
+    paths:
+      - scripts/phase14-readonly-benchmark.mjs
+permissions:
+  contents: read
+jobs:
+  screen:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        cohort: [India-based, International]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify request policy fixtures
+        run: node --test scripts/test-phase14-benchmark-policy.mjs
+      - name: Install pinned browser and robots parser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.56.1 robots-parser@3.0.1
+          npx --no-install playwright install --with-deps chromium
+      - name: Run bounded single initial render per viewport
+        env:
+          COHORT: ${{ matrix.cohort }}
+        run: node scripts/phase14-readonly-benchmark.mjs "$COHORT" phase14-reports
+      - name: Upload observation ledger and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase14-screen-${{ matrix.cohort }}
+          path: phase14-reports/
+          retention-days: 7
