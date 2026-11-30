@@ -199,3 +199,22 @@ test('jd-match: non-job text gets a 422 and malformed model output a 502', async
     console.error = log;
   }
 });
+
+test('API root: public GET/HEAD are non-indexable, protected routes remain forbidden', async () => {
+  for (const method of ['GET', 'HEAD']) {
+    for (const headers of [{}, { Origin: 'https://evil.example' }, { Origin: ORIGIN }]) {
+      const response = await worker.fetch(new Request('https://agent.example/', { method, headers }), {});
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow');
+      assert.equal(response.headers.get('Access-Control-Allow-Origin'), null);
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      assert.equal(await response.text(), method === 'HEAD' ? '' : 'Portfolio API. Visit https://ankit-parekh.org/ for the public website.\n');
+    }
+  }
+  for (const path of ['/api/chat', '/api/jd-match', '/api/contact', '/api/health', '/']) {
+    const response = await worker.fetch(new Request('https://agent.example' + path, { method: 'POST' }), {});
+    assert.equal(response.status, 403);
+  }
+  const health = await worker.fetch(new Request('https://agent.example/api/health'), {});
+  assert.equal(health.status, 403);
+});

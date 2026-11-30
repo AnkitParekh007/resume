@@ -192,6 +192,18 @@ export function createHandler({ sendMail }) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
+      // Public discovery metadata only; never invoke an API handler or reveal configuration.
+      if (url.pathname === '/' && ['GET', 'HEAD'].includes(request.method)) {
+        return new Response(request.method === 'HEAD' ? null : 'Portfolio API. Visit https://ankit-parekh.org/ for the public website.\n', {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        });
+      }
       const origin = allowedOrigin(request, env);
 
       if (request.method === 'OPTIONS') {
