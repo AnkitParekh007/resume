@@ -99,6 +99,34 @@ try:
                     link.focus()
                     assert link.evaluate("(el) => document.activeElement === el")
                     link.click(trial=True)
+                # Sector tabs: valid accessible relationships and keyboard selection.
+                sector = page.get_by_role("tablist", name="Industry sectors")
+                tabs = sector.get_by_role("tab")
+                assert tabs.count() == 5
+                tabs.first.focus()
+                for key, selected in (("ArrowDown", 1), ("End", 4), ("ArrowDown", 0), ("ArrowUp", 4), ("Home", 0)):
+                    page.keyboard.press(key)
+                    assert tabs.nth(selected).get_attribute("aria-selected") == "true"
+                    assert tabs.nth(selected).evaluate("(el) => el === document.activeElement")
+                    assert tabs.nth(selected).get_attribute("tabindex") == "0"
+                    assert sector.locator('[role=tab][tabindex="0"]').count() == 1
+                    panel = page.get_by_role("tabpanel")
+                    assert panel.count() == 1 and panel.is_visible()
+                    assert panel.get_attribute("id") == tabs.nth(selected).get_attribute("aria-controls")
+                    assert panel.get_attribute("aria-labelledby") == tabs.nth(selected).get_attribute("id")
+                page.keyboard.press("Tab")
+                assert page.get_by_role("tabpanel").evaluate("(el) => el === document.activeElement")
+                for badge in page.locator(".o1-tabs .cr-mark.lc, .o1-tabs .cr-mark.hf, .o1-tabs .cr-mark.gg").all():
+                    assert badge.evaluate("""el => {
+                        const luminance = color => {
+                            const rgb = color.match(/[\\d.]+/g).slice(0, 3).map(n => Number(n) / 255);
+                            const linear = rgb.map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
+                            return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+                        };
+                        const fg = luminance(getComputedStyle(el.querySelector('span')).color);
+                        const bg = luminance(getComputedStyle(el).backgroundColor);
+                        return (Math.max(fg,bg) + .05) / (Math.min(fg,bg) + .05) >= 4.5;
+                    }""")
                 # Theme picker must fit the screen and remain usable at every header breakpoint.
                 trigger = page.locator("[data-site-theme]")
                 trigger.click()
