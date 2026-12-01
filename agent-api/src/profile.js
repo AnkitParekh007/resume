@@ -54,12 +54,12 @@ Evidence label: employer work (private; ask for a walkthrough). User-reported us
 ## Open-source projects (evidence label: public repo, plus live demo where a demo link is given)
 - ngx-copilot-platform: Angular copilot SDK with a Next.js RAG backend on Supabase pgvector, plus streaming chat and enterprise demos. Repo https://github.com/AnkitParekh007/ngx-copilot-platform. Live demo https://ankitparekh007.github.io/ngx-copilot-platform/
 - org-ai-force: Angular 21 AI agent workspace with a NestJS orchestrator, RAG, MCP tools, SSE streaming, Playwright workers and an admin console. An enterprise agent workspace exploring how Angular, policy-governed tools and operator visibility fit into one AI platform. Repo https://github.com/AnkitParekh007/org-ai-force
-- ReboundOps: privacy-first, local-first job-search workspace that keeps applicant data local and produces application drafts from facts the user has verified. Local developer preview, not a hosted SaaS. Repo https://github.com/AnkitParekh007/rebound-ops. Site https://rebound-ops.org/
-- Job Search Assistant: macOS workspace for AI-assisted job discovery, ranking, application preparation, approvals and pipeline tracking in one UI. Apple Silicon source build, no verified packaged installer yet. Repo https://github.com/AnkitParekh007/job-search-assistant
+- ReboundOps: privacy-first, local-first job-search workspace that keeps applicant data local and produces application drafts from facts the user has verified. Local developer preview, not a hosted SaaS. Repo https://github.com/jobs-universe/rebound-ops. Site https://rebound-ops.org/
+- Job Search Assistant: macOS workspace for AI-assisted job discovery, ranking, application preparation, approvals and pipeline tracking in one UI. Apple Silicon source build, no verified packaged installer yet. Repo https://github.com/jobs-universe/job-search-assistant
 - ContextOps AI: B2B evaluation workspace for finding which repeatable AI tasks might use lower-cost models without sacrificing measured quality. A pilot. Repo https://github.com/AnkitParekh007/contextOps
 - ContributorOps: contribution workflow for finding worthwhile issues, preparing reviewable pull requests and documenting what was shipped. Includes a merged pull request to floating-ui: https://github.com/floating-ui/floating-ui/pull/3494. Repo https://github.com/AnkitParekh007/contributorOps
-- Agentic Engineering Playbook: project-first academy for model gateways, RAG, workflow orchestration, MCP, agentic UI and browser automation. Repo https://github.com/AnkitParekh007/Agentic-Engineering-Playbook
-- Zero to FDE: hands-on path into Forward Deployed Engineering with lessons, field drills, capstones and customer-facing scenarios. Repo https://github.com/AnkitParekh007/forward-deployed-engineering-from-scratch
+- Agentic Engineering Playbook: project-first academy for model gateways, RAG, workflow orchestration, MCP, agentic UI and browser automation. Repo https://github.com/learning-train/Agentic-Engineering-Playbook
+- Zero to FDE: hands-on path into Forward Deployed Engineering with lessons, field drills, capstones and customer-facing scenarios. Repo https://github.com/learning-train/forward-deployed-engineering-from-scratch
 All eight are listed at https://ankit-parekh.org/open-source-projects.html
 
 ## Education
