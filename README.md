@@ -64,9 +64,8 @@ These repositories provide public examples of my engineering approach. They are 
 | --- | --- |
 | [Org AI Force](https://github.com/AnkitParekh007/org-ai-force) | Enterprise agent workspace with Angular, NestJS, governed tools, orchestration and operator visibility. |
 | [ngx-copilot-platform](https://github.com/AnkitParekh007/ngx-copilot-platform) | Embeddable Angular copilot platform, typed SDK contracts, streaming, retrieval evidence and backend-owned approvals. |
-| [Agent Studio](https://github.com/AnkitParekh007/agent-studio) | Governed agent application factory, lifecycle and version state, runtime adapters and publishing patterns. |
 | [ContextOps AI](https://github.com/AnkitParekh007/contextOps) | Evaluation workspace exploring model cost and measured task quality. |
-| [Frontend AI Patterns](https://github.com/AnkitParekh007/frontend-ai-patterns) | Reusable contracts for streaming AI, citations, tools, approvals, recovery and guardrails. |
+| [Frontend AI Patterns](https://github.com/learning-train/frontend-ai-patterns) | Reusable contracts for streaming AI, citations, tools, approvals, recovery and guardrails. |
 | [Angular AI Copilot Starter](https://github.com/AnkitParekh007/angular-ai-copilot-starter) | Runnable reference for Ask/Plan/Execute/Debug interactions, retrieval cards and approval timelines. |
 
 ### Applied AI products and developer workflows
@@ -74,18 +73,15 @@ These repositories provide public examples of my engineering approach. They are 
 | Project | Engineering focus |
 | --- | --- |
 | [ContributorOps](https://github.com/AnkitParekh007/contributorOps) | Contribution discovery, reviewable pull requests and evidence of shipped work. |
-| [ReboundOps](https://github.com/AnkitParekh007/rebound-ops) | Privacy-first job-search workspace and fact-grounded application preparation. |
-| [Job Search Assistant](https://github.com/AnkitParekh007/job-search-assistant) | macOS interface for AI-assisted discovery, ranking, preparation, approvals and tracking. |
-| [devdocs-forge-agent](https://github.com/AnkitParekh007/devdocs-forge-agent) | Provider-agnostic TypeScript documentation agent with local-first workflows and human review. |
-| [interviewOps](https://github.com/AnkitParekh007/interviewOps) | Angular and TypeScript application exploring provider abstraction, validation and ethics guardrails. |
+| [ReboundOps](https://github.com/jobs-universe/rebound-ops) | Privacy-first job-search workspace and fact-grounded application preparation. |
+| [Job Search Assistant](https://github.com/jobs-universe/job-search-assistant) | macOS interface for AI-assisted discovery, ranking, preparation, approvals and tracking. |
 
 ### Engineering education and community
 
 | Project | Engineering focus |
 | --- | --- |
-| [Zero to FDE](https://github.com/AnkitParekh007/forward-deployed-engineering-from-scratch) | Practical Forward-Deployed Engineering curriculum with customer scenarios, field drills and capstone projects. |
-| [Agentic Engineering Playbook](https://github.com/AnkitParekh007/Agentic-Engineering-Playbook) | Project-based learning for model gateways, RAG, orchestration, MCP, agentic UI and browser automation. |
-| [AI Tools Cheatsheets](https://github.com/AnkitParekh007/ai-tools-cheatsheets) | Engineering handbook for coding agents, MCP, workflows, governance and team adoption. |
+| [Zero to FDE](https://github.com/learning-train/forward-deployed-engineering-from-scratch) | Practical Forward-Deployed Engineering curriculum with customer scenarios, field drills and capstone projects. |
+| [Agentic Engineering Playbook](https://github.com/learning-train/Agentic-Engineering-Playbook) | Project-based learning for model gateways, RAG, orchestration, MCP, agentic UI and browser automation. |
 
 [Explore the complete project showcase →](https://ankit-parekh.org/open-source-projects/)
 
@@ -99,7 +95,6 @@ These repositories provide public examples of my engineering approach. They are 
 
 ## For hiring managers and engineering leaders
 
-Start with the [live portfolio](https://ankit-parekh.org/) and [resume](./AnkitParekh_Resume.pdf) for career history and professional delivery evidence. For a technical review, inspect [ngx-copilot-platform](https://github.com/AnkitParekh007/ngx-copilot-platform), [Org AI Force](https://github.com/AnkitParekh007/org-ai-force) and [Agent Studio](https://github.com/AnkitParekh007/agent-studio), including their architecture documentation, tests and documented limitations.
 
 Relevant role families include Forward-Deployed Engineering, Applied AI Engineering, AI Solutions Engineering and Architecture, Principal/Staff Engineering, enterprise frontend architecture and full-stack AI product engineering.
 
