@@ -22,7 +22,7 @@ class RichTests(unittest.TestCase):
             if index<2:
                 markdown+="\n\n"+fence+"typescript\nconst value = 1;\nif (value) {\n  return value;\n}\n"+fence
             if index==2:
-                markdown+="\n\n> Warning: Test failures before release."
+                markdown+="\n\n> Warning: Test failures before release.\n\n> Diagram: Client → Contract validator → Service"
             if index==3:
                 markdown+="\n\n| Option | Trade-off |\n| --- | --- |\n| A | Cost |\n| B | Complexity |"
             if index==4:
@@ -32,7 +32,8 @@ class RichTests(unittest.TestCase):
         self.assertIn("syntax-keyword",render_code(sections[1]["code"]))
         self.assertIn("<table>",render_prose(sections[4]["text"]))
         self.assertIn("article-callout--warning",render_prose(sections[3]["text"]))
-        self.assertIn("article-roadmap",render_diagram("Title",sections,"frontend-engineering"))
+        self.assertIn("Illustrative architecture",render_diagram("Title",sections,"frontend-engineering"))
+        self.assertIn("Contract validator",render_diagram("Title",sections,"frontend-engineering"))
 
     def test_text_and_diagram_escape(self):
         self.assertNotIn("<script>",render_prose("<script>alert(1)</script>"))

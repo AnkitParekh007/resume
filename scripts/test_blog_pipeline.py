@@ -47,14 +47,15 @@ class PipelineTests(unittest.TestCase):
                 with patch.object(g,"model",side_effect=[a,APPROVED]) as model:
                     article=g.generate_reviewed("fixture",SOURCES,titles,descriptions)
                     self.assertEqual(model.call_count,2)
-                g.publish(article,"2099-01-01","frontend-engineering",SOURCES)
-                with self.assertRaisesRegex(ValueError,"Existing article"):
+                g.publish(article,"2099-01-01","frontend-engineering",SOURCES,slot=1)
+                with self.assertRaisesRegex(ValueError,"Existing article slot"):
                     g.publish(article,"2099-01-01","frontend-engineering",SOURCES)
                 second=draft("Synthetic operational boundaries for agent governance")
                 second["description"]="An independent synthetic fixture for a second publication across a different engineering category."
                 with patch.object(g,"model",side_effect=[second,APPROVED]):
                     article=g.generate_reviewed("fixture",SOURCES,titles+[a["title"]],descriptions+[a["description"]])
-                g.publish(article,"2099-01-02","ai-engineering",SOURCES)
+                g.publish(article,"2099-01-01","ai-engineering",SOURCES,slot=2)
+                self.assertEqual(len(list((blog/"articles").glob("2099-01-01-s*-*/index.html"))),2)
                 self.assertEqual(len(list((blog/"articles").glob("*/index.html"))),len(old_articles)+2)
                 for path,content in old_articles.items():
                     self.assertEqual(path.read_bytes(),content)

@@ -83,6 +83,8 @@ def render_prose(text):
             output.append("<ul>"+"".join("<li>"+inline(line[2:])+"</li>" for line in lines)+"</ul>")
         elif all(re.match(r"^\d+\. ",line) for line in lines):
             output.append("<ol>"+"".join("<li>"+inline(re.sub(r"^\d+\. ","",line))+"</li>" for line in lines)+"</ol>")
+        elif len(lines)==1 and lines[0].startswith("> Diagram: "):
+            continue  # Diagram rendered separately from validated component labels.
         elif all(line.startswith("> ") for line in lines):
             body=" ".join(line[2:] for line in lines)
             kind="warning" if body.lower().startswith("warning:") else "tip"
@@ -116,6 +118,15 @@ def render_code(value):
             '</span><button type="button" class="copy-code" hidden>Copy code</button></figcaption><pre><code>'+
             highlighted+'</code></pre><p class="code-note">Illustrative example — validate in your own environment.</p></figure>')
 
+def flow_labels(sections):
+    for section in sections:
+        for line in section["text"].splitlines():
+            if line.startswith("> Diagram: "):
+                nodes=[x.strip() for x in line[len("> Diagram: "):].split(" → ")]
+                if len(nodes)==3 and all(3<=len(x)<=36 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .:/()+_-]*",x) for x in nodes):
+                    return nodes
+    return []
+
 def validate_rich(sections):
     if len(sections)!=6 or sections[0]["heading"].casefold()!="key takeaways":
         raise ValueError("Rich article requires key takeaways plus five sections")
@@ -129,6 +140,8 @@ def validate_rich(sections):
     if len(codes)<2 or any(c.partition("\n")[0] not in LANGUAGES or not 4<=len(c.splitlines())-1<=24 for c in codes):
         raise ValueError("Provide two substantive fenced code examples")
     blocks=[block for s in sections for block in re.split(r"\n\s*\n",s["text"])]
+    if not flow_labels(sections):
+        raise ValueError("Provide an illustrative three-component architecture diagram")
     if not any(table_rows(b.splitlines()) for b in blocks):
         raise ValueError("Provide a valid comparison table")
     if not any(re.match(r"^> (?:Tip|Warning):",b,re.I) for b in blocks):
@@ -144,8 +157,9 @@ def render_takeaways(sections):
 
 def render_diagram(title,sections,category,cover=False):
     # Deterministic vector illustration, never model-provided SVG or remote images.
-    # This is a reading roadmap, not an assertion of a system's actual topology.
-    body=[s["heading"] for s in sections if s["heading"].casefold()!="key takeaways"][:3]
+    # A model-proposed flow is explicitly illustrative; fallback is a reading roadmap.
+    flow=flow_labels(sections)
+    body=flow or [s["heading"] for s in sections if s["heading"].casefold()!="key takeaways"][:3]
     while len(body)<3:
         body.append("Engineering review")
     def label(value):
@@ -171,6 +185,6 @@ def render_diagram(title,sections,category,cover=False):
     svg='<svg class="cover-diagram roadmap-svg" viewBox="0 0 340 150" aria-hidden="true" focusable="false">'+ "".join(nodes)+'</svg>'
     label_text=esc(category.replace("-"," ").title())
     if cover:
-        return '<div class="cover cover--'+esc(category)+' rich-cover" aria-hidden="true"><span class="cover-label">'+label_text+'</span>'+svg+'<span class="cover-index">ENGINEERING ROADMAP</span></div>'
+        return '<div class="cover cover--'+esc(category)+' rich-cover" aria-hidden="true"><span class="cover-label">'+label_text+'</span>'+svg+'<span class="cover-index">ILLUSTRATIVE DESIGN</span></div>'
     return ('<figure class="article-roadmap"><div class="cover cover--'+esc(category)+'">'+svg+'</div>'
-            '<figcaption><strong>Reading roadmap.</strong> '+esc(" → ".join(body))+'</figcaption></figure>')
+            '<figcaption><strong>'+('Illustrative architecture.' if flow else 'Reading roadmap.')+'</strong> '+esc(" → ".join(body))+'</figcaption></figure>')

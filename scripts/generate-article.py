@@ -189,6 +189,8 @@ def publish(a, day, category, sources, slot=None):
     route = "/blog/articles/" + day + "-" + (f"s{slot_number(slot):02d}-" if slot is not None else "") + slug + "/"
     url = ORIGIN + route
     target = ROOT / route.strip("/") / "index.html"
+    if slot is not None and list((BLOG / "articles").glob(day + f"-s{slot_number(slot):02d}-*/index.html")):
+        raise ValueError("Existing article slot")
     if target.exists() or any(channel.findall("item/link")) and url in [x.text for x in channel.findall("item/link")]:
         raise ValueError("Existing article")
     category_path = BLOG / "category" / category / "index.html"
@@ -352,6 +354,7 @@ WRITER = ("Write a professional, original engineering tutorial for senior engine
           "Include at least two fenced code examples (one per section; language ts, typescript, js, javascript, "
           "python, json, yaml, bash, sql or text), each 4-16 lines, explicitly illustrative and explained. "
           "Include a Markdown comparison table with a header and at least two rows, and a concrete validation checklist. "
+          "Include a separate line > Diagram: Component A → Component B → Component C, replacing placeholders with three short concrete components of the proposed architecture. "
           "Use bold emphasis, inline code, bullets and a > Tip: or > Warning: callout. "
           "No raw HTML, external image links, nested headings or separate reference section. "
           "Title 15-100 characters; description 80-150 characters. Focus on an engineering problem, practical "
