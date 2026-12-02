@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Test independent blog provider transport
-        run: python -m unittest discover -s scripts -p 'test_blog_provider.py' -v
+        run: python -m unittest discover -s scripts -p 'test_blog_*.py' -v
       - name: Validate portfolio SEO and crawlability
         run: |
           node scripts/check-seo.mjs
