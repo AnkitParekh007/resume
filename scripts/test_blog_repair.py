@@ -46,11 +46,33 @@ class RepairTests(unittest.TestCase):
             self.assertEqual(model.call_count,3)
             self.assertEqual(model.call_args_list[1].args[1]["repair"],"Article schema")
 
-    def test_editor_hold_is_not_retried(self):
-        with patch.object(g,"model",side_effect=[draft(),{"approved":False,"score":40,"blockers":["unsupported"]}]) as model:
-            with self.assertRaisesRegex(ValueError,"Editorial hold"):
+    def test_editor_hold_revises_once_then_approves(self):
+        with patch.object(g,"model",side_effect=[draft(),{"approved":False,"score":40,"blockers":["unsupported_claim"]},draft(),APPROVED]) as model:
+            g.generate_reviewed("topic",SOURCES,[])
+            self.assertEqual(model.call_count,4)
+            self.assertIn("Remove or qualify",model.call_args_list[2].args[1]["repair"][0])
+            self.assertIn("previous_draft",model.call_args_list[2].args[1])
+
+    def test_editor_permanent_hold(self):
+        rejected={"approved":False,"score":40,"blockers":["unsafe_advice"]}
+        with patch.object(g,"model",side_effect=[draft(),rejected,draft(),rejected]) as model:
+            with self.assertRaises(g.EditorialHold):
                 g.generate_reviewed("topic",SOURCES,[])
-            self.assertEqual(model.call_count,2)
+            self.assertEqual(model.call_count,4)
+
+    def test_markdown_adapter(self):
+        raw={"title":draft()["title"],"description":draft()["description"],"sources":["1"],
+             "markdown":"\n\n".join("## Section "+str(i)+"\n"+" ".join(["word"]*90) for i in range(5))}
+        a=g.parse_markdown(raw)
+        g.validate(a,SOURCES,[])
+        self.assertEqual(len(a["sections"]),5)
+        self.assertEqual(a["sections"][0]["code"],"")
+        raw["markdown"]="## Heading\n"+chr(96)*3+"python\nprint(1)"
+        with self.assertRaisesRegex(ValueError,"Unsupported Markdown"):
+            g.parse_markdown(raw)
+
+    def test_source_heading_hint(self):
+        self.assertEqual(g.topic_hint("TypeScript engineering",[{"excerpt":"## TypeScript compiler architecture"}]),"TypeScript compiler architecture")
 
     def test_provider_failure_not_retried(self):
         with patch.object(g,"model",side_effect=RuntimeError("Provider HTTP 403")) as model:
@@ -81,7 +103,7 @@ class RepairTests(unittest.TestCase):
 
     def test_strict_schemas_and_role_caps(self):
         env={"BLOG_API_BASE":"https://api.groq.com/openai/v1","BLOG_API_KEY":"fixture","BLOG_MODEL":"openai/gpt-oss-120b"}
-        with patch.dict(os.environ,env), patch.object(g,"complete",return_value="{}") as complete:
+        with patch.dict(os.environ,env), patch.object(g,"complete",side_effect=[g.json.dumps({"title":"Fixture title","description":"Fixture description","sources":["1"],"markdown":"## Section\nFixture prose"}),"{}"]) as complete:
             g.model(g.WRITER,{})
             g.model(g.EDITOR,{})
         writer,editor=[c.args[2] for c in complete.call_args_list]
