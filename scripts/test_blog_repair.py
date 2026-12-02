@@ -107,8 +107,8 @@ class RepairTests(unittest.TestCase):
             g.model(g.WRITER,{})
             g.model(g.EDITOR,{})
         writer,editor=[c.args[2] for c in complete.call_args_list]
-        self.assertEqual(writer["max_completion_tokens"],2400)
-        self.assertEqual(editor["max_completion_tokens"],512)
+        self.assertEqual(writer["max_completion_tokens"],4200)
+        self.assertEqual(editor["max_completion_tokens"],700)
         self.assertEqual(writer["response_format"]["json_schema"]["schema"],g.ARTICLE_SCHEMA)
         self.assertEqual(editor["response_format"]["json_schema"]["schema"],g.REVIEW_SCHEMA)
         self.assertTrue(writer["response_format"]["json_schema"]["strict"])

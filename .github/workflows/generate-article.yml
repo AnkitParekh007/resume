@@ -2,8 +2,21 @@ name: Generate independent engineering article
 on:
   schedule:
     - cron: '30 0 * * *'
+    - cron: '0 2 * * *'
+    - cron: '30 3 * * *'
+    - cron: '0 5 * * *'
+    - cron: '30 6 * * *'
+    - cron: '0 8 * * *'
+    - cron: '30 9 * * *'
+    - cron: '0 11 * * *'
+    - cron: '30 12 * * *'
+    - cron: '0 14 * * *'
   workflow_dispatch:
     inputs:
+      slot:
+        description: 'Daily slot number (1–10)'
+        type: string
+        default: '1'
       connectivity_only:
         description: 'Test Groq connectivity without publishing'
         type: boolean
@@ -26,19 +39,28 @@ jobs:
         id: preflight
         if: inputs.connectivity_only != true
         env:
+          BLOG_CRON: ${{ github.event.schedule }}
+          BLOG_MANUAL_SLOT: ${{ inputs.slot || '1' }}
           GH_TOKEN: ${{ github.token }}
           BLOG_PUBLISH_TOKEN: ${{ secrets.BLOG_PUBLISH_TOKEN }}
         run: |
           set -euo pipefail
           day="$(TZ=Asia/Kolkata date +%F)"
-          branch="automation/blog-$day"
+          slot="$(python scripts/blog_schedule.py)"
+          branch="automation/blog-$day-s$slot"
+          echo "BLOG_SLOT=$slot" >> "$GITHUB_ENV"
           echo "BLOG_DAY=$day" >> "$GITHUB_ENV"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          if compgen -G "blog/articles/$day-*/index.html" > /dev/null; then
-            echo "Article already on master for $day"
+          if compgen -G "blog/articles/$day-s$slot-*/index.html" > /dev/null; then
+            echo "Article already on master for $day slot $slot"
             echo "mode=skip" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          count="$(find blog/articles -mindepth 1 -maxdepth 1 -type d -name "$day-*" | wc -l)"
+          if [ "$count" -ge 10 ]; then echo "mode=skip" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Keep only one unmerged article candidate to prevent shared archive conflicts.
+          pending="$(gh pr list --base master --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("automation/blog-"))] | length')"
+          if [ "$pending" -gt 0 ]; then echo "::warning::Merge existing blog candidate before generating the next slot"; echo "mode=skip" >> "$GITHUB_OUTPUT"; exit 0; fi
           test -n "$BLOG_PUBLISH_TOKEN" || { echo "::error::Missing BLOG_PUBLISH_TOKEN"; exit 1; }
           open="$(gh pr list --head "$branch" --base master --state open --json number --jq '.[0].number // empty')"
           if [ -n "$open" ]; then
@@ -54,7 +76,7 @@ jobs:
               echo "::error::Existing daily branch has a different base. Review it manually; no new tokens spent."
               exit 1
             fi
-            python scripts/check-blog-recovery.py "$candidate" "$day"
+            python scripts/check-blog-recovery.py "$candidate" "$day" "$slot"
             git restore --source="$candidate" --staged --worktree -- blog
             echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
             echo "mode=resume" >> "$GITHUB_OUTPUT"
@@ -115,7 +137,7 @@ jobs:
           fi
           existing="$(gh pr list --head "$BRANCH" --base master --state open --json number --jq '.[0].number // empty')"
           if [ -z "$existing" ]; then
-            gh pr create --base master --head "$BRANCH" --title "Daily engineering article" --body "Automated evidence-based editorial candidate. Review and required portfolio CI must pass."
+            gh pr create --base master --head "$BRANCH" --title "Engineering article $BLOG_DAY / slot $BLOG_SLOT" --body "Automated evidence-based editorial candidate. Review and required portfolio CI must pass."
           else
             echo "Candidate already awaiting review: PR #$existing"
           fi
