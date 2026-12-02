@@ -1,11 +1,24 @@
 """Bounded HTTPS completion transport; authorization is never passed in argv."""
 import json
+import math
 import os
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
+
+class ProviderRateLimit(RuntimeError):
+    def __init__(self, retry_after=None):
+        self.retry_after = retry_after
+        super().__init__("Provider HTTP 429; rate limit exceeded" +
+                         (f"; retry_after={retry_after}s" if retry_after is not None else ""))
+
+def retry_delay(headers):
+    # Only numeric Retry-After is used. Never log arbitrary provider headers.
+    values = re.findall(r"^retry-after:[ \t]*([0-9]{1,8}(?:\.[0-9]{1,3})?)[ \t]*\r?$", headers,
+                        flags=re.I | re.M)
+    return math.ceil(float(values[-1])) if values else None
 
 def complete(base, key, payload):
     base = base.strip().rstrip("/")
@@ -21,12 +34,13 @@ def complete(base, key, payload):
     with tempfile.TemporaryDirectory(prefix="blog-provider-") as directory:
         request = Path(directory) / "request.json"
         response = Path(directory) / "response.json"
+        response_headers = Path(directory) / "headers.txt"
         request.write_bytes(body)
         config = 'header = "Authorization: Bearer ' + key + '"\n'
         # Disable user curl config, redirects, and non-HTTPS protocols.
         args = ["curl", "-q", "--config", "-", "--silent", "--show-error",
                 "--proto", "=https", "--connect-timeout", "20", "--max-time", "120",
-                "--max-filesize", "1048576", "--output", str(response),
+                "--max-filesize", "1048576", "--dump-header", str(response_headers), "--output", str(response),
                 "--write-out", "%{http_code}", "--header", "Content-Type: application/json",
                 "--data-binary", "@" + str(request), "--url", base + "/chat/completions"]
         child_env = {k: v for k, v in os.environ.items() if k not in ("BLOG_API_KEY", "GITHUB_TOKEN", "GH_TOKEN", "BLOG_PUBLISH_TOKEN")}
@@ -43,6 +57,9 @@ def complete(base, key, payload):
         raw = response.read_bytes() if response.exists() else b""
         if len(raw) > 1048576:
             raise RuntimeError("Provider response too large")
+        if status == 429:
+            headers = response_headers.read_text(errors="replace")[:65536] if response_headers.exists() else ""
+            raise ProviderRateLimit(retry_delay(headers)) from None
         if status != 200:
             known = {"model_permission_blocked_org", "model_permission_blocked_project",
                      "model_terms_required", "invalid_api_key", "model_not_found",
