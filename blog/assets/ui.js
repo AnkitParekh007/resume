@@ -8,6 +8,15 @@
   }
   const share=document.querySelector(".share-button"),status=document.querySelector("#share-status");
   if(share&&navigator.clipboard?.writeText){share.hidden=false;share.addEventListener("click",async()=>{try{const canonical=document.querySelector('link[rel="canonical"]').href;await navigator.clipboard.writeText(canonical);share.textContent="Link copied";status.textContent="Article link copied";setTimeout(()=>{share.textContent="Copy article link"},1800)}catch{status.textContent="Unable to copy; use the address bar.";share.textContent="Copy unavailable"}})}
+  for(const button of document.querySelectorAll(".copy-code")){
+    if(!navigator.clipboard?.writeText)continue;
+    button.hidden=false;
+    button.addEventListener("click",async()=>{
+      try{await navigator.clipboard.writeText(button.closest("figure").querySelector("code").textContent);button.textContent="Copied";}
+      catch{button.textContent="Copy unavailable";}
+      setTimeout(()=>{button.textContent="Copy code"},1800);
+    });
+  }
   const search=document.querySelector("#search");if(!search)return;
   fetch("/blog/pagefind/pagefind-entry.json",{method:"GET"}).then(r=>{if(!r.ok)throw Error("Search unavailable");return r.json()}).then(()=>{const css=document.createElement("link");css.rel="stylesheet";css.href="/blog/pagefind/pagefind-ui.css";document.head.append(css);const js=document.createElement("script");js.src="/blog/pagefind/pagefind-ui.js";js.onload=()=>{if(window.PagefindUI){search.hidden=false;new window.PagefindUI({element:"#pagefind-search",baseUrl:"/",showImages:false,showSubResults:true,translations:{placeholder:"Search AI, RAG, TypeScript, architecture…"}});const field=document.querySelector("#pagefind-search input");if(field)field.setAttribute("aria-label","Search engineering articles")}};document.head.append(js)}).catch(()=>{});
 })();

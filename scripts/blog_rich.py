@@ -1,0 +1,176 @@
+"""Safe, dependency-free rendering of the journal's restricted Markdown dialect."""
+import html
+import re
+
+def esc(text):
+    return html.escape(text, quote=True)
+
+LANGUAGES = {"ts","typescript","js","javascript","python","json","yaml","bash","sql","text"}
+FENCE = chr(96)*3
+
+def parse_rich_markdown(markdown):
+    if not isinstance(markdown,str) or len(markdown)>24000:
+        raise ValueError("Markdown body")
+    sections=[]
+    current=None
+    fenced=False
+    for line in markdown.splitlines():
+        if fenced:
+            if line.strip()==FENCE:
+                fenced=False
+            else:
+                current["code"]+=line+"\n"
+            continue
+        if line.startswith(FENCE):
+            language=line[len(FENCE):].strip().lower()
+            if current is None or current["code"] or language not in LANGUAGES:
+                raise ValueError("Unsupported Markdown code fence")
+            current["code"]=language+"\n"
+            fenced=True
+        elif line.startswith("## "):
+            if current is not None:
+                sections.append(current)
+            current={"heading":line[3:].strip(),"text":"","code":""}
+        elif current is None:
+            if line.strip():
+                raise ValueError("Markdown must begin with a section heading")
+        elif line.startswith(("#","~~~")):
+            raise ValueError("Unsupported Markdown block")
+        else:
+            current["text"]+=line+"\n"
+    if fenced:
+        raise ValueError("Unsupported Markdown: unclosed code fence")
+    if current is not None:
+        sections.append(current)
+    for section in sections:
+        section["text"]=section["text"].strip()
+        section["code"]=section["code"].rstrip()
+    return sections
+
+def inline(text):
+    # Escape first, then only add fixed tags; no raw HTML or arbitrary URL support.
+    tokens=re.split(r"("+chr(96)+r"[^"+chr(96)+r"\n]+"+chr(96)+r"|\*\*[^*\n]+\*\*)",text)
+    return "".join("<code>"+esc(t[1:-1])+"</code>" if t.startswith(chr(96)) and t.endswith(chr(96)) and len(t)>2
+                   else "<strong>"+esc(t[2:-2])+"</strong>" if t.startswith("**") and t.endswith("**") and len(t)>4
+                   else esc(t) for t in tokens)
+
+def table_cells(line):
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+def table_rows(lines):
+    if len(lines)<3 or not all(line.strip().startswith("|") for line in lines):
+        return None
+    cells=[table_cells(line) for line in lines]
+    if not 2<=len(cells[0])<=5 or any(len(row)!=len(cells[0]) for row in cells):
+        return None
+    if not all(re.fullmatch(r":?-{3,}:?",c) for c in cells[1]):
+        return None
+    return cells[0],cells[2:]
+
+def render_prose(text):
+    output=[]
+    for block in re.split(r"\n\s*\n",text.strip()):
+        lines=[line.strip() for line in block.splitlines() if line.strip()]
+        if not lines:
+            continue
+        table=table_rows(lines)
+        if table:
+            header,rows=table
+            output.append('<div class="article-table" tabindex="0" role="region" aria-label="Comparison table"><table><thead><tr>'+
+                          "".join('<th scope="col">'+inline(c)+'</th>' for c in header)+'</tr></thead><tbody>'+
+                          "".join('<tr>'+"".join('<td>'+inline(c)+'</td>' for c in row)+'</tr>' for row in rows)+'</tbody></table></div>')
+        elif all(re.match(r"^[-*] ",line) for line in lines):
+            output.append("<ul>"+"".join("<li>"+inline(line[2:])+"</li>" for line in lines)+"</ul>")
+        elif all(re.match(r"^\d+\. ",line) for line in lines):
+            output.append("<ol>"+"".join("<li>"+inline(re.sub(r"^\d+\. ","",line))+"</li>" for line in lines)+"</ol>")
+        elif all(line.startswith("> ") for line in lines):
+            body=" ".join(line[2:] for line in lines)
+            kind="warning" if body.lower().startswith("warning:") else "tip"
+            output.append('<aside class="article-callout article-callout--'+kind+'">'+inline(body)+'</aside>')
+        else:
+            output.append("<p>"+inline(" ".join(lines))+"</p>")
+    return "".join(output)
+
+KEYWORDS = set("async await function const let var return if else class interface type extends implements import export from new try catch throw for while def self with as None True False in not and or SELECT FROM WHERE JOIN INSERT UPDATE CREATE TABLE null true false".split())
+TOKEN = re.compile(r"('[^'\n]*'|\"[^\"\n]*\"|//[^\n]*|#[^\n]*|\b[A-Za-z_][A-Za-z_0-9]*\b|\b\d+(?:\.\d+)?\b)")
+def render_code(value):
+    first,sep,body=value.partition("\n")
+    if sep and first in LANGUAGES:
+        language=first
+    else:
+        language="text"
+        body=value
+    pieces=[]
+    cursor=0
+    for match in TOKEN.finditer(body):
+        pieces.append(esc(body[cursor:match.start()]))
+        token=match[0]
+        kind=("keyword" if token in KEYWORDS else "string" if token.startswith(("'",'"'))
+              else "comment" if token.startswith(("//","#")) else "number" if token[0].isdigit() else "")
+        pieces.append('<span class="syntax-'+kind+'">'+esc(token)+'</span>' if kind else esc(token))
+        cursor=match.end()
+    pieces.append(esc(body[cursor:]))
+    # Keep plain text contiguous for legacy snippets and existing escaping assertions.
+    highlighted="".join(pieces) if language!="text" else esc(body)
+    return ('<figure class="article-code"><figcaption><span>'+esc(language.upper())+
+            '</span><button type="button" class="copy-code" hidden>Copy code</button></figcaption><pre><code>'+
+            highlighted+'</code></pre><p class="code-note">Illustrative example — validate in your own environment.</p></figure>')
+
+def validate_rich(sections):
+    if len(sections)!=6 or sections[0]["heading"].casefold()!="key takeaways":
+        raise ValueError("Rich article requires key takeaways plus five sections")
+    takeaways=sections[0]["text"].splitlines()
+    if not 3<=len(takeaways)<=5 or not all(re.match(r"^[-*] .{12,}",x) for x in takeaways):
+        raise ValueError("Provide three to five actionable takeaway bullets")
+    prose=sum(len(s["text"].split()) for s in sections[1:])
+    if not 800<=prose<=1500:
+        raise ValueError(f"Rich article prose words: {prose}; required 800-1500")
+    codes=[s["code"] for s in sections if s["code"]]
+    if len(codes)<2 or any(c.partition("\n")[0] not in LANGUAGES or not 4<=len(c.splitlines())-1<=24 for c in codes):
+        raise ValueError("Provide two substantive fenced code examples")
+    blocks=[block for s in sections for block in re.split(r"\n\s*\n",s["text"])]
+    if not any(table_rows(b.splitlines()) for b in blocks):
+        raise ValueError("Provide a valid comparison table")
+    if not any(re.match(r"^> (?:Tip|Warning):",b,re.I) for b in blocks):
+        raise ValueError("Provide a tip or warning callout")
+    if not any("validat" in s["heading"].lower() or "test" in s["heading"].lower() for s in sections[1:]):
+        raise ValueError("Provide an explicit validation section")
+    if not any(re.match(r"^[-*] ",b) for b in blocks if b!=sections[0]["text"]):
+        raise ValueError("Provide an implementation or validation checklist")
+
+def render_takeaways(sections):
+    # The first section is already in the TOC; style it in the ordinary flow.
+    return ""
+
+def render_diagram(title,sections,category,cover=False):
+    # Deterministic vector illustration, never model-provided SVG or remote images.
+    # This is a reading roadmap, not an assertion of a system's actual topology.
+    body=[s["heading"] for s in sections if s["heading"].casefold()!="key takeaways"][:3]
+    while len(body)<3:
+        body.append("Engineering review")
+    def label(value):
+        words=value.split()
+        result=[]
+        for word in words:
+            if result and len(result[-1])+len(word)+1<=18:
+                result[-1]+=" "+word
+            elif len(result)<2:
+                result.append(word[:18])
+            else:
+                break
+        return result
+    nodes=[]
+    for i,heading in enumerate(body):
+        x=14+i*108
+        lines=label(heading)
+        nodes.append(f'<rect x="{x}" y="45" width="96" height="62" rx="9" class="diagram-node"/>')
+        for j,line in enumerate(lines):
+            nodes.append(f'<text x="{x+48}" y="{72+j*14}" text-anchor="middle" class="roadmap-text">{esc(line)}</text>')
+        if i<2:
+            nodes.append(f'<path d="M{x+96} 76h12m-5 -4 5 4 -5 4" class="diagram-wire" fill="none"/>')
+    svg='<svg class="cover-diagram roadmap-svg" viewBox="0 0 340 150" aria-hidden="true" focusable="false">'+ "".join(nodes)+'</svg>'
+    label_text=esc(category.replace("-"," ").title())
+    if cover:
+        return '<div class="cover cover--'+esc(category)+' rich-cover" aria-hidden="true"><span class="cover-label">'+label_text+'</span>'+svg+'<span class="cover-index">ENGINEERING ROADMAP</span></div>'
+    return ('<figure class="article-roadmap"><div class="cover cover--'+esc(category)+'">'+svg+'</div>'
+            '<figcaption><strong>Reading roadmap.</strong> '+esc(" → ".join(body))+'</figcaption></figure>')
