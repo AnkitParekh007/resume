@@ -55,7 +55,7 @@ jobs:
               exit 1
             fi
             python scripts/check-blog-recovery.py "$candidate" "$day"
-            git restore --source="$candidate" --worktree -- blog
+            git restore --source="$candidate" --staged --worktree -- blog
             echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
             echo "mode=resume" >> "$GITHUB_OUTPUT"
           else
@@ -84,7 +84,7 @@ jobs:
           MODE: ${{ steps.preflight.outputs.mode }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- blog && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then exit 0; fi
+          if git diff --quiet HEAD -- blog && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then exit 0; fi
           if [ "$MODE" = generate ]; then
             python scripts/verify-blog-candidate.py --rebuild-search
           else
@@ -99,7 +99,7 @@ jobs:
           CANDIDATE: ${{ steps.preflight.outputs.candidate }}
         run: |
           set -euo pipefail
-          if git diff --quiet -- blog && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then exit 0; fi
+          if git diff --quiet HEAD -- blog && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then exit 0; fi
           test -n "$GH_TOKEN" || { echo "::error::Configure narrowly scoped BLOG_PUBLISH_TOKEN"; exit 1; }
           if [ "$MODE" = generate ]; then
             git config user.name "Portfolio editorial automation"
