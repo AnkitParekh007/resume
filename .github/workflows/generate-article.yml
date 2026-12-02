@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '30 0 * * *'
   workflow_dispatch:
+    inputs:
+      connectivity_only:
+        description: 'Test Groq connectivity without publishing'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -25,7 +30,11 @@ jobs:
         run: |
           test -n "$BLOG_API_KEY" || { echo "::error::Missing repository secret BLOG_API_KEY"; exit 1; }
           test -n "$BLOG_MODEL" || { echo "::error::Missing BLOG_MODEL (repository secret or variable)"; exit 1; }
-          python scripts/generate-article.py
+          if [ "${{ inputs.connectivity_only }}" = "true" ]; then
+            python scripts/check-blog-provider.py
+          else
+            python scripts/generate-article.py
+          fi
       - name: Rebuild search and verify public content
         run: |
           if git diff --quiet -- blog && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then exit 0; fi
