@@ -1,0 +1,50 @@
+name: Generate independent engineering article
+on:
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: independent-blog-generation
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate and review one article
+        env:
+          BLOG_API_KEY: ${{ secrets.BLOG_API_KEY }}
+          BLOG_API_BASE: ${{ vars.BLOG_API_BASE }}
+          BLOG_MODEL: ${{ vars.BLOG_MODEL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          test -n "$BLOG_API_KEY" && test -n "$BLOG_MODEL" || { echo "::error::Configure BLOG_API_KEY and BLOG_MODEL"; exit 1; }
+          python scripts/generate-article.py
+      - name: Rebuild search and verify public content
+        run: |
+          if git diff --quiet -- blog && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then exit 0; fi
+          npx --yes pagefind@1.3.0 --site blog --output-subdir pagefind
+          node scripts/check-blog.mjs
+          node scripts/apply-blog-chrome.mjs --check
+          node scripts/optimize-blog-seo.mjs --check
+      - name: Publish reviewable pull request
+        env:
+          GH_TOKEN: ${{ secrets.BLOG_PUBLISH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- blog && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then exit 0; fi
+          test -n "$GH_TOKEN" || { echo "::error::Configure narrowly scoped BLOG_PUBLISH_TOKEN"; exit 1; }
+          branch="automation/blog-$(TZ=Asia/Kolkata date +%F)"
+          git config user.name "Portfolio editorial automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- blog
+          git commit -m "Publish candidate engineering article"
+          gh auth setup-git
+          git push origin "$branch"
+          gh pr create --base master --head "$branch" --title "Daily engineering article" --body "Automated evidence-based editorial candidate. Review and required portfolio CI must pass."
