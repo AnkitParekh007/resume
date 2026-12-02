@@ -49,7 +49,9 @@ class PipelineTests(unittest.TestCase):
                     self.assertEqual(model.call_count,2)
                 g.publish(article,"2099-01-01","frontend-engineering",SOURCES,slot=1)
                 with self.assertRaisesRegex(ValueError,"Existing article slot"):
-                    g.publish(article,"2099-01-01","frontend-engineering",SOURCES)
+                    g.publish(article,"2099-01-01","frontend-engineering",SOURCES,slot=1)
+                with self.assertRaisesRegex(ValueError,"Existing article slot"):
+                    g.publish(draft("Different title for same slot"),"2099-01-01","frontend-engineering",SOURCES,slot=1)
                 second=draft("Synthetic operational boundaries for agent governance")
                 second["description"]="An independent synthetic fixture for a second publication across a different engineering category."
                 with patch.object(g,"model",side_effect=[second,APPROVED]):

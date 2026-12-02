@@ -120,7 +120,7 @@ def render_code(value):
 
 def flow_labels(sections):
     for section in sections:
-        for line in section["text"].splitlines():
+        for line in section.get("text","").splitlines():
             if line.startswith("> Diagram: "):
                 nodes=[x.strip() for x in line[len("> Diagram: "):].split(" → ")]
                 if len(nodes)==3 and all(3<=len(x)<=36 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .:/()+_-]*",x) for x in nodes):

@@ -191,7 +191,7 @@ def publish(a, day, category, sources, slot=None):
     target = ROOT / route.strip("/") / "index.html"
     if slot is not None and list((BLOG / "articles").glob(day + f"-s{slot_number(slot):02d}-*/index.html")):
         raise ValueError("Existing article slot")
-    if target.exists() or any(channel.findall("item/link")) and url in [x.text for x in channel.findall("item/link")]:
+    if target.exists() or url in [x.text for x in channel.findall("item/link")]:
         raise ValueError("Existing article")
     category_path = BLOG / "category" / category / "index.html"
     home_path = BLOG / "index.html"
