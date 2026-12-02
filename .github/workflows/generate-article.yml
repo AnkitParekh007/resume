@@ -19,11 +19,12 @@ jobs:
       - name: Generate and review one article
         env:
           BLOG_API_KEY: ${{ secrets.BLOG_API_KEY }}
-          BLOG_API_BASE: ${{ vars.BLOG_API_BASE }}
-          BLOG_MODEL: ${{ vars.BLOG_MODEL }}
+          BLOG_API_BASE: ${{ secrets.BLOG_API_BASE || vars.BLOG_API_BASE }}
+          BLOG_MODEL: ${{ secrets.BLOG_MODEL || vars.BLOG_MODEL }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          test -n "$BLOG_API_KEY" && test -n "$BLOG_MODEL" || { echo "::error::Configure BLOG_API_KEY and BLOG_MODEL"; exit 1; }
+          test -n "$BLOG_API_KEY" || { echo "::error::Missing repository secret BLOG_API_KEY"; exit 1; }
+          test -n "$BLOG_MODEL" || { echo "::error::Missing BLOG_MODEL (repository secret or variable)"; exit 1; }
           python scripts/generate-article.py
       - name: Rebuild search and verify public content
         run: |

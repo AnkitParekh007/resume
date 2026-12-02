@@ -55,7 +55,7 @@ def evidence(repo):
     return result
 def model(instruction, data):
     key = os.environ["BLOG_API_KEY"]
-    base = os.environ.get("BLOG_API_BASE", "https://api.openai.com/v1").rstrip("/")
+    base = (os.environ.get("BLOG_API_BASE") or "https://api.openai.com/v1").rstrip("/")
     if urllib.parse.urlsplit(base).scheme != "https":
         raise ValueError("HTTPS required")
     payload = {"model":os.environ["BLOG_MODEL"],"messages":[{"role":"system","content":instruction},{"role":"user","content":json.dumps(data)}],"max_tokens":2400,"temperature":0.2,"response_format":{"type":"json_object"}}
