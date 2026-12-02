@@ -10,6 +10,7 @@ import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
+from blog_provider import complete
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BLOG = ROOT / "blog"
@@ -64,29 +65,8 @@ def model(instruction, data):
         payload["reasoning_effort"] = "low"
     if len(json.dumps(payload)) > 40000:
         raise ValueError("Input budget exceeded")
-    req = urllib.request.Request(base+"/chat/completions", data=json.dumps(payload).encode(), headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
-    try:
-        with urllib.request.urlopen(req,timeout=120) as r:
-            obj = json.load(r)
-    except urllib.error.HTTPError as exc:
-        # Only emit recognized provider error codes; never log raw bodies or credentials.
-        known = {
-            "model_permission_blocked_org": "Enable the configured model at the organization level.",
-            "model_permission_blocked_project": "Enable the configured model in the API key's project.",
-            "model_terms_required": "Review and accept applicable model terms in the provider console.",
-            "invalid_api_key": "Check the configured provider API key.",
-            "model_not_found": "Check the configured model ID and availability.",
-            "model_decommissioned": "Select a supported model.",
-            "rate_limit_exceeded": "Check provider rate limits before retrying.",
-        }
-        try:
-            code = json.loads(exc.read(16384)).get("error", {}).get("code")
-        except (ValueError, AttributeError, TypeError):
-            code = None
-        safe_code = code if isinstance(code, str) and code in known else "unclassified"
-        hint = known.get(safe_code, "Inspect provider project permissions, model access and request logs." if exc.code == 403 else "Inspect provider request logs.")
-        raise RuntimeError(f"Provider HTTP {exc.code}; code={safe_code}. {hint}") from None
-    return json.loads(obj["choices"][0]["message"]["content"])
+    return json.loads(complete(base, key, payload))
+
 def validate(a, sources, titles):
     if not isinstance(a,dict) or set(a) != {"title","description","sections","sources"}:
         raise ValueError("Article schema")
