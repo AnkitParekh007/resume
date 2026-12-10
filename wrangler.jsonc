@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "ankit-parekh-portfolio",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./_site"
+  },
+  "routes": [
+    {
+      "pattern": "ankit-parekh.org",
+      "custom_domain": true
+    }
+  ]
+}
