@@ -125,3 +125,63 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+
+  deploy-cloudflare:
+    name: Deploy live portfolio to Cloudflare
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the Worker configuration
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the verified portfolio build
+        uses: actions/download-artifact@v7.0.0
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/portfolio-artifact
+
+      - name: Extract the portfolio
+        run: |
+          mkdir -p _site
+          tar -xf "$RUNNER_TEMP/portfolio-artifact/artifact.tar" -C _site
+          test -s _site/index.html
+          test -s _site/open-source-projects/index.html
+          test -s _site/AnkitParekh_Resume.pdf
+          test -s _site/AnkitParekh_Resume.docx
+
+      - name: Deploy the existing portfolio Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "::error::Configure the portfolio Worker's Cloudflare Actions secrets."
+            exit 1
+          fi
+          npx --yes --package=wrangler@4.173.0 wrangler versions upload --config wrangler.jsonc --tag "$GITHUB_SHA"
+          npx --yes --package=wrangler@4.173.0 wrangler versions deploy --config wrangler.jsonc --version-tag "$GITHUB_SHA" --percentage 100 --yes
+
+      - name: Verify live portfolio and résumé downloads
+        run: |
+          site=https://ankit-parekh.org
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 "$site/" -o /dev/null &&
+               curl -fsS --max-time 10 "$site/open-source-projects/" -o /dev/null &&
+               curl -fsS --max-time 10 "$site/AnkitParekh_Resume.pdf" -o "$RUNNER_TEMP/portfolio.pdf" &&
+               curl -fsS --max-time 10 "$site/AnkitParekh_Resume.docx" -o "$RUNNER_TEMP/portfolio.docx" &&
+               cmp -s _site/AnkitParekh_Resume.pdf "$RUNNER_TEMP/portfolio.pdf" &&
+               cmp -s _site/AnkitParekh_Resume.docx "$RUNNER_TEMP/portfolio.docx"; then
+              echo "The live résumé files match this GitHub build."
+              exit 0
+            fi
+            if [[ "$attempt" != 12 ]]; then sleep 5; fi
+          done
+          echo "::error::The live site did not serve the résumé files from this build."
+          exit 1
