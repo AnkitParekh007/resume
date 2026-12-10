@@ -80,9 +80,6 @@ SECTIONS = [
 ("role", "ngx-copilot-platform  |  Enterprise Angular AI Copilot SDK"),
 ("meta", "Angular, TypeScript, Next.js, RAG, Supabase pgvector  |  github.com/AnkitParekh007/ngx-copilot-platform"),
 ("bullet", "Built a reusable Angular Copilot SDK with streaming events, retrieval-backed citations, tool-execution visibility and human approval interfaces."),
-("role", "org-ai-force  |  Enterprise AI Agent Workspace Prototype"),
-("meta", "Angular, NestJS, MCP, RAG, RBAC, Playwright  |  github.com/AnkitParekh007/org-ai-force"),
-("bullet", "Prototyped an enterprise agent workspace with authorization boundaries, governed tool workflows, admin controls and failure-recovery scenarios.")
 ]),
 ("EDUCATION", [
 ("body", "Bachelor of Engineering (B.E.), Computer Science  |  Atharva College of Engineering, University of Mumbai  |  2013")

@@ -62,7 +62,6 @@ These repositories provide public examples of my engineering approach. They are 
 
 | Project | Engineering focus |
 | --- | --- |
-| [Org AI Force](https://github.com/AnkitParekh007/org-ai-force) | Enterprise agent workspace with Angular, NestJS, governed tools, orchestration and operator visibility. |
 | [ngx-copilot-platform](https://github.com/AnkitParekh007/ngx-copilot-platform) | Embeddable Angular copilot platform, typed SDK contracts, streaming, retrieval evidence and backend-owned approvals. |
 | [ContextOps AI](https://github.com/AnkitParekh007/contextOps) | Evaluation workspace exploring model cost and measured task quality. |
 | [Frontend AI Patterns](https://github.com/learning-train/frontend-ai-patterns) | Reusable contracts for streaming AI, citations, tools, approvals, recovery and guardrails. |
