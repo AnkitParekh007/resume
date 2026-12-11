@@ -12,6 +12,7 @@ FENCE = chr(96)*3
 # unambiguous and the section schema stays {"heading","text","code"} for existing articles.
 CODE_JOIN = "\n"+FENCE+"\n"
 MAX_CODE_BLOCKS = 3
+MAX_CODE_LINES = 30
 # Prose words across the five body sections (takeaways and code excluded).
 MIN_PROSE = 600
 MAX_PROSE = 1500
@@ -174,23 +175,20 @@ def validate_rich(sections):
     unlabeled=[f"'{h}'" for h,lang,_ in codes if lang not in LANGUAGES]
     if unlabeled:
         problems.append("Code blocks need a language label from: "+", ".join(sorted(LANGUAGES))+". Unlabeled in "+", ".join(unlabeled))
-    too_long=[f"'{h}' {lang} {n} lines" for h,lang,n in codes if n>24]
+    too_long=[f"'{h}' {lang} {n} lines" for h,lang,n in codes if n>MAX_CODE_LINES]
     if too_long:
-        problems.append("Each code block must be at most 24 lines: "+"; ".join(too_long))
+        problems.append(f"Each code block must be at most {MAX_CODE_LINES} lines: "+"; ".join(too_long))
     if sum(4<=n for _,_,n in codes)<2:
         found="; ".join(f"'{h}' {lang} {n} lines" for h,lang,n in codes) or "none"
-        problems.append("Provide two substantive fenced code examples of 4-24 lines each. Found: "+found)
-    # No diagram rule: render_diagram draws a roadmap from the section headings when the model
+        problems.append(f"Provide two substantive fenced code examples of 4-{MAX_CODE_LINES} lines each. Found: "+found)
+    # Presentation extras are optional (the page renders fine without them), so they never reject
+    # a draft: the Tip/Warning callout, the checklist, and the diagram. No diagram rule: render_diagram draws a roadmap from the section headings when the model
     # gives no valid "> Diagram:" line.
     blocks=[block for s in sections for block in re.split(r"\n\s*\n",s["text"])]
     if not any(table_rows(b.splitlines()) for b in blocks):
         problems.append("Provide a Markdown comparison table: a header row, a |---| separator row and at least two body rows")
-    if not any(re.match(r"^> (?:Tip|Warning):",b,re.I) for b in blocks):
-        problems.append("Provide a callout paragraph starting '> Tip:' or '> Warning:'")
     if not any("validat" in s["heading"].lower() or "test" in s["heading"].lower() for s in sections[1:]):
         problems.append("One ## heading must contain 'Validation' or 'Testing'")
-    if not any(re.match(r"^[-*] ",b) for b in blocks if b!=sections[0]["text"]):
-        problems.append("Provide a '- ' bullet checklist outside Key takeaways")
     if problems:
         raise ValueError("Fix all of these: "+" | ".join(f"({i}) {p}" for i,p in enumerate(problems,1)))
 

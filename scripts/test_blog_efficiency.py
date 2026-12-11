@@ -154,8 +154,8 @@ class CodeRuleTests(unittest.TestCase):
         self.assertIn("Found: 'Part 0' bash 5 lines; 'Part 1' json 2 lines", msg)
 
     def test_overlong_block_named(self):
-        msg = self.message([self.block("bash", 30), self.block("json", 5), "", "", ""])
-        self.assertIn("'Part 0' bash 30 lines", msg)
+        msg = self.message([self.block("bash", 35), self.block("json", 5), "", "", ""])
+        self.assertIn("'Part 0' bash 35 lines", msg)
 
 class AllProblemsTests(unittest.TestCase):
     def test_every_broken_rule_reported_together(self):
@@ -164,13 +164,44 @@ class AllProblemsTests(unittest.TestCase):
         with self.assertRaises(ValueError) as caught:
             g.validate_rich([take] + body)
         message = str(caught.exception)
-        for fragment in ("three to five", "prose words", "two substantive", "comparison table", "> Tip:", "Validation", "checklist"):
+        for fragment in ("three to five", "prose words", "two substantive", "comparison table", "Validation"):
             self.assertIn(fragment, message)
-        self.assertNotIn("diagram", message.lower())
+        for optional in ("diagram", "tip:", "checklist"):
+            self.assertNotIn(optional, message.lower())
 
     def test_ascii_arrows_accepted_for_diagram(self):
         sections = [{"heading": "A", "text": "> Diagram: Ingest API -> Queue worker => Report store", "code": ""}]
         self.assertEqual(g.flow_labels(sections), ["Ingest API", "Queue worker", "Report store"])
+
+class RevisionTests(unittest.TestCase):
+    def test_retry_edits_the_previous_draft(self):
+        short = draft(" ".join(["word"] * 20))
+        short["sections"][1]["code"] = "bash" + chr(10) + "make test"
+        with patch.object(g, "model", side_effect=[short, draft()]) as model:
+            g.generate_reviewed("topic", SOURCES, [], review=False)
+        sent = model.call_args_list[1].args[1]
+        self.assertIn("prose words", sent["repair"])
+        self.assertEqual(sent["previous_draft"]["title"], short["title"])
+        self.assertIn("## Section 1", sent["previous_draft"]["markdown"])
+        self.assertIn(FENCE + "bash" + chr(10) + "make test" + chr(10) + FENCE, sent["previous_draft"]["markdown"])
+
+    def test_unparsed_draft_sends_no_previous(self):
+        with patch.object(g, "model", side_effect=[{"article": 1}, draft()]) as model:
+            g.generate_reviewed("topic", SOURCES, [], review=False)
+        self.assertNotIn("previous_draft", model.call_args_list[1].args[1])
+
+    def test_markdown_round_trip(self):
+        raw = "## Key takeaways" + chr(10) + "- one useful point here" + chr(10) + chr(10) + "## Design" + chr(10) + "text" + chr(10) + chr(10) + FENCE + "bash" + chr(10) + "a" + chr(10) + FENCE + chr(10) + chr(10) + FENCE + "json" + chr(10) + "{}" + chr(10) + FENCE
+        sections = g.parse_rich_markdown(raw)
+        self.assertEqual(g.parse_rich_markdown(g.to_markdown(sections)), sections)
+
+    def test_thirty_line_block_allowed(self):
+        take = {"heading": "Key takeaways", "text": chr(10).join(["- a useful actionable point"] * 3), "code": ""}
+        block = "yaml" + chr(10) + chr(10).join(f"k{i}: v" for i in range(30))
+        body = [{"heading": f"Part {i}", "text": " ".join(["word"] * 130), "code": block if i < 2 else ""} for i in range(5)]
+        with self.assertRaises(ValueError) as caught:
+            g.validate_rich([take] + body)
+        self.assertNotIn("code block", str(caught.exception))
 
 class InputBudgetTests(unittest.TestCase):
     def test_only_most_similar_titles_sent(self):

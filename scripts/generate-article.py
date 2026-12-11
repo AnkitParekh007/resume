@@ -470,7 +470,8 @@ WRITER = ("Write a professional, original engineering tutorial for senior engine
           "implementation, trade-offs, failure handling and verification, not generic advice. "
           "Do not invent real deployments or measurements: no first-person experience (we deployed, in our tests) and "
           "no percentage or multiplier improvement figures. Avoid filler such as delve or game-changer. "
-          "Revise specifically when repair feedback is supplied.")
+          "When previous_draft is supplied, edit it rather than starting over: keep every part that already "
+          "meets these rules and change only what the repair feedback lists.")
 EDITOR = ("Review this engineering article and the provided evidence. " + RULES +
           " Return JSON approved, score (integer 0-100), blockers (array of category strings). "
           "Use ONLY these blocker categories: unsupported_claim, invented_experience, unsafe_advice, "
@@ -522,6 +523,27 @@ def audit(article):
     if codes:
         raise AuditFailure(" ".join(AUDIT_REPAIRS.get(code) or BLOCKERS[code] for code in codes))
 
+def to_markdown(sections):
+    """Rebuild the writer's Markdown from parsed sections, in the same dialect it must return."""
+    parts = []
+    for section in sections:
+        parts.append("## " + section["heading"])
+        if section["text"]:
+            parts.append(section["text"])
+        for block in code_blocks(section["code"]):
+            language, _, body = block.partition("\n")
+            parts.append(FENCE + language + "\n" + body + "\n" + FENCE)
+    return "\n\n".join(parts)
+
+def draft_for_revision(article):
+    if not (isinstance(article, dict) and isinstance(article.get("title"), str)
+            and isinstance(article.get("description"), str) and isinstance(article.get("sections"), list)
+            and all(isinstance(s, dict) and all(isinstance(s.get(k), str) for k in ("heading", "text", "code"))
+                    for s in article["sections"])):
+        return None
+    return {"title": article["title"], "description": article["description"],
+            "markdown": to_markdown(article["sections"]), "sources": article.get("sources", [])}
+
 def avoid_titles(topic, titles):
     ranked = sorted(titles, key=lambda t: SequenceMatcher(None, topic.casefold(), t.casefold()).ratio(), reverse=True)
     return ranked[:AVOID_TITLES]
@@ -560,6 +582,7 @@ def generate_reviewed(topic, sources, titles, descriptions=(), rich=False, revie
             data["repair"] = repair
         if previous is not None:
             data["previous_draft"] = previous
+        article = None
         try:
             article = normalize_metadata(ask(WRITER, data), descriptions)
             validate(article, sources, titles, descriptions, rich=rich)
@@ -572,11 +595,15 @@ def generate_reviewed(topic, sources, titles, descriptions=(), rich=False, revie
             if attempt == 2:
                 raise EditorialHold("Automated editorial checks failed after one revision; no publication") from None
             repair = str(exc)
+            previous = draft_for_revision(article)
             print(f"Article repair (editorial checks): {repair}", flush=True)
             continue
         except ValueError as exc:
             repair = str(exc)
-            print(f"Article repair: {repair}", flush=True)
+            # Send the parsed draft back so the retry edits it instead of starting over and
+            # losing parts that already passed. A draft that never parsed has nothing to keep.
+            previous = draft_for_revision(article)
+            print(f"Article repair: {repair}" + (" (editing previous draft)" if previous else ""), flush=True)
             continue
         if not review:
             print("Article passed structural and editorial checks; editor model skipped", flush=True)
@@ -598,7 +625,7 @@ def generate_reviewed(topic, sources, titles, descriptions=(), rich=False, revie
         print(f"Editorial hold: score={review['score']}; categories={','.join(codes) or 'score_or_verdict'}", flush=True)
         if attempt == 2:
             raise EditorialHold("Editorial hold after bounded revision; no publication")
-        previous = article
+        previous = draft_for_revision(article)
         repair = [BLOCKERS[x] for x in codes if x in BLOCKERS]
         if not repair or "unclassified" in codes:
             repair.append("Narrow factual claims to the supplied excerpts and improve practical depth.")
