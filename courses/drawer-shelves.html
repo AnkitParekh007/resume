@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>B · Two shelves · Courses &amp; certificates</title>
+<link rel="icon" href="../favicons/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="drawer.css">
+<style>
+  .kpis { margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 16px; background: var(--sheet); overflow: hidden }
+  .kpis > * { all: unset; box-sizing: border-box; padding: 18px 20px; cursor: pointer; border-left: 1px solid var(--line); transition: background .2s }
+  .kpis > *:first-child { border-left: 0 }
+  .kpis > *:hover { background: color-mix(in srgb, var(--link) 6%, var(--sheet)) }
+  .kpis > *:focus-visible { outline: 2px solid var(--link); outline-offset: -4px; border-radius: 14px }
+  .kpis b { display: block; font: 700 32px/1 var(--display); color: var(--ink); letter-spacing: -.02em }
+  .kpis span { display: flex; align-items: center; gap: 6px; margin-top: 8px; font: 500 12px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
+  .kpis span::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--dot) }
+
+  .shelves { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start }
+  .shelf h2 { display: flex; align-items: baseline; justify-content: space-between; font: 700 20px/1.2 var(--display); color: var(--ink) }
+  .shelf h2 small { font: 500 12px var(--mono); color: var(--muted) }
+  .stack { margin-top: 12px; display: grid; gap: 8px }
+
+  /* academy row cards */
+  .tile.rowc { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px }
+  .rowc .meta { flex: 1; min-width: 0 }
+  .rowc .meta .mix { margin-top: 8px; max-width: 220px }
+  .rowc .num { text-align: right; flex: none }
+  .rowc .num b { display: block; font: 700 22px/1 var(--display); color: var(--ink) }
+  .rowc .num span { font: 500 11px var(--mono); color: var(--muted) }
+  .rowc .chev { flex: none; color: var(--muted); transition: transform .2s var(--ease), color .2s }
+  .rowc:hover .chev { color: var(--link); transform: translateX(3px) }
+
+  /* coding cards */
+  .tile.codec { gap: 12px }
+  .codec .tile-top { display: flex; align-items: center; gap: 12px }
+  .codec .tile-top > div { flex: 1; min-width: 0 }
+  .codec .stat { display: flex; align-items: baseline; gap: 8px }
+  .codec .minis { display: flex; gap: 14px; font: 500 12px var(--mono); color: var(--muted) }
+  .codec .minis b { color: var(--ink); font-weight: 500 }
+  .starline { color: #f59e0b; letter-spacing: 1px; font-size: 13px }
+
+  @media (max-width: 860px) { .shelves { grid-template-columns: minmax(0, 1fr) } }
+  @media (max-width: 640px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .kpis > *:nth-child(3) { border-left: 0 }
+    .kpis > *:nth-child(n+3) { border-top: 1px solid var(--line) }
+    .kpis b { font-size: 26px }
+    .rowc .meta .mix { display: none }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar">
+  <a class="brand" href="index.html">Course variants</a>
+  <nav aria-label="Course variants">
+    <a href="drawer-grid.html">A · Grid</a>
+    <a href="drawer-shelves.html" aria-current="page">B · Shelves</a>
+    <a href="drawer-types.html">C · By type</a>
+    <button class="theme" id="theme" type="button">Dark</button>
+  </nav>
+</div></header>
+<main class="page" id="main">
+  <p class="kicker">Variant B · Two shelves</p>
+  <h1>Courses &amp; certificates</h1>
+  <p class="lede">A row of totals you can click, then two shelves: structured learning on the left, coding practice on the right. Every number and card opens the drawer.</p>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="shelves">
+    <section class="shelf" aria-labelledby="hLearn"><h2 id="hLearn">Academies <small id="learnN"></small></h2><div class="stack" id="learn"></div></section>
+    <section class="shelf" aria-labelledby="hCode"><h2 id="hCode">Problem solving <small id="codeN"></small></h2><div class="stack" id="code"></div></section>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="shell.js"></script>
+<script src="coding.js"></script>
+<script src="drawer.js"></script>
+<script>
+(function () {
+  var D = window.Drawer, esc = window.Courses.esc;
+  var learn = D.group('learn'), code = D.group('code');
+  var all = D.sources.reduce(function (a, s) { return a.concat(s.items); }, []);
+  var courses = learn.reduce(function (n, s) { return n + s.items.length; }, 0);
+  var solved = code.filter(function (s) { return s.difficulty; }).reduce(function (n, s) { var d = s.difficulty; return n + d.easy + d.medium + d.hard; }, 0);
+
+  document.getElementById('kpis').innerHTML = [
+    { n: D.count(all, 'badge'), l: 'Badges', open: 'kind:badge', dot: 'var(--ok)' },
+    { n: D.count(all, 'certificate'), l: 'Certificates', open: 'kind:certificate', dot: 'var(--link)' },
+    { n: courses, l: 'Courses', open: 'group:learn', dot: 'var(--muted)', title: 'All courses', sub: courses + ' courses across ' + learn.length + ' academies' },
+    { n: solved, l: 'Problems solved', open: 'group:code', dot: '#f59e0b', title: 'Problem solving', sub: 'LeetCode, HackerRank and GeeksforGeeks' }
+  ].map(function (k) {
+    return '<button type="button" style="--dot:' + k.dot + '" data-open="' + k.open + '"' + (k.title ? ' data-title="' + k.title + '" data-sub="' + k.sub + '"' : '') + ' aria-haspopup="dialog"><b>' + k.n + '</b><span>' + k.l + '</span></button>';
+  }).join('');
+
+  document.getElementById('learnN').textContent = learn.length + ' platforms · ' + courses + ' courses';
+  document.getElementById('learn').innerHTML = learn.map(function (s) {
+    var v = s.verified === 'badges' ? D.count(s.items, 'badge') : D.count(s.items, 'certificate');
+    var unit = s.verified === 'badges' ? 'badges' : 'certs';
+    if (!v) { v = s.items.length; unit = 'done'; }
+    return '<button type="button" class="tile rowc" data-open="source:' + s.id + '" aria-haspopup="dialog" aria-label="' + esc(s.name) + ': ' + esc(D.summary(s)) + '. Open details">' +
+      D.mark(s.id) + '<span class="meta"><span class="tile-name">' + esc(s.name) + '</span><span class="tile-sub" style="display:block">' + s.items.length + ' courses</span>' + D.mixBar(s.items) + '</span>' +
+      '<span class="num"><b>' + v + '</b><span>' + unit + '</span></span>' +
+      '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
+  }).join('');
+
+  document.getElementById('codeN').textContent = code.length + ' profiles';
+  document.getElementById('code').innerHTML = code.map(function (s) {
+    var m = s.metrics;
+    var vis = s.difficulty ? D.diffBar(s.difficulty)
+      : s.starList ? '<div class="minis">' + s.starList.slice(0, 2).map(function (x) { return '<span>' + esc(x.skill) + ' <span class="starline" aria-label="' + x.stars + ' stars">' + '★'.repeat(x.stars) + '</span></span>'; }).join('') + '</div>' : '';
+    return '<button type="button" class="tile codec" data-open="source:' + s.id + '" aria-haspopup="dialog" aria-label="' + esc(s.name) + ' profile. Open details">' +
+      '<span class="tile-top">' + D.mark(s.id, 'lg') + '<span><span class="tile-name">' + esc(s.name) + '</span><span class="tile-sub" style="display:block">' + esc(D.summary(s)) + '</span></span>' + (s.sample ? '<span class="sample-tag">Sample</span>' : '') + '</span>' +
+      '<span class="stat"><span class="big">' + esc(m[0].value) + '<small>' + esc(m[0].label.toLowerCase()) + '</small></span></span>' + vis +
+      '<span class="minis">' + m.slice(1).map(function (x) { return '<span>' + esc(x.label) + ' <b>' + esc(x.value) + '</b></span>'; }).join('') + '</span></button>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

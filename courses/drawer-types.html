@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>C · By credential type · Courses &amp; certificates</title>
+<link rel="icon" href="../favicons/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="drawer.css">
+<style>
+  .wallet { margin-top: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+  .tile.kind { min-height: 210px; padding: 22px; overflow: hidden; isolation: isolate }
+  .tile.kind::before { content: ""; position: absolute; inset: auto -40px -60px auto; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, transparent), transparent); z-index: -1; transition: transform .4s var(--ease) }
+  .tile.kind:hover::before { transform: scale(1.25) }
+  .kind-head { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+  .kind-label { display: inline-flex; align-items: center; gap: 8px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent) }
+  .kind-label svg { flex: none }
+  .tile.kind .big { font-size: 52px }
+  .faces { display: flex; align-items: center }
+  .faces .mark { box-shadow: 0 0 0 3px var(--sheet); margin-left: -8px }
+  .faces .mark:first-child { margin-left: 0 }
+  .faces .more { margin-left: 8px; font: 500 12px var(--mono); color: var(--muted) }
+  .latest { display: block; font-size: 14px; color: var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .latest b { font: 500 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-right: 6px }
+  .tile.kind .open { margin-top: 0 }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto }
+  @media (max-width: 640px) {
+    .wallet { grid-template-columns: minmax(0, 1fr) 1fr; gap: 10px }
+    .tile.kind { min-height: 0; padding: 16px; gap: 10px }
+    .tile.kind .big { font-size: 36px }
+    .latest, .tile.kind .open { display: none }
+    .faces .mark.sm { width: 22px; height: 22px }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar">
+  <a class="brand" href="index.html">Course variants</a>
+  <nav aria-label="Course variants">
+    <a href="drawer-grid.html">A · Grid</a>
+    <a href="drawer-shelves.html">B · Shelves</a>
+    <a href="drawer-types.html" aria-current="page">C · By type</a>
+    <button class="theme" id="theme" type="button">Dark</button>
+  </nav>
+</div></header>
+<main class="page" id="main">
+  <p class="kicker">Variant C · By credential type</p>
+  <h1>Courses &amp; certificates</h1>
+  <p class="lede">Four cards, one per kind of proof: badges, certificates, completed courses and coding profiles. The logos show which platforms each card covers. The drawer lists the entries grouped by platform, and you can filter by platform.</p>
+  <div class="wallet" id="wallet"></div>
+</main>
+<script src="data.js"></script>
+<script src="shell.js"></script>
+<script src="coding.js"></script>
+<script src="drawer.js"></script>
+<script>
+(function () {
+  var D = window.Drawer, esc = window.Courses.esc;
+  var ICON = {
+    badge: '<path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>',
+    certificate: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 9h10M7 13h6M15 17v4l2-1 2 1v-4"/>',
+    completed: '<path d="M20 6 9 17l-5-5"/>',
+    code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/>'
+  };
+  function icon(k) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>'; }
+  function faces(list) {
+    var shown = list.slice(0, 5);
+    return '<span class="faces">' + shown.map(function (s) { return D.mark(s.id, 'sm'); }).join('') + (list.length > 5 ? '<span class="more">+' + (list.length - 5) + '</span>' : '') + '</span>';
+  }
+  function latest(kindId) {
+    var best = null;
+    D.sources.forEach(function (s) { s.items.forEach(function (i) {
+      if (i.kind === kindId && i.completedOn && (!best || i.completedOn > best.i.completedOn)) best = { i: i, s: s };
+    }); });
+    return best ? '<span class="latest"><b>Latest</b>' + esc(best.i.title) + ' · ' + esc(best.s.short) + '</span>' : '<span class="latest">&nbsp;</span>';
+  }
+  var cards = D.kinds.map(function (k) {
+    var from = D.sources.filter(function (s) { return D.count(s.items, k.id); });
+    var n = from.reduce(function (a, s) { return a + D.count(s.items, k.id); }, 0);
+    var accent = k.id === 'badge' ? 'var(--ok)' : k.id === 'certificate' ? 'var(--link)' : 'var(--muted)';
+    return { open: 'kind:' + k.id, label: k.title, icon: icon(k.id), n: n, from: from, accent: accent, latest: latest(k.id) };
+  });
+  var code = D.group('code');
+  var solved = code.filter(function (s) { return s.difficulty; }).reduce(function (a, s) { var d = s.difficulty; return a + d.easy + d.medium + d.hard; }, 0);
+  cards.push({ open: 'group:code', title: 'Coding profiles', sub: 'LeetCode, HackerRank and GeeksforGeeks', label: 'Coding profiles', icon: icon('code'), n: solved, unit: 'problems solved', from: code, accent: '#f59e0b',
+    latest: '<span class="latest"><b>On</b>' + code.map(function (s) { return esc(s.name); }).join(', ') + '</span>' });
+
+  document.getElementById('wallet').innerHTML = cards.map(function (c) {
+    return '<button type="button" class="tile kind" style="--accent:' + c.accent + '" data-open="' + c.open + '"' + (c.title ? ' data-title="' + esc(c.title) + '" data-sub="' + esc(c.sub) + '"' : '') +
+      ' aria-haspopup="dialog" aria-label="' + c.n + ' ' + esc(c.unit || c.label) + ' from ' + c.from.length + ' platforms. Open list">' +
+      '<span class="kind-head"><span class="kind-label">' + c.icon + esc(c.label) + '</span>' + faces(c.from) + '</span>' +
+      '<span class="big">' + c.n + (c.unit ? '<small>' + c.unit + '</small>' : '<small>from ' + c.from.length + ' platforms</small>') + '</span>' +
+      '<span class="foot">' + c.latest + '<span class="open">Open ' + D.ARROW + '</span></span></button>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

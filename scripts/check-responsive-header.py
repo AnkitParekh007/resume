@@ -116,7 +116,7 @@ try:
                     assert panel.get_attribute("aria-labelledby") == tabs.nth(selected).get_attribute("id")
                 page.keyboard.press("Tab")
                 assert page.get_by_role("tabpanel").evaluate("(el) => el === document.activeElement")
-                for badge in page.locator(".o1-tabs .cr-mark.lc, .o1-tabs .cr-mark.hf, .o1-tabs .cr-mark.gg").all():
+                for badge in page.locator(".cs-shelves .cr-mark.lc, .cs-shelves .cr-mark.hf, .cs-shelves .cr-mark.gg, .cs-shelves .cr-mark.leet, .cs-shelves .cr-mark.hr, .cs-shelves .cr-mark.gfg").all():
                     assert badge.evaluate("""el => {
                         const luminance = color => {
                             const rgb = color.match(/[\\d.]+/g).slice(0, 3).map(n => Number(n) / 255);

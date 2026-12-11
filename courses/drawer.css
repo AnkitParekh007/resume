@@ -1,0 +1,91 @@
+/* Shared pieces for the drawer variants */
+:root { --leet: #c27803; --hr: #138a4a; --gfg: #2f8d46; --ease: cubic-bezier(.2, .8, .2, 1) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --leet: #ffb547; --hr: #4ade80; --gfg: #6ee7a0 } }
+:root[data-theme="dark"] { --leet: #ffb547; --hr: #4ade80; --gfg: #6ee7a0 }
+.mark.leet { color: var(--leet); background: color-mix(in srgb, var(--leet) 16%, transparent) }
+.mark.hr { color: var(--hr); background: color-mix(in srgb, var(--hr) 16%, transparent) }
+.mark.gfg { color: var(--gfg); background: color-mix(in srgb, var(--gfg) 16%, transparent); font-size: 11px; letter-spacing: -.04em }
+.mark.lg { width: 44px; height: 44px; border-radius: 12px; font-size: 13px }
+.mark.lg svg { width: 20px; height: 20px }
+.mark.sm { width: 26px; height: 26px; border-radius: 8px; font-size: 10px }
+.mark.sm svg { width: 13px; height: 13px }
+
+.sec-head { margin-top: 36px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap }
+.sec-head h2 { font: 700 26px/1.2 var(--display); color: var(--ink); letter-spacing: -.01em }
+.sec-head p { color: var(--muted); font: 500 13px/1.4 var(--mono) }
+.sample-tag { display: inline-flex; align-items: center; gap: 6px; font: 500 11px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: #9a5b00; background: color-mix(in srgb, #f59e0b 18%, transparent); padding: 4px 7px; border-radius: 6px }
+:root[data-theme="dark"] .sample-tag { color: #fcd34d }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sample-tag { color: #fcd34d } }
+
+/* Clickable card base (a <button>) */
+.tile { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px; cursor: pointer; background: var(--sheet); border: 1px solid var(--line); border-radius: 16px; color: var(--body); transition: border-color .2s, transform .2s var(--ease), box-shadow .2s }
+.tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--link) 40%, var(--line)); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--ink) 40%, transparent) }
+.tile:focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
+.tile .open { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--link); font: 500 12.5px/1 var(--mono) }
+.tile .open svg { transition: transform .2s var(--ease) }
+.tile:hover .open svg { transform: translateX(3px) }
+.tile-name, .tile-sub { display: block }
+.tile-name { color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.25 }
+.tile-sub { color: var(--muted); font-size: 13.5px; margin-top: 2px }
+.big { font: 700 30px/1 var(--display); color: var(--ink); letter-spacing: -.02em }
+.big small { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .02em; margin-left: 6px }
+
+/* Type mix bar: badge / certificate / completed */
+.mix { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: var(--line); gap: 2px }
+.mix i { display: block; height: 100% }
+.mix .b { background: var(--ok) } .mix .c { background: var(--link) } .mix .d { background: color-mix(in srgb, var(--muted) 60%, transparent) }
+.mix .e { background: #22c55e } .mix .m { background: #f59e0b } .mix .h { background: #ef4444 }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 500 11.5px/1.3 var(--mono); color: var(--muted) }
+.legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; vertical-align: 1px; background: currentColor }
+.legend .b::before { background: var(--ok) } .legend .c::before { background: var(--link) } .legend .d::before { background: color-mix(in srgb, var(--muted) 60%, transparent) }
+.legend .e::before { background: #22c55e } .legend .m::before { background: #f59e0b } .legend .h::before { background: #ef4444 }
+
+/* Drawer */
+dialog.drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(500px, 100vw); height: 100dvh; max-height: 100dvh; max-width: 100vw; padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--paper); color: var(--body); display: flex; flex-direction: column; transform: translateX(104%); transition: transform .34s var(--ease); box-shadow: -30px 0 60px -30px rgb(10 10 40 / .35) }
+dialog.drawer:not([open]) { display: none }
+dialog.drawer.in { transform: none }
+dialog.drawer::backdrop { background: rgb(8 9 25 / 0); transition: background .34s }
+dialog.drawer.in::backdrop { background: rgb(8 9 25 / .42); backdrop-filter: blur(2px) }
+.d-head { position: sticky; top: 0; z-index: 1; padding: 20px 22px 16px; background: var(--sheet); border-bottom: 1px solid var(--line) }
+.d-top { display: flex; align-items: center; gap: 14px }
+.d-title { flex: 1; min-width: 0 }
+.d-title h2 { font: 700 22px/1.2 var(--display); color: var(--ink); letter-spacing: -.01em }
+.d-title p { margin-top: 3px; color: var(--muted); font-size: 14px }
+.d-close { all: unset; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; cursor: pointer; color: var(--body); border: 1px solid var(--line) }
+.d-close:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent) }
+.d-close:focus-visible { outline: 2px solid var(--link); outline-offset: 2px }
+.d-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.d-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font: 500 13px/1 var(--mono); text-decoration: none; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed) }
+.d-link[aria-disabled="true"] { color: var(--muted); background: none; border: 1px dashed var(--line); cursor: not-allowed }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px }
+.chips button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); font: 500 12.5px/1 var(--mono); color: var(--body) }
+.chips button b { font-weight: 500; color: var(--muted) }
+.chips button[aria-pressed="true"] { color: var(--ink); border-color: color-mix(in srgb, var(--link) 55%, var(--line)); background: color-mix(in srgb, var(--link) 10%, var(--sheet)) }
+.chips button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px }
+.d-body { flex: 1; overflow: auto; padding: 8px 22px 32px; overscroll-behavior: contain }
+.d-body h3 { margin: 22px 0 4px; display: flex; align-items: center; gap: 10px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.d-body .course { padding: 13px 0 }
+.d-body .course-title { font-size: 15px }
+.course.static { cursor: default }
+.course.static .course-title { color: var(--ink) }
+.metrics { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.metrics div { padding: 12px; border-radius: 12px; background: var(--sheet); border: 1px solid var(--line) }
+.metrics b { display: block; font: 700 20px/1.1 var(--display); color: var(--ink) }
+.metrics span { display: block; margin-top: 4px; font: 500 11px/1.3 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em }
+.diff { margin-top: 14px; display: grid; gap: 8px }
+.stars { margin-top: 14px; display: grid; gap: 6px }
+.stars div { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink) }
+.stars span { color: #f59e0b; letter-spacing: 2px }
+.stars span i { color: var(--line); font-style: normal }
+.d-empty { padding: 28px 0; color: var(--muted) }
+.d-note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: var(--body); background: color-mix(in srgb, #f59e0b 12%, var(--sheet)); border: 1px solid color-mix(in srgb, #f59e0b 35%, var(--line)) }
+
+@media (max-width: 720px) {
+  dialog.drawer { inset: auto 0 0 0; width: 100vw; height: 88dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; transform: translateY(104%) }
+  .d-head { border-radius: 20px 20px 0 0 }
+  .d-head::before { content: ""; display: block; width: 40px; height: 4px; margin: -8px auto 12px; border-radius: 4px; background: var(--line) }
+  .metrics b { font-size: 17px }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer, dialog.drawer::backdrop, .tile, .tile .open svg { transition: none }
+}

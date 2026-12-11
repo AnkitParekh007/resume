@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>A · Issuer grid · Courses &amp; certificates</title>
+<link rel="icon" href="../favicons/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="drawer.css">
+<style>
+  .grid { margin-top: 14px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px }
+  .grid.code { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .grid-label { margin-top: 22px; display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+  .grid-label::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+  .tile-top { display: flex; align-items: center; gap: 12px }
+  .tile-top > span { min-width: 0 }
+  .code .big small { display: block; margin: 6px 0 0 }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+  @media (max-width: 640px) { .grid, .grid.code { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+  @media (max-width: 460px) {
+    .grid { gap: 8px }
+    .tile { padding: 14px; gap: 10px }
+    .big { font-size: 24px }
+    .tile .mark.lg { width: 36px; height: 36px }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar">
+  <a class="brand" href="index.html">Course variants</a>
+  <nav aria-label="Course variants">
+    <a href="drawer-grid.html" aria-current="page">A · Grid</a>
+    <a href="drawer-shelves.html">B · Shelves</a>
+    <a href="drawer-types.html">C · By type</a>
+    <button class="theme" id="theme" type="button">Dark</button>
+  </nav>
+</div></header>
+<main class="page" id="main">
+  <p class="kicker">Variant A · Issuer grid</p>
+  <h1>Courses &amp; certificates</h1>
+  <p class="lede">One card per platform. Each card shows only a headline number. Click a card to see its courses, badges and certificates in a side drawer.</p>
+
+  <div class="sec-head"><h2>Learning &amp; practice</h2><p id="totals"></p></div>
+  <p class="grid-label">Academies</p>
+  <div class="grid" id="learn"></div>
+  <p class="grid-label">Problem solving</p>
+  <div class="grid code" id="code"></div>
+</main>
+<script src="data.js"></script>
+<script src="shell.js"></script>
+<script src="coding.js"></script>
+<script src="drawer.js"></script>
+<script>
+(function () {
+  var D = window.Drawer, esc = window.Courses.esc;
+  function tile(s) {
+    var head = '<span class="tile-top">' + D.mark(s.id, 'lg') + '<span><span class="tile-name">' + esc(s.name) + '</span><span class="tile-sub">' +
+      (s.group === 'code' ? (s.sample ? '<span class="sample-tag">Sample</span>' : 'Coding profile') : s.items.length + ' courses') + '</span></span></span>';
+    var big, bar;
+    if (s.group === 'code') {
+      big = '<span class="big">' + esc(s.metrics[0].value) + '<small>' + esc(s.metrics[0].label.toLowerCase()) + ' · ' + s.items.length + ' badges &amp; certs</small></span>';
+      bar = s.difficulty ? D.diffBar(s.difficulty).split('<span class="legend">')[0] : D.mixBar(s.items);
+    } else {
+      var v = s.verified === 'badges' ? D.count(s.items, 'badge') : D.count(s.items, 'certificate');
+      var unit = s.verified === 'badges' ? 'badges' : 'certificates';
+      if (!v) { v = s.items.length; unit = 'completed'; }
+      big = '<span class="big">' + v + '<small>' + unit + '</small></span>';
+      bar = D.mixBar(s.items);
+    }
+    return '<button type="button" class="tile' + (s.group === 'code' ? ' code' : '') + '" data-open="source:' + s.id + '" aria-haspopup="dialog" aria-label="' + esc(s.name) + ': ' + esc(D.summary(s)) + '. Open details">' +
+      head + big + bar + '<span class="open">View all ' + D.ARROW + '</span></button>';
+  }
+  var learn = D.group('learn'), code = D.group('code');
+  document.getElementById('learn').innerHTML = learn.map(tile).join('');
+  document.getElementById('code').innerHTML = code.map(tile).join('');
+  var all = learn.reduce(function (a, s) { return a.concat(s.items); }, []);
+  document.getElementById('totals').textContent = all.length + ' courses · ' + D.count(all, 'badge') + ' badges · ' + D.count(all, 'certificate') + ' certificates · ' + code.length + ' coding profiles';
+})();
+</script>
+</body>
+</html>
