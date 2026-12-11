@@ -119,7 +119,9 @@ try:
                 for badge in page.locator(".cs-shelves .cr-mark.lc, .cs-shelves .cr-mark.hf, .cs-shelves .cr-mark.gg, .cs-shelves .cr-mark.leet, .cs-shelves .cr-mark.hr, .cs-shelves .cr-mark.gfg").all():
                     assert badge.evaluate("""el => {
                         const luminance = color => {
-                            const rgb = color.match(/[\\d.]+/g).slice(0, 3).map(n => Number(n) / 255);
+                            // color-mix() computes to color(srgb r g b) with 0-1 channels; rgb() uses 0-255.
+                            const scale = color.startsWith("color(") ? 1 : 255;
+                            const rgb = color.match(/[\\d.]+/g).slice(0, 3).map(n => Number(n) / scale);
                             const linear = rgb.map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
                             return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
                         };
