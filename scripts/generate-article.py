@@ -13,8 +13,8 @@ import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
-from blog_provider import complete, ProviderRateLimit
-from blog_schedule import plan, slot_number
+from blog_provider import complete, ProviderRateLimit, usage_report
+from blog_schedule import plan, slot_number, SLOTS
 from blog_rich import render_prose, render_code, render_diagram, render_takeaways, parse_rich_markdown, validate_rich, flow_labels, LANGUAGES, code_blocks
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -637,7 +637,7 @@ def main():
     if list((BLOG / "articles").glob(str(day) + f"-s{slot:02d}-*/index.html")):
         print("Article already exists for this slot")
         return
-    if len(list((BLOG / "articles").glob(str(day) + "-*/index.html"))) >= 10:
+    if len(list((BLOG / "articles").glob(str(day) + "-*/index.html"))) >= SLOTS:
         print("Daily article cap reached")
         return
     category, topic, repo = plan(day, slot)
@@ -646,15 +646,24 @@ def main():
     titles = [x.findtext("title") for x in items if x.findtext("title")]
     descriptions = [x.findtext("description") for x in items if x.findtext("description")]
     try:
-        a = generate_reviewed(topic, sources, titles, descriptions, rich=True)
-    except EditorialHold as exc:
-        message = str(exc) + "."
-        print("::warning::" + message, flush=True)
-        if os.environ.get("GITHUB_STEP_SUMMARY"):
-            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                summary.write("## Blog outcome: editorial hold\n\n" + message + "\n")
-        return
-    publish(a, str(day), category, sources, slot=slot)
+        try:
+            a = generate_reviewed(topic, sources, titles, descriptions, rich=True)
+        except EditorialHold as exc:
+            message = str(exc) + "."
+            print("::warning::" + message, flush=True)
+            summarize("## Blog outcome: editorial hold\n\n" + message + "\n")
+            return
+        publish(a, str(day), category, sources, slot=slot)
+    finally:
+        # Reported on success, hold and failure alike, so every run's token spend is visible.
+        report = usage_report()
+        print("Model usage: " + report, flush=True)
+        summarize("### Model usage\n\n" + report + "\n")
+
+def summarize(text):
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+            summary.write(text)
 
 if __name__ == "__main__":
     main()

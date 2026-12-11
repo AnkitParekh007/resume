@@ -4,12 +4,14 @@ from blog_schedule import CRONS, choose_slot, plan, slot_number
 from blog_rich import parse_rich_markdown, validate_rich, render_prose, render_code, render_diagram
 
 class RichTests(unittest.TestCase):
-    def test_ten_distinct_daily_slots(self):
+    def test_two_daily_slots_rotate_all_sources(self):
         day=dt.date(2026,12,2)
-        self.assertEqual([choose_slot(c) for c in CRONS],list(range(1,11)))
-        self.assertEqual(len({plan(day,n)[2] for n in range(1,11)}),10)
+        self.assertEqual([choose_slot(c) for c in CRONS],[1,2])
+        self.assertNotEqual(plan(day,1)[2],plan(day,2)[2])
+        week=[day+dt.timedelta(days=n) for n in range(5)]
+        self.assertEqual(len({plan(d,n)[2] for d in week for n in (1,2)}),10)
         self.assertNotEqual(plan(day,1),plan(day+dt.timedelta(days=1),1))
-        for invalid in ("0","11","x"):
+        for invalid in ("0","3","10","x"):
             with self.assertRaises(ValueError):
                 slot_number(invalid)
 

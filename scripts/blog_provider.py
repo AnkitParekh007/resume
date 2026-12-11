@@ -20,6 +20,22 @@ def retry_delay(headers):
                         flags=re.I | re.M)
     return math.ceil(float(values[-1])) if values else None
 
+# Token usage of every response the provider returned this process, for the run summary.
+USAGE = []
+
+def record_usage(obj):
+    usage = obj.get("usage") if isinstance(obj, dict) else None
+    def tokens(name):
+        value = usage.get(name) if isinstance(usage, dict) else None
+        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+    USAGE.append({"prompt": tokens("prompt_tokens"), "completion": tokens("completion_tokens")})
+
+def usage_report():
+    prompt = sum(u["prompt"] for u in USAGE)
+    completion = sum(u["completion"] for u in USAGE)
+    return (f"{len(USAGE)} model response(s): {prompt:,} prompt + {completion:,} completion "
+            f"= {prompt + completion:,} tokens")
+
 def complete(base, key, payload):
     base = base.strip().rstrip("/")
     key = key.strip()
@@ -72,6 +88,8 @@ def complete(base, key, payload):
             raise RuntimeError(f"Provider HTTP {status}; code={safe}") from None
         try:
             obj = json.loads(raw)
+            # Counted before the completeness check: a truncated response still used tokens.
+            record_usage(obj)
             choice = obj["choices"][0]
             if choice["finish_reason"] != "stop":
                 raise RuntimeError("Provider completion incomplete")

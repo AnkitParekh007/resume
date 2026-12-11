@@ -1,20 +1,13 @@
 name: Generate independent engineering article
 on:
   schedule:
-    - cron: '30 0 * * *'
-    - cron: '0 2 * * *'
-    - cron: '30 3 * * *'
-    - cron: '0 5 * * *'
-    - cron: '30 6 * * *'
-    - cron: '0 8 * * *'
-    - cron: '30 9 * * *'
-    - cron: '0 11 * * *'
-    - cron: '30 12 * * *'
-    - cron: '0 14 * * *'
+    # Two articles a day (06:10 and 18:10 IST); keep in step with CRONS in scripts/blog_schedule.py.
+    - cron: '40 0 * * *'
+    - cron: '40 12 * * *'
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Daily slot number (1–10)'
+        description: 'Daily slot number (1–2)'
         type: string
         default: '1'
       connectivity_only:
@@ -57,7 +50,7 @@ jobs:
             exit 0
           fi
           count="$(find blog/articles -mindepth 1 -maxdepth 1 -type d -name "$day-*" | wc -l)"
-          if [ "$count" -ge 10 ]; then echo "mode=skip" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$count" -ge 2 ]; then echo "mode=skip" >> "$GITHUB_OUTPUT"; exit 0; fi
           # Keep only one unmerged article candidate to prevent shared archive conflicts.
           pending="$(gh pr list --base master --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("automation/blog-"))] | length')"
           if [ "$pending" -gt 0 ]; then echo "::warning::Merge existing blog candidate before generating the next slot"; echo "mode=skip" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -109,6 +102,13 @@ jobs:
           else
             python scripts/generate-article.py
           fi
+      - name: Restore cached Pagefind package
+        if: inputs.connectivity_only != true && steps.preflight.outputs.mode == 'generate'
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          # Keep the version in step with PAGEFIND_VERSION in scripts/verify-blog-candidate.py.
+          key: npm-pagefind-1.6.0-${{ runner.os }}
       - name: Rebuild search and verify public content
         if: inputs.connectivity_only != true && steps.preflight.outputs.mode != 'skip'
         env:
