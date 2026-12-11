@@ -1,4 +1,4 @@
-"""Bounded HTTPS completion transport and free-first provider chain; authorization is never passed in argv."""
+"""Bounded HTTPS completion transport; authorization is never passed in argv."""
 import json
 import math
 import os
@@ -43,7 +43,7 @@ def complete(base, key, payload):
                 "--max-filesize", "1048576", "--dump-header", str(response_headers), "--output", str(response),
                 "--write-out", "%{http_code}", "--header", "Content-Type: application/json",
                 "--data-binary", "@" + str(request), "--url", base + "/chat/completions"]
-        child_env = {k: v for k, v in os.environ.items() if k not in ("BLOG_API_KEY", "GITHUB_TOKEN", "GITHUB_MODELS_TOKEN", "GH_TOKEN", "BLOG_PUBLISH_TOKEN")}
+        child_env = {k: v for k, v in os.environ.items() if k not in ("BLOG_API_KEY", "GITHUB_TOKEN", "GH_TOKEN", "BLOG_PUBLISH_TOKEN")}
         try:
             result = subprocess.run(args, input=config, text=True, capture_output=True,
                                     timeout=125, env=child_env)
@@ -81,59 +81,3 @@ def complete(base, key, payload):
         except (ValueError, TypeError, KeyError, IndexError):
             raise RuntimeError("Invalid provider completion") from None
         return content
-
-# GitHub Models is free for public repositories and is called with the workflow's own token
-# (permission models: read), so it comes first. The configured OpenAI-compatible provider
-# (BLOG_API_BASE/BLOG_API_KEY/BLOG_MODEL, for example a Groq free-tier key) is the fallback.
-GITHUB_MODELS = "https://models.github.ai/inference"
-GITHUB_MODEL = "openai/gpt-4.1"
-GPT_OSS = ("openai/gpt-oss-120b", "openai/gpt-oss-20b")
-
-def providers(env=None):
-    env = os.environ if env is None else env
-    chain = []
-    token = env.get("GITHUB_MODELS_TOKEN", "").strip()
-    if token:
-        chain.append({"name": "github-models", "base": GITHUB_MODELS, "key": token,
-                      "model": (env.get("BLOG_GH_MODEL") or GITHUB_MODEL).strip()})
-    key, model = env.get("BLOG_API_KEY", "").strip(), env.get("BLOG_MODEL", "").strip()
-    if key and model:
-        chain.append({"name": "secondary", "key": key, "model": model,
-                      "base": (env.get("BLOG_API_BASE") or "https://api.openai.com/v1").strip().rstrip("/")})
-    if not chain:
-        raise ValueError("No model provider configured: grant models: read and set GITHUB_MODELS_TOKEN, "
-                         "or set BLOG_API_KEY and BLOG_MODEL")
-    return chain
-
-def build_payload(provider, messages, cap, schema_name, schema):
-    payload = {"model": provider["model"], "messages": messages, "max_tokens": cap,
-               "temperature": 0.2, "response_format": {"type": "json_object"}}
-    if urlsplit(provider["base"]).hostname == "api.groq.com" and provider["model"] in GPT_OSS:
-        payload["max_completion_tokens"] = payload.pop("max_tokens")
-        payload["reasoning_effort"] = "low"
-        payload["response_format"] = {"type": "json_schema", "json_schema": {
-            "name": schema_name, "strict": True, "schema": schema}}
-    return payload
-
-def complete_any(chain, messages, cap, schema_name, schema):
-    """Ask each provider in order; move on only when the provider itself fails or is rate limited.
-
-    Returns (provider name, content). A bad draft is not a provider failure: it goes back to the
-    caller's validation and repair loop. When every provider failed and one was rate limited, that
-    rate limit is raised so the caller can honour Retry-After.
-    """
-    limited = None
-    failures = []
-    for provider in chain:
-        try:
-            payload = build_payload(provider, messages, cap, schema_name, schema)
-            return provider["name"], complete(provider["base"], provider["key"], payload)
-        except ProviderRateLimit as exc:
-            limited = limited or exc
-            failures.append(provider["name"] + ": rate limited")
-        except RuntimeError as exc:
-            failures.append(provider["name"] + ": " + str(exc))
-        print("Provider " + failures[-1], flush=True)
-    if limited is not None:
-        raise limited
-    raise RuntimeError("All providers failed (" + "; ".join(failures) + ")")

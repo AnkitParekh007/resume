@@ -13,7 +13,7 @@ import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
-from blog_provider import complete_any, providers, ProviderRateLimit
+from blog_provider import complete, ProviderRateLimit
 from blog_schedule import plan, slot_number
 from blog_rich import render_prose, render_code, render_diagram, render_takeaways, parse_rich_markdown, validate_rich, flow_labels, LANGUAGES, code_blocks
 
@@ -116,16 +116,26 @@ REVIEW_TOKENS = 700
 AVOID_TITLES = 10
 
 def model(instruction, data):
+    key = os.environ["BLOG_API_KEY"]
+    base = (os.environ.get("BLOG_API_BASE") or "https://api.openai.com/v1").strip().rstrip("/")
+    model_id = os.environ["BLOG_MODEL"].strip()
+    if urllib.parse.urlsplit(base).scheme != "https":
+        raise ValueError("HTTPS required")
     reviewing = instruction == EDITOR
-    messages = [{"role": "system", "content": instruction}, {"role": "user", "content": json.dumps(data)}]
-    if len(json.dumps(messages).encode()) > 36000:
+    schema = REVIEW_SCHEMA if reviewing else ARTICLE_SCHEMA
+    cap = REVIEW_TOKENS if reviewing else WRITER_TOKENS
+    payload = {"model": model_id, "messages": [{"role": "system", "content": instruction},
+               {"role": "user", "content": json.dumps(data)}], "max_tokens": cap,
+               "temperature": 0.2, "response_format": {"type": "json_object"}}
+    if urllib.parse.urlsplit(base).hostname == "api.groq.com" and model_id in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+        payload["max_completion_tokens"] = payload.pop("max_tokens")
+        payload["reasoning_effort"] = "low"
+        payload["response_format"] = {"type": "json_schema", "json_schema": {
+            "name": "editorial_review" if reviewing else "engineering_article",
+            "strict": True, "schema": schema}}
+    if len(json.dumps(payload).encode()) > 40000:
         raise ValueError("Input budget exceeded")
-    served, content = complete_any(providers(), messages,
-                                   REVIEW_TOKENS if reviewing else WRITER_TOKENS,
-                                   "editorial_review" if reviewing else "engineering_article",
-                                   REVIEW_SCHEMA if reviewing else ARTICLE_SCHEMA)
-    print(("Editor" if reviewing else "Writer") + " served by " + served, flush=True)
-    result = json.loads(content)
+    result = json.loads(complete(base, key, payload))
     return result if reviewing else parse_markdown(result)
 
 def parse_markdown(result):

@@ -18,13 +18,12 @@ on:
         type: string
         default: '1'
       connectivity_only:
-        description: 'Test model provider connectivity without publishing'
+        description: 'Test Groq connectivity without publishing'
         type: boolean
         default: false
 permissions:
   contents: read
   pull-requests: read
-  models: read
 concurrency:
   group: independent-blog-generation
   cancel-in-progress: false
@@ -98,14 +97,13 @@ jobs:
         env:
           BLOG_EVIDENCE_CACHE: ~/.cache/blog-evidence
           BLOG_EDITOR_REVIEW: ${{ vars.BLOG_EDITOR_REVIEW }}
-          # Free GitHub Models first, with this run's own token; the configured provider is the fallback.
-          GITHUB_MODELS_TOKEN: ${{ github.token }}
-          BLOG_GH_MODEL: ${{ vars.BLOG_GH_MODEL }}
           BLOG_API_KEY: ${{ secrets.BLOG_API_KEY }}
           BLOG_API_BASE: ${{ secrets.BLOG_API_BASE || vars.BLOG_API_BASE }}
           BLOG_MODEL: ${{ secrets.BLOG_MODEL || vars.BLOG_MODEL }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          test -n "$BLOG_API_KEY" || { echo "::error::Missing repository secret BLOG_API_KEY"; exit 1; }
+          test -n "$BLOG_MODEL" || { echo "::error::Missing BLOG_MODEL (repository secret or variable)"; exit 1; }
           if [ "${{ inputs.connectivity_only }}" = "true" ]; then
             python scripts/check-blog-provider.py
           else
