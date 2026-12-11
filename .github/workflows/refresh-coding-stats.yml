@@ -1,0 +1,50 @@
+name: Refresh coding profile stats
+
+on:
+  workflow_dispatch:
+    inputs:
+      gfg_total_solved:
+        description: "Current GeeksforGeeks solved total (public unauthenticated stats are unavailable for this account)"
+        required: true
+        type: number
+        default: 55
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: refresh-coding-profile-stats
+  cancel-in-progress: false
+
+jobs:
+  refresh-and-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the portfolio
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: master
+
+      - name: Refresh LeetCode and HackerRank; enter the GFG total
+        env:
+          GFG_TOTAL_SOLVED: ${{ inputs.gfg_total_solved }}
+        run: python3 scripts/refresh-coding-stats.py
+
+      - name: Commit refreshed profile numbers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "Coding stats are already current; no source change to commit."
+          else
+            git commit -m "Refresh coding profile statistics"
+            git push origin HEAD:master
+          fi
+
+      - name: Start the portfolio deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-portfolio.yml --ref master
