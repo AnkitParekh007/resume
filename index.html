@@ -567,6 +567,96 @@ ul { list-style: none }
 .cs-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 500 11.5px/1.3 var(--mono); color: var(--muted) }
 .cs-legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; vertical-align: 1px }
 .cs-store { display: none }
+/* Courses Bento v1 — scoped to the visible section; the credential store and drawer remain unchanged. */
+@media screen {
+  #courses .cs { min-width: 0; container-type: inline-size; container-name: courses }
+  #courses .cs-kpis { gap: 10px; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible }
+  #courses .cs-kpis button {
+    position: relative; isolation: isolate; min-width: 0; padding: 17px 14px 15px;
+    border: 1px solid color-mix(in srgb, var(--dot) 27%, var(--line));
+    border-radius: 14px; background: linear-gradient(140deg, color-mix(in srgb, var(--dot) 12%, var(--sheet)), var(--sheet));
+    box-shadow: 0 5px 20px -15px var(--dot); overflow: hidden;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  #courses .cs-kpis button:nth-child(1) { --dot: var(--spark-4) !important }
+  #courses .cs-kpis button:nth-child(2) { --dot: var(--spark-2) !important }
+  #courses .cs-kpis button:nth-child(3) { --dot: var(--spark-1) !important }
+  #courses .cs-kpis button:nth-child(4) { --dot: var(--spark-3) !important }
+  #courses .cs-kpis button::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--dot) }
+  #courses .cs-kpis b { font-size: clamp(27px, 4cqi, 35px); font-variant-numeric: tabular-nums }
+  #courses .cs-kpis span { font-size: 10.5px; letter-spacing: .02em; line-height: 1.4; overflow-wrap: anywhere }
+  #courses .cs-kpis span::before { flex: none }
+  #courses .cs-shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 28px }
+  #courses .cs-shelf { min-width: 0 }
+  #courses .cs-shelf h3 { font-size: 21px; flex-wrap: wrap; gap: 6px 12px }
+  #courses .cs-shelf h3 small { font-size: 11px }
+  #courses .cs-stack { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 12px }
+  #courses .cs-tile { --accent: var(--spark-2); position: relative; isolation: isolate; overflow: hidden; min-width: 0;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: 16px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 13%, var(--sheet)), var(--sheet) 94%);
+    box-shadow: 0 7px 22px -18px var(--accent);
+  }
+  #courses .cs-tile::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); pointer-events: none }
+  #courses .cs-tile::after { content: ""; position: absolute; top: -34px; right: -28px; width: 104px; height: 104px; border: 15px solid var(--accent); border-radius: 50%; opacity: .07; z-index: -1; pointer-events: none }
+  #courses .cs-tile[data-cs-open="src:cl"] { --accent: var(--spark-4) }
+  #courses .cs-tile[data-cs-open="src:lc"] { --accent: var(--spark-1) }
+  #courses .cs-tile[data-cs-open="src:oa"] { --accent: var(--spark-2) }
+  #courses .cs-tile[data-cs-open="src:hf"] { --accent: #d97706 }
+  #courses .cs-tile[data-cs-open="src:gg"] { --accent: var(--spark-3) }
+  #courses .cs-tile[data-cs-open="src:leet"] { --accent: #d97706 }
+  #courses .cs-tile[data-cs-open="src:hr"] { --accent: var(--ok) }
+  #courses .cs-tile[data-cs-open="src:gfg"] { --accent: var(--spark-2) }
+  #courses .cs-tile .cr-mark { background: color-mix(in srgb, var(--accent) 15%, var(--sheet)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line)) }
+  #courses .cs-tile .cr-mark.cl { color: var(--ink) }
+  #courses .cs-rowc { grid-column: span 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto; gap: 5px 10px; align-content: start; align-items: center; padding: 17px 14px 14px }
+  #courses .cs-rowc:nth-child(-n+2) { grid-column: span 3; padding: 20px 18px 17px }
+  #courses .cs-rowc .cs-meta { display: contents }
+  #courses .cs-rowc .cr-mark { grid-column: 1; grid-row: 1 / 3 }
+  #courses .cs-rowc .cs-name { grid-column: 2; grid-row: 1; overflow-wrap: anywhere; font-size: 15px }
+  #courses .cs-rowc .cs-sub { grid-column: 2; grid-row: 2; margin: 0; font-size: 12px }
+  #courses .cs-rowc .cs-chev { grid-column: 3; grid-row: 1 / 3; color: var(--muted) }
+  #courses .cs-rowc .cs-num { grid-column: 1 / -1; grid-row: 3; display: flex; gap: 7px; align-items: baseline; text-align: left; align-self: end; margin: 14px 0 4px }
+  #courses .cs-num b { font-size: 32px; letter-spacing: -.035em; font-variant-numeric: tabular-nums }
+  #courses .cs-rowc:nth-child(-n+2) .cs-num b { font-size: 42px }
+  #courses .cs-num span { font-size: 12px }
+  #courses .cs-rowc .cs-mix { display: flex; grid-column: 1 / -1; grid-row: 4; max-width: none; width: 100%; margin: 0; height: 5px }
+  #courses .cs-rowc .cs-mix .badge, #courses .cs-rowc .cs-mix .certificate { background: var(--accent) }
+  #courses .cs-rowc .cs-mix .completed { background: color-mix(in srgb, var(--accent) 33%, var(--line)) }
+  #courses .cs-codec { grid-column: span 2; gap: 11px; padding: 17px 14px 15px }
+  #courses .cs-codec .cs-top { gap: 8px; align-items: center; min-height: 42px }
+  #courses .cs-codec .cs-name { font-size: 15px; overflow-wrap: anywhere }
+  #courses .cs-codec .cs-sub { font-size: 11px }
+  #courses .cs-codec .cs-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; font-size: 37px; font-variant-numeric: tabular-nums }
+  #courses .cs-codec .cs-big small { margin: 0; font-size: 11px; line-height: 1.4 }
+  #courses .cs-codec .cs-minis { font-size: 11px; gap: 5px 10px }
+  #courses .cs-codec .cs-minis:empty { display: none }
+  #courses .cs-codec .cs-legend { font-size: 10px; gap: 5px 9px }
+  #courses .cs-codec .cs-stars { color: color-mix(in srgb, #d97706 75%, var(--ink)) }
+  #courses .cs-codec .cs-minis:last-child { margin-top: auto }
+  @media (hover: hover) and (pointer: fine) {
+    #courses .cs-tile:hover, #courses .cs-kpis button:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent, var(--dot)) 65%, var(--line)); box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--accent, var(--dot)) 65%, transparent) }
+  }
+  #courses .cs-tile:focus-visible, #courses .cs-kpis button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
+  @container courses (max-width: 640px) {
+    #courses .cs-rowc:nth-child(n), #courses .cs-codec { grid-column: span 3 }
+    #courses .cs-rowc:last-child, #courses .cs-codec:last-child { grid-column: 1 / -1 }
+    #courses .cs-rowc:nth-child(n) { padding: 16px 13px 14px }
+    #courses .cs-rowc:nth-child(-n+2) .cs-num b { font-size: 36px }
+  }
+  @container courses (max-width: 440px) {
+    #courses .cs-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    #courses .cs-kpis button { padding: 14px 12px }
+    #courses .cs-stack { gap: 9px }
+    #courses .cs-rowc:nth-child(n), #courses .cs-codec { grid-column: 1 / -1 }
+    #courses .cs-rowc:nth-child(n) .cs-num b { font-size: 30px }
+    #courses .cs-codec { padding: 16px }
+    #courses .cs-codec .cs-legend { font-size: 11px }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #courses .cs-tile, #courses .cs-kpis button { transition: none }
+    #courses .cs-tile:hover, #courses .cs-kpis button:hover { transform: none }
+  }
+}
 /* Drawer */
 .cs-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(500px, 100vw); height: 100dvh; max-height: 100dvh; max-width: 100vw; padding: 0; border: 0; border-left: 1px solid var(--line); background: var(--paper); color: var(--body); flex-direction: column; transform: translateX(104%); transition: transform .34s cubic-bezier(.2, .8, .2, 1); box-shadow: -30px 0 60px -30px rgb(10 10 40 / .35) }
 .cs-drawer[open] { display: flex }
