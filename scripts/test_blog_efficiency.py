@@ -112,6 +112,25 @@ class RepairTests(unittest.TestCase):
         self.assertLessEqual(len(title), 100)
         self.assertFalse(title.endswith((" ", ".")))
 
+class WordCountTests(unittest.TestCase):
+    def rich(self, words):
+        take = {"heading": "Key takeaways", "text": "\n".join(["- a useful actionable point"] * 3), "code": ""}
+        return [take] + [{"heading": f"Part {i}", "text": " ".join(["word"] * n), "code": ""} for i, n in enumerate(words)]
+
+    def test_short_draft_feedback_names_each_section(self):
+        with self.assertRaises(ValueError) as caught:
+            g.validate_rich(self.rich([200, 50, 100, 60, 40]))
+        message = str(caught.exception)
+        self.assertIn("required 600-1500", message)
+        self.assertIn("'Part 1' 50 words", message)
+        self.assertIn("'Part 1' +120", message)
+        self.assertNotIn("'Part 0' +", message)
+
+    def test_600_words_passes_the_length_rule(self):
+        with self.assertRaises(ValueError) as caught:
+            g.validate_rich(self.rich([120] * 5))
+        self.assertNotIn("prose words", str(caught.exception))
+
 class InputBudgetTests(unittest.TestCase):
     def test_only_most_similar_titles_sent(self):
         titles = [f"Unrelated archive entry number {i}" for i in range(40)] + ["Typed front-end contracts with TypeScript"]

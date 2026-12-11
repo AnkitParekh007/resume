@@ -12,6 +12,10 @@ FENCE = chr(96)*3
 # unambiguous and the section schema stays {"heading","text","code"} for existing articles.
 CODE_JOIN = "\n"+FENCE+"\n"
 MAX_CODE_BLOCKS = 3
+# Prose words across the five body sections (takeaways and code excluded).
+MIN_PROSE = 600
+MAX_PROSE = 1500
+SECTION_TARGET = 170
 
 def code_blocks(code):
     return [block for block in code.split(CODE_JOIN) if block] if code else []
@@ -147,9 +151,17 @@ def validate_rich(sections):
     takeaways=sections[0]["text"].splitlines()
     if not 3<=len(takeaways)<=5 or not all(re.match(r"^[-*] .{12,}",x) for x in takeaways):
         raise ValueError("Provide three to five actionable takeaway bullets")
-    prose=sum(len(s["text"].split()) for s in sections[1:])
-    if not 800<=prose<=1500:
-        raise ValueError(f"Rich article prose words: {prose}; required 800-1500")
+    counts=[(s["heading"],len(s["text"].split())) for s in sections[1:]]
+    prose=sum(n for _,n in counts)
+    if not MIN_PROSE<=prose<=MAX_PROSE:
+        # Per-section feedback: the writer hits section targets far better than an article total.
+        detail="; ".join(f"'{h[:50]}' {n} words" for h,n in counts)
+        if prose<MIN_PROSE:
+            short=[f"'{h[:50]}' +{SECTION_TARGET-n}" for h,n in counts if n<SECTION_TARGET]
+            advice=f"Expand each section to about {SECTION_TARGET} words: "+", ".join(short)
+        else:
+            advice=f"Trim sections to about {SECTION_TARGET} words each"
+        raise ValueError(f"Rich article prose words: {prose}; required {MIN_PROSE}-{MAX_PROSE}. Sections: {detail}. {advice}")
     codes=[block for s in sections for block in code_blocks(s["code"])]
     if len(codes)<2 or any(c.partition("\n")[0] not in LANGUAGES or not 4<=len(c.splitlines())-1<=24 for c in codes):
         raise ValueError("Provide two substantive fenced code examples")
