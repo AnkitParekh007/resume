@@ -54,6 +54,10 @@ Explore the [portfolio](https://ankit-parekh.org/) for additional career experie
 | AI reliability and governance | Evaluation harnesses, release gates, human-in-the-loop approvals, scoped tools, evidence, auditability and failure recovery |
 | Engineering delivery | Technical leadership, CI/CD, GitHub Actions, Playwright, Docker and Kubernetes deployment patterns |
 
+## Problem solving & coding practice
+
+[![ankit77parekh on LeetCode, solved](https://coderstatscard.vercel.app/api/card?platform=leetcode&username=ankit77parekh&type=solved&theme=paper)](https://leetcode.com/u/ankit77parekh/)
+
 ## Selected open-source engineering projects
 
 These repositories provide public examples of my engineering approach. They are distinct from the commercial production work described above; individual project documentation defines implementation scope, demo limitations and release status.
