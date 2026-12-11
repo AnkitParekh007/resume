@@ -211,12 +211,19 @@ def update_hackerrank_modal(region, stats):
 
 def update_hackerrank_stars(region, stats):
     level = stats["level"]
-    return replace_once(
+    pattern = r'(aria-label=")\d+ of 5 stars(">)[★]+(<i>★★</i>)?'
+    updated, count = re.subn(
+        pattern,
+        lambda match: (
+            f'{match.group(1)}{level} of 5 stars{match.group(2)}'
+            f'{"★" * level}{match.group(3) or ""}'
+        ),
         region,
-        r'(aria-label=")\d+ of 5 stars(">)[★]+(<i>★★</i>)',
-        rf'\g<1>{level} of 5 stars\g<2>{"★" * level}\g<3>',
-        "HackerRank star label",
+        count=1,
     )
+    if count != 1:
+        raise ValueError("Could not update exactly one HackerRank star label in index.html.")
+    return updated
 
 
 def update_gfg_tile(region, total):
