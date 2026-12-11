@@ -136,21 +136,27 @@ def render_code(value):
             '</span><button type="button" class="copy-code" hidden>Copy code</button></figcaption><pre><code>'+
             highlighted+'</code></pre><p class="code-note">Illustrative example — validate in your own environment.</p></figure>')
 
+ARROW = re.compile(r"\s*(?:→|->|=>)\s*")
+
 def flow_labels(sections):
     for section in sections:
         for line in section.get("text","").splitlines():
             if line.startswith("> Diagram: "):
-                nodes=[x.strip() for x in line[len("> Diagram: "):].split(" → ")]
+                nodes=[x.strip() for x in ARROW.split(line[len("> Diagram: "):].strip())]
                 if len(nodes)==3 and all(3<=len(x)<=36 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .:/()+_-]*",x) for x in nodes):
                     return nodes
     return []
 
 def validate_rich(sections):
+    # Every broken rule is reported together: the message is the writer's repair feedback, and
+    # reporting only the first problem made each retry fix one rule and trip over the next.
     if len(sections)!=6 or sections[0]["heading"].casefold()!="key takeaways":
-        raise ValueError("Rich article requires key takeaways plus five sections")
+        found=", ".join(f"'{s['heading'][:40]}'" for s in sections) or "none"
+        raise ValueError("Rich article requires ## Key takeaways plus exactly five ## sections. Found: "+found)
+    problems=[]
     takeaways=sections[0]["text"].splitlines()
     if not 3<=len(takeaways)<=5 or not all(re.match(r"^[-*] .{12,}",x) for x in takeaways):
-        raise ValueError("Provide three to five actionable takeaway bullets")
+        problems.append("Key takeaways must be three to five '- ' bullets of at least 12 characters")
     counts=[(s["heading"],len(s["text"].split())) for s in sections[1:]]
     prose=sum(n for _,n in counts)
     if not MIN_PROSE<=prose<=MAX_PROSE:
@@ -161,31 +167,32 @@ def validate_rich(sections):
             advice=f"Expand each section to about {SECTION_TARGET} words: "+", ".join(short)
         else:
             advice=f"Trim sections to about {SECTION_TARGET} words each"
-        raise ValueError(f"Rich article prose words: {prose}; required {MIN_PROSE}-{MAX_PROSE}. Sections: {detail}. {advice}")
+        problems.append(f"Rich article prose words: {prose}; required {MIN_PROSE}-{MAX_PROSE}. Sections: {detail}. {advice}")
     # Two blocks of 4-24 lines are required; extra short snippets are fine, overlong blocks are not.
-    # Messages name the offending blocks because they are sent back to the writer.
     codes=[(s["heading"][:50],block.partition("\n")[0],len(block.splitlines())-1)
            for s in sections for block in code_blocks(s["code"])]
     unlabeled=[f"'{h}'" for h,lang,_ in codes if lang not in LANGUAGES]
     if unlabeled:
-        raise ValueError("Code blocks need a language label from: "+", ".join(sorted(LANGUAGES))+". Unlabeled in "+", ".join(unlabeled))
+        problems.append("Code blocks need a language label from: "+", ".join(sorted(LANGUAGES))+". Unlabeled in "+", ".join(unlabeled))
     too_long=[f"'{h}' {lang} {n} lines" for h,lang,n in codes if n>24]
     if too_long:
-        raise ValueError("Each code block must be at most 24 lines: "+"; ".join(too_long))
+        problems.append("Each code block must be at most 24 lines: "+"; ".join(too_long))
     if sum(4<=n for _,_,n in codes)<2:
         found="; ".join(f"'{h}' {lang} {n} lines" for h,lang,n in codes) or "none"
-        raise ValueError("Provide two substantive fenced code examples of 4-24 lines each in different places. Found: "+found)
+        problems.append("Provide two substantive fenced code examples of 4-24 lines each. Found: "+found)
+    # No diagram rule: render_diagram draws a roadmap from the section headings when the model
+    # gives no valid "> Diagram:" line.
     blocks=[block for s in sections for block in re.split(r"\n\s*\n",s["text"])]
-    if not flow_labels(sections):
-        raise ValueError("Provide an illustrative three-component architecture diagram")
     if not any(table_rows(b.splitlines()) for b in blocks):
-        raise ValueError("Provide a valid comparison table")
+        problems.append("Provide a Markdown comparison table: a header row, a |---| separator row and at least two body rows")
     if not any(re.match(r"^> (?:Tip|Warning):",b,re.I) for b in blocks):
-        raise ValueError("Provide a tip or warning callout")
+        problems.append("Provide a callout paragraph starting '> Tip:' or '> Warning:'")
     if not any("validat" in s["heading"].lower() or "test" in s["heading"].lower() for s in sections[1:]):
-        raise ValueError("Provide an explicit validation section")
+        problems.append("One ## heading must contain 'Validation' or 'Testing'")
     if not any(re.match(r"^[-*] ",b) for b in blocks if b!=sections[0]["text"]):
-        raise ValueError("Provide an implementation or validation checklist")
+        problems.append("Provide a '- ' bullet checklist outside Key takeaways")
+    if problems:
+        raise ValueError("Fix all of these: "+" | ".join(f"({i}) {p}" for i,p in enumerate(problems,1)))
 
 def render_takeaways(sections):
     # The first section is already in the TOC; style it in the ordinary flow.

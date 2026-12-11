@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
 from blog_provider import complete, ProviderRateLimit
 from blog_schedule import plan, slot_number
-from blog_rich import render_prose, render_code, render_diagram, render_takeaways, parse_rich_markdown, validate_rich, LANGUAGES, code_blocks
+from blog_rich import render_prose, render_code, render_diagram, render_takeaways, parse_rich_markdown, validate_rich, flow_labels, LANGUAGES, code_blocks
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BLOG = ROOT / "blog"

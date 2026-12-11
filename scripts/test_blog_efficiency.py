@@ -157,6 +157,21 @@ class CodeRuleTests(unittest.TestCase):
         msg = self.message([self.block("bash", 30), self.block("json", 5), "", "", ""])
         self.assertIn("'Part 0' bash 30 lines", msg)
 
+class AllProblemsTests(unittest.TestCase):
+    def test_every_broken_rule_reported_together(self):
+        take = {"heading": "Key takeaways", "text": "- a useful actionable point", "code": ""}
+        body = [{"heading": f"Part {i}", "text": " ".join(["word"] * 50), "code": ""} for i in range(5)]
+        with self.assertRaises(ValueError) as caught:
+            g.validate_rich([take] + body)
+        message = str(caught.exception)
+        for fragment in ("three to five", "prose words", "two substantive", "comparison table", "> Tip:", "Validation", "checklist"):
+            self.assertIn(fragment, message)
+        self.assertNotIn("diagram", message.lower())
+
+    def test_ascii_arrows_accepted_for_diagram(self):
+        sections = [{"heading": "A", "text": "> Diagram: Ingest API -> Queue worker => Report store", "code": ""}]
+        self.assertEqual(g.flow_labels(sections), ["Ingest API", "Queue worker", "Report store"])
+
 class InputBudgetTests(unittest.TestCase):
     def test_only_most_similar_titles_sent(self):
         titles = [f"Unrelated archive entry number {i}" for i in range(40)] + ["Typed front-end contracts with TypeScript"]
