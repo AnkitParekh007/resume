@@ -567,23 +567,22 @@ ul { list-style: none }
 .cs-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 500 11.5px/1.3 var(--mono); color: var(--muted) }
 .cs-legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; vertical-align: 1px }
 .cs-store { display: none }
-/* Courses Bento v1 — scoped to the visible section; the credential store and drawer remain unchanged. */
+/* Courses Bento v2 — scoped to the visible section; the credential store and drawer remain unchanged. */
 @media screen {
   #courses .cs { min-width: 0; container-type: inline-size; container-name: courses }
   #courses .cs-kpis { gap: 10px; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible }
   #courses .cs-kpis button {
     position: relative; isolation: isolate; min-width: 0; padding: 17px 14px 15px;
-    border: 1px solid color-mix(in srgb, var(--dot) 27%, var(--line));
+    border: 1px solid color-mix(in srgb, var(--dot) 15%, var(--line));
     border-radius: 14px; background: linear-gradient(140deg, color-mix(in srgb, var(--dot) 12%, var(--sheet)), var(--sheet));
     box-shadow: 0 5px 20px -15px var(--dot); overflow: hidden;
-    transition: transform .2s, border-color .2s, box-shadow .2s;
+    transition: transform .28s cubic-bezier(.2,.75,.25,1), border-color .28s, box-shadow .28s;
   }
   #courses .cs-kpis button:nth-child(1) { --dot: var(--spark-4) !important }
   #courses .cs-kpis button:nth-child(2) { --dot: var(--spark-2) !important }
   #courses .cs-kpis button:nth-child(3) { --dot: var(--spark-1) !important }
   #courses .cs-kpis button:nth-child(4) { --dot: var(--spark-3) !important }
-  #courses .cs-kpis button::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--dot) }
-  #courses .cs-kpis b { font-size: clamp(27px, 4cqi, 35px); font-variant-numeric: tabular-nums }
+    #courses .cs-kpis b { font-size: clamp(27px, 4cqi, 35px); font-variant-numeric: tabular-nums }
   #courses .cs-kpis span { font-size: 10.5px; letter-spacing: .02em; line-height: 1.4; overflow-wrap: anywhere }
   #courses .cs-kpis span::before { flex: none }
   #courses .cs-shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 28px }
@@ -592,12 +591,11 @@ ul { list-style: none }
   #courses .cs-shelf h3 small { font-size: 11px }
   #courses .cs-stack { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 12px }
   #courses .cs-tile { --accent: var(--spark-2); position: relative; isolation: isolate; overflow: hidden; min-width: 0;
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line)); border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--line)); border-radius: 16px;
     background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 13%, var(--sheet)), var(--sheet) 94%);
     box-shadow: 0 7px 22px -18px var(--accent);
   }
-  #courses .cs-tile::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); pointer-events: none }
-  #courses .cs-tile::after { content: ""; position: absolute; top: -34px; right: -28px; width: 104px; height: 104px; border: 15px solid var(--accent); border-radius: 50%; opacity: .07; z-index: -1; pointer-events: none }
+    #courses .cs-tile::after { content: ""; position: absolute; top: -34px; right: -28px; width: 104px; height: 104px; border: 15px solid var(--accent); border-radius: 50%; opacity: .07; z-index: -1; pointer-events: none }
   #courses .cs-tile[data-cs-open="src:cl"] { --accent: #d97757 }
   #courses .cs-tile[data-cs-open="src:lc"] { --accent: #0f766e }
   #courses .cs-tile[data-cs-open="src:oa"] { --accent: var(--ink) }
@@ -610,8 +608,7 @@ ul { list-style: none }
   /* Platform identity: brand-inspired accents; foreground remains theme-aware. */
   #courses .cs-tile .cr-mark.cl { color: #d97757 }
   #courses .cs-tile .cr-mark.oa { color: var(--ink) }
-  #courses .cs-tile[data-cs-open="src:gg"]::before { background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc05 50% 75%, #34a853 75% 100%) }
-  #courses .cs-tile[data-cs-open="src:lc"] { --accent: color-mix(in srgb, #0f766e 76%, var(--ink)) }
+    #courses .cs-tile[data-cs-open="src:lc"] { --accent: color-mix(in srgb, #0f766e 76%, var(--ink)) }
   #courses .cs-tile[data-cs-open="src:oa"] { background: linear-gradient(145deg, color-mix(in srgb, var(--ink) 7%, var(--sheet)), var(--sheet) 94%) }
   #courses .cs-rowc { grid-column: span 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto; gap: 5px 10px; align-content: start; align-items: center; padding: 17px 14px 14px }
   #courses .cs-rowc:nth-child(-n+2) { grid-column: span 3; padding: 20px 18px 17px }
@@ -638,9 +635,22 @@ ul { list-style: none }
   #courses .cs-codec .cs-legend { font-size: 10px; gap: 5px 9px }
   #courses .cs-codec .cs-stars { color: color-mix(in srgb, #d97706 75%, var(--ink)) }
   #courses .cs-codec .cs-minis:last-child { margin-top: auto }
+  /* Quiet motion: one entrance per card and short, reversible interactions. */
+  #courses .cs-tile { transition: transform .28s cubic-bezier(.2,.75,.25,1), border-color .28s, box-shadow .28s }
+  #courses .cs-tile .cr-mark { transition: transform .28s cubic-bezier(.2,.75,.25,1) }
+  #courses .cs-tile::after { transition: transform .45s cubic-bezier(.2,.75,.25,1), opacity .28s }
+  #courses .cs-tile[data-cs-open="src:gg"] { background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, #34a853 9%, transparent), transparent 62%), linear-gradient(145deg, color-mix(in srgb, #4285f4 13%, var(--sheet)), var(--sheet) 94%) }
+  #courses .cs-arrived { animation: cs-arrive .46s cubic-bezier(.2,.75,.25,1) backwards; animation-delay: var(--cs-delay, 0ms) }
+  @keyframes cs-arrive { from { opacity: .65; translate: 0 10px } to { opacity: 1; translate: 0 0 } }
   @media (hover: hover) and (pointer: fine) {
-    #courses .cs-tile:hover, #courses .cs-kpis button:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent, var(--dot)) 65%, var(--line)); box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--accent, var(--dot)) 65%, transparent) }
+    #courses .cs-tile:hover, #courses .cs-kpis button:hover {
+      transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent, var(--dot)) 32%, var(--line));
+      box-shadow: 0 13px 28px -17px color-mix(in srgb, var(--accent, var(--dot)) 58%, transparent);
+    }
+    #courses .cs-tile:hover .cr-mark { transform: scale(1.06) }
+    #courses .cs-tile:hover::after { transform: scale(1.12); opacity: .10 }
   }
+  #courses .cs-tile:active, #courses .cs-kpis button:active { transform: scale(.985) }
   #courses .cs-tile:focus-visible, #courses .cs-kpis button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px }
   @container courses (max-width: 640px) {
     #courses .cs-rowc:nth-child(n), #courses .cs-codec { grid-column: span 3 }
@@ -658,8 +668,9 @@ ul { list-style: none }
     #courses .cs-codec .cs-legend { font-size: 11px }
   }
   @media (prefers-reduced-motion: reduce) {
-    #courses .cs-tile, #courses .cs-kpis button { transition: none }
-    #courses .cs-tile:hover, #courses .cs-kpis button:hover { transform: none }
+    #courses .cs-tile, #courses .cs-kpis button, #courses .cs-tile .cr-mark, #courses .cs-tile::after { transition: none; animation: none }
+    #courses .cs-tile:hover, #courses .cs-kpis button:hover, #courses .cs-tile:active, #courses .cs-kpis button:active, #courses .cs-tile:hover .cr-mark, #courses .cs-tile:hover::after, #courses .cs-tile:hover .cs-chev { transform: none }
+    #courses .cs-arrived { animation: none }
   }
 }
 /* Drawer */
@@ -1701,6 +1712,26 @@ document.querySelectorAll('.d-wrap').forEach(w => {
   window.addEventListener('hashchange', forwardOldLink);
   forwardOldLink();
 }());
+</script>
+<script>
+/* Reveal credential cards once, without hiding content if JavaScript is unavailable. */
+(function () {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cards = document.querySelectorAll('#courses .cs-kpis button, #courses .cs-shelves .cs-tile');
+  if (!cards.length) return;
+  var observer = new IntersectionObserver(function (entries) {
+    var visible = entries.filter(function (entry) { return entry.isIntersecting; });
+    visible.sort(function (a, b) {
+      return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left;
+    });
+    visible.forEach(function (entry, index) {
+      entry.target.style.setProperty('--cs-delay', Math.min(index * 55, 165) + 'ms');
+      entry.target.classList.add('cs-arrived');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+  cards.forEach(function (card) { observer.observe(card); });
+})();
 </script>
 </body>
 </html>
