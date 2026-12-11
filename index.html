@@ -567,6 +567,61 @@ ul { list-style: none }
 .cs-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 500 11.5px/1.3 var(--mono); color: var(--muted) }
 .cs-legend span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 5px; vertical-align: 1px }
 .cs-store { display: none }
+/* Academic Bento — aligned with the credentials cards. */
+#education .edu-bento { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: repeat(2, auto); gap: 10px; min-width: 0 }
+#education .edu-tile {
+  --edu-accent: var(--spark-3); display: flex; flex-direction: column; gap: 14px;
+  min-width: 0; position: relative; isolation: isolate; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--edu-accent) 16%, var(--line)); border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--edu-accent) 13%, var(--sheet)), var(--sheet) 94%);
+  padding: 18px; box-shadow: 0 7px 22px -18px var(--edu-accent);
+}
+#education .edu-degree { grid-row: span 2; justify-content: space-between; padding: clamp(20px, 3vw, 30px); gap: 24px }
+#education .edu-university { --edu-accent: var(--spark-1) }
+#education .edu-year { --edu-accent: var(--spark-4) }
+#education .edu-tile::after { content: ""; position: absolute; width: 104px; height: 104px; top: -34px; right: -28px; border: 15px solid var(--edu-accent); opacity: .07; border-radius: 50%; z-index: -1; pointer-events: none }
+#education .edu-degree::after { width: 170px; height: 170px; border-width: 22px; top: -50px; right: -40px }
+#education .edu-symbol { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 11px; color: var(--edu-accent); background: color-mix(in srgb, var(--edu-accent) 14%, var(--sheet)); border: 1px solid color-mix(in srgb, var(--edu-accent) 24%, var(--line)) }
+#education .edu-degree .edu-symbol { width: 52px; height: 52px; border-radius: 14px }
+#education .edu-copy { display: grid; gap: 5px; min-width: 0 }
+#education .edu-label { font: 500 11px/1.5 var(--mono); letter-spacing: .035em; text-transform: uppercase; color: var(--muted) }
+#education .edu-tile h3 { color: var(--ink); font: 700 20px/1.2 var(--display); overflow-wrap: anywhere }
+#education .edu-degree h3 { font-size: clamp(25px, 3.3vw, 36px); letter-spacing: -.035em }
+#education .edu-college { font-size: 15px; line-height: 1.5; color: var(--body) }
+#education .edu-location { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--muted) }
+#education .edu-location svg { flex: none; color: var(--edu-accent) }
+#education .edu-year h3 { font-size: 34px; letter-spacing: -.035em; font-variant-numeric: tabular-nums }
+@media (max-width: 600px) {
+  #education .edu-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto }
+  #education .edu-degree { grid-column: 1 / -1; grid-row: auto }
+  #education .edu-tile { padding: 16px }
+  #education .edu-degree { padding: 22px }
+  #education .edu-university h3 { font-size: 18px }
+}
+@media (max-width: 360px) {
+  #education .edu-bento { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto }
+  #education .edu-degree { padding: 18px }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  #education .edu-tile { transition: transform .28s cubic-bezier(.2,.75,.25,1), border-color .28s, box-shadow .28s }
+  #education .edu-symbol { transition: transform .28s cubic-bezier(.2,.75,.25,1) }
+  #education .edu-tile::after { transition: transform .45s cubic-bezier(.2,.75,.25,1), opacity .28s }
+  #education .edu-tile.cs-arrived { animation: cs-arrive .46s cubic-bezier(.2,.75,.25,1) backwards; animation-delay: var(--cs-delay, 0ms) }
+}
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #education .edu-tile:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--edu-accent) 32%, var(--line)); box-shadow: 0 13px 28px -17px color-mix(in srgb, var(--edu-accent) 58%, transparent) }
+  #education .edu-tile:hover .edu-symbol { transform: scale(1.06) }
+  #education .edu-tile:hover::after { transform: scale(1.12); opacity: .10 }
+}
+@media print {
+  #education .edu-bento { grid-template-columns: 1.7fr 1fr; grid-template-rows: auto auto; gap: 6px; break-inside: avoid }
+  #education .edu-tile { padding: 10px; background: #fff !important; box-shadow: none; break-inside: avoid }
+  #education .edu-degree { grid-column: auto; grid-row: span 2 }
+  #education .edu-tile::after, #education .edu-symbol { display: none }
+  #education .edu-tile h3 { font-size: 16px }
+  #education .edu-year h3 { font-size: 20px }
+}
+
 /* Courses Bento v2 — scoped to the visible section; the credential store and drawer remain unchanged. */
 @media screen {
   #courses .cs { min-width: 0; container-type: inline-size; container-name: courses }
@@ -1160,11 +1215,25 @@ a.cs-row:hover .cs-t { color: var(--link) }
 
     <section class="row" id="education">
       <h2><span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg></span>Education<small>B.E. · 2013</small></h2>
-      <div class="edu-card">
-            <p class="when mono">2013 · Mumbai University</p>
+      <div class="edu-bento">
+        <article class="edu-tile edu-degree">
+          <span class="edu-symbol" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m22 10-10-5-10 5 10 5 10-5Z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5M22 10v6"/></svg></span>
+          <div class="edu-copy">
+            <p class="edu-label">Bachelor of Engineering</p>
             <h3>B.E. Computer Science</h3>
-            <p>Atharva College of Engineering</p>
+            <p class="edu-college">Atharva College of Engineering</p>
+            <p class="edu-location"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Mumbai, India</p>
           </div>
+        </article>
+        <article class="edu-tile edu-university">
+          <span class="edu-symbol" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5H3ZM3 20h18M6 12v5m6-5v5m6-5v5"/></svg></span>
+          <div class="edu-copy"><p class="edu-label">University</p><h3>Mumbai University</h3></div>
+        </article>
+        <article class="edu-tile edu-year">
+          <span class="edu-symbol" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg></span>
+          <div class="edu-copy"><h3>2013</h3><p class="edu-label">Graduation year</p></div>
+        </article>
+      </div>
     </section>
 
     <section class="row" id="courses"><h2><span class="tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/></svg></span>Courses &amp; certificates<small>69 courses · 5 academies · 3 coding profiles</small></h2>
@@ -1714,10 +1783,10 @@ document.querySelectorAll('.d-wrap').forEach(w => {
 }());
 </script>
 <script>
-/* Reveal credential cards once, without hiding content if JavaScript is unavailable. */
+/* Reveal academic and credential cards once, without hiding content if JavaScript is unavailable. */
 (function () {
   if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var cards = document.querySelectorAll('#courses .cs-kpis button, #courses .cs-shelves .cs-tile');
+  var cards = document.querySelectorAll('#education .edu-tile, #courses .cs-kpis button, #courses .cs-shelves .cs-tile');
   if (!cards.length) return;
   var observer = new IntersectionObserver(function (entries) {
     var visible = entries.filter(function (entry) { return entry.isIntersecting; });
