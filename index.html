@@ -784,6 +784,106 @@ a.cs-row:hover .cs-t { color: var(--link) }
   .cs-head::before { content: ""; display: block; width: 40px; height: 4px; margin: -8px auto 12px; border-radius: 4px; background: var(--line) }
   .cs-row > time { display: none }
 }
+/* Brand Bento Drawer v1 — all platform and aggregate entry points. */
+@media screen {
+  .cs-drawer { --drawer-accent: var(--spark-3); width: min(580px, 100vw); border: 0; border-radius: 22px 0 0 22px; box-shadow: -20px 0 70px -24px rgb(8 9 25 / .48); transition: transform .38s cubic-bezier(.18,.8,.22,1) }
+  .cs-drawer[data-platform="cl"], .cs-drawer [data-platform="cl"] { --drawer-accent: #d97757 }
+  .cs-drawer[data-platform="lc"], .cs-drawer [data-platform="lc"] { --drawer-accent: color-mix(in srgb, #0f766e 76%, var(--ink)) }
+  .cs-drawer[data-platform="oa"], .cs-drawer [data-platform="oa"] { --drawer-accent: var(--ink) }
+  .cs-drawer[data-platform="hf"], .cs-drawer [data-platform="hf"] { --drawer-accent: #ffd21e }
+  .cs-drawer[data-platform="gg"], .cs-drawer [data-platform="gg"] { --drawer-accent: #4285f4 }
+  .cs-drawer[data-platform="leet"], .cs-drawer [data-platform="leet"] { --drawer-accent: #ffa116 }
+  .cs-drawer[data-platform="hr"], .cs-drawer [data-platform="hr"] { --drawer-accent: #2ec866 }
+  .cs-drawer[data-platform="gfg"], .cs-drawer [data-platform="gfg"] { --drawer-accent: #2f8d46 }
+  .cs-drawer[data-platform="badge"] { --drawer-accent: var(--spark-4) }
+  .cs-drawer[data-platform="certificate"] { --drawer-accent: var(--spark-2) }
+  .cs-drawer[data-platform="learn"] { --drawer-accent: var(--spark-1) }
+  .cs-drawer.in::backdrop { background: rgb(8 9 25 / .46); backdrop-filter: blur(4px) }
+  .cs-drawer .cs-head { flex: none; padding: max(20px, env(safe-area-inset-top)) 22px 16px; background: linear-gradient(145deg, color-mix(in srgb, var(--drawer-accent) 13%, var(--sheet)), var(--sheet) 95%); border: 0; box-shadow: 0 8px 26px -23px var(--drawer-accent); z-index: 1 }
+  .cs-drawer .cs-htop { gap: 12px; align-items: center }
+  .cs-drawer .cs-htitle h2 { font-size: clamp(22px, 4vw, 29px); letter-spacing: -.035em; overflow-wrap: anywhere }
+  .cs-drawer .cs-htitle p { font-size: 12px; line-height: 1.4 }
+  .cs-drawer .cs-eyebrow { font: 500 10px/1.4 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px }
+  .cs-drawer .cs-htop .cr-mark { background: color-mix(in srgb, var(--drawer-accent) 15%, var(--sheet)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--drawer-accent) 20%, var(--line)) }
+  .cs-drawer .cs-htop .cr-mark.cl { color: #d97757 }
+  .cs-drawer .cs-close { width: 44px; height: 44px; background: var(--sheet); border-radius: 13px }
+  .cs-drawer .cs-close svg { pointer-events: none }
+  .cs-drawer .cs-controls { margin-top: 15px; display: grid; gap: 9px }
+  .cs-drawer .cs-search { display: flex; align-items: center; gap: 10px; padding: 0 13px; min-height: 44px; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; color: var(--muted) }
+  .cs-drawer .cs-search svg { flex: none }
+  .cs-drawer .cs-search:focus-within { outline: 2px solid var(--link); outline-offset: 2px }
+  .cs-drawer .cs-search input { min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ink); font: 400 16px/1.4 var(--text); outline: 0; padding: 10px 0 }
+  .cs-drawer .cs-search input::placeholder { color: var(--muted); opacity: 1; font-size: 14px }
+  .cs-drawer .cs-chips { margin: 0; gap: 6px; flex-wrap: wrap }
+  .cs-drawer .cs-chips button { min-height: 36px; box-sizing: border-box; align-items: center; border-radius: 9px; padding: 8px 10px; font: 500 12px/1.2 var(--text); white-space: nowrap }
+  .cs-drawer .cs-chips button b { font: 500 11px/1.2 var(--mono) }
+  .cs-drawer .cs-chips button[aria-pressed="true"] { background: color-mix(in srgb, var(--drawer-accent) 16%, var(--sheet)); border-color: color-mix(in srgb, var(--drawer-accent) 52%, var(--line)); color: var(--ink) }
+  .cs-drawer .cs-body { padding: 18px 22px max(28px, env(safe-area-inset-bottom)); min-height: 0; scrollbar-gutter: stable }
+  .cs-drawer .cs-overview { margin: 0 0 20px; display: grid; gap: 10px }
+  .cs-drawer .cs-overview .cs-metrics { margin: 0; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 9px }
+  .cs-drawer .cs-metrics div { min-width: 0; padding: 14px 12px; border-radius: 14px; background: linear-gradient(145deg, color-mix(in srgb, var(--drawer-accent) 12%, var(--sheet)), var(--sheet)); border: 1px solid color-mix(in srgb, var(--drawer-accent) 15%, var(--line)) }
+  .cs-drawer .cs-metrics b { font-size: clamp(24px, 5vw, 31px); letter-spacing: -.035em; font-variant-numeric: tabular-nums }
+  .cs-drawer .cs-metrics span { font-size: 10px; line-height: 1.4; letter-spacing: .015em; overflow-wrap: anywhere }
+  .cs-drawer .cs-overview .cs-mix { height: 7px }
+  .cs-drawer .cs-overview .cs-mix .badge, .cs-drawer .cs-overview .cs-mix .certificate { background: var(--drawer-accent) }
+  .cs-drawer .cs-result-count { font: 500 12px/1.4 var(--mono); color: var(--muted); margin: 5px 0 10px }
+  .cs-drawer .cs-section { margin: 0 0 20px }
+  .cs-drawer .cs-section > h3 { margin: 0 0 10px; font: 700 17px/1.3 var(--display); text-transform: none; letter-spacing: 0; color: var(--ink) }
+  .cs-drawer .cs-section > h3 .cr-mark { background: color-mix(in srgb, var(--drawer-accent) 15%, var(--sheet)); color: var(--ink) }
+  .cs-drawer .cs-section[hidden], .cs-drawer .cs-no-results[hidden] { display: none }
+  .cs-drawer .cs-body ul { display: grid; gap: 8px }
+  .cs-drawer .cs-body li .cs-row { display: grid; grid-template-columns: 36px minmax(0,1fr) auto; align-items: center; gap: 4px 11px; padding: 13px; border: 1px solid color-mix(in srgb, var(--drawer-accent) 12%, var(--line)); border-radius: 13px; background: var(--sheet); min-width: 0; transition: transform .24s, box-shadow .24s, border-color .24s }
+  .cs-drawer .cs-body li .cs-row::before { content: ""; grid-column: 1; grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--drawer-accent) 15%, var(--sheet)) }
+  .cs-drawer .cs-row .cs-item-icon { grid-column: 1; grid-row: 1 / 3; justify-self: center; color: var(--ink); z-index: 1 }
+  .cs-drawer .cs-t { grid-column: 2; grid-row: 1; font-size: 15px; font-weight: 600; overflow-wrap: anywhere }
+  .cs-drawer .cs-row .type { grid-column: 2; grid-row: 2; justify-self: start; padding: 0; font: 500 11px/1.4 var(--text); background: none; box-shadow: none; color: var(--muted) }
+  .cs-drawer .cs-row time { display: block; grid-column: 2; grid-row: 3; color: var(--muted); font-size: 11px; white-space: normal }
+  .cs-drawer .cs-row > .ic { grid-column: 3; grid-row: 1 / 3; justify-self: end; color: var(--muted); transition: transform .24s }
+  .cs-drawer .cs-row .ic-gap { display: none }
+  .cs-drawer .cs-extra { background: linear-gradient(145deg, color-mix(in srgb, var(--drawer-accent) 7%, var(--sheet)), var(--sheet)); border: 1px solid color-mix(in srgb, var(--drawer-accent) 15%, var(--line)); border-radius: 16px; padding: 14px; margin: 0 0 12px }
+  .cs-drawer .cs-extra .cs-metrics { margin: 0; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px }
+  .cs-drawer .cs-diff { margin-top: 14px; gap: 12px }
+  .cs-drawer .cs-diff .cs-mix { height: 8px }
+  .cs-drawer .cs-diff .cs-legend { gap: 8px 15px; font-size: 12px; line-height: 1.5 }
+  .cs-drawer .cs-ring { width: 152px; height: 152px; margin: 15px auto 2px; display: grid; place-items: center; border-radius: 50%; position: relative; isolation: isolate; background: var(--ring-bg) }
+  .cs-drawer .cs-ring::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: var(--sheet); z-index: -1 }
+  .cs-drawer .cs-ring b { display: block; color: var(--ink); font: 700 35px/1.1 var(--display); text-align: center }
+  .cs-drawer .cs-ring small { display: block; text-align: center; font: 500 11px/1.4 var(--mono); color: var(--muted); margin-top: 3px }
+  .cs-drawer .cs-starlist { padding: 12px; border-radius: 10px; background: var(--sheet) }
+  .cs-drawer .cs-starlist span { color: color-mix(in srgb, #d97706 76%, var(--ink)) }
+  .cs-drawer .cs-profile { display: flex; justify-content: center; min-height: 44px; padding: 10px 14px; width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--drawer-accent) 17%, var(--sheet)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--drawer-accent) 35%, var(--line)); border-radius: 11px }
+  .cs-drawer .cs-profile[aria-disabled="true"] { background: none; color: var(--muted); border: 1px dashed var(--line) }
+  .cs-drawer .cs-empty, .cs-drawer .cs-no-results { border: 1px dashed var(--line); border-radius: 12px; padding: 16px; margin: 0; color: var(--muted); font-size: 14px; text-align: center }
+  .cs-drawer .cs-row:focus-visible, .cs-drawer .cs-profile:focus-visible { outline: 2px solid var(--link); outline-offset: 2px }
+  @media (hover: hover) and (pointer: fine) {
+    .cs-drawer a.cs-row:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--drawer-accent) 32%, var(--line)); box-shadow: 0 8px 18px -14px var(--drawer-accent) }
+    .cs-drawer a.cs-row:hover .cs-t { color: var(--ink) }
+    .cs-drawer a.cs-row:hover > .ic { transform: translate(2px,-2px) }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cs-drawer.in .cs-body.cs-enter .cs-overview, .cs-drawer.in .cs-body.cs-enter .cs-section { animation: cs-drawer-content .3s cubic-bezier(.2,.75,.25,1) backwards }
+    .cs-drawer.in .cs-body.cs-enter .cs-section:nth-of-type(2) { animation-delay: 45ms }
+    .cs-drawer.in .cs-body.cs-enter .cs-section:nth-of-type(3) { animation-delay: 90ms }
+    .cs-drawer.in .cs-body.cs-enter li:nth-child(-n+6) { animation: cs-drawer-content .3s cubic-bezier(.2,.75,.25,1) backwards; animation-delay: calc(var(--cs-item-index, 0) * 35ms) }
+    .cs-drawer.in .cs-body.cs-enter .cs-ring { animation: cs-ring-enter .55s cubic-bezier(.2,.75,.25,1) backwards }
+    @keyframes cs-drawer-content { from { opacity: .5; translate: 0 7px } to { opacity: 1; translate: 0 0 } }
+    @keyframes cs-ring-enter { from { opacity: .5; scale: .94 } to { opacity: 1; scale: 1 } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-drawer, .cs-drawer::backdrop, .cs-drawer .cs-row, .cs-drawer .cs-row > .ic { transition: none }
+    .cs-drawer a.cs-row:hover, .cs-drawer a.cs-row:hover > .ic { transform: none }
+  }
+  @media (max-width: 760px) {
+    .cs-drawer { width: 100%; height: 92dvh; max-height: 92dvh; border-radius: 20px 20px 0 0 }
+    .cs-drawer .cs-head { padding: 16px 16px 12px; max-height: 48dvh; overflow: auto }
+    .cs-drawer .cs-head::before { margin-bottom: 8px }
+    .cs-drawer .cs-body { padding: 14px 16px max(20px, env(safe-area-inset-bottom)); scrollbar-gutter: auto }
+    .cs-drawer .cs-chips { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 5px }
+    .cs-drawer .cs-chips button { flex: none; min-height: 40px }
+    .cs-drawer .cs-metrics div { padding: 12px 10px }
+    .cs-drawer .cs-body li .cs-row { padding: 12px }
+  }
+}
 @media print {
   .cs-store { display: block; margin-top: 16px }
   .cs-store h3 { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px }
@@ -1560,81 +1660,185 @@ a.cs-row:hover .cs-t { color: var(--link) }
   compactNav.addEventListener('change', resetNav);
 
   // Courses: cards open a side drawer built from the static lists in #csStore.
-  var csStore = document.getElementById('csStore'), csDrawer = document.getElementById('csDrawer'), csOpener = null, csState = null;
+  var csStore = document.getElementById('csStore'), csDrawer = document.getElementById('csDrawer'), csOpener = null, csState = null, csClosing = false, csCloseTimer = 0, csPrevOverflow = '';
   var csKinds = [['badge', 'Badges'], ['certificate', 'Certificates'], ['completed', 'Completed']];
-  var csGroups = { learn: ['All courses', '69 courses across 5 academies'], code: ['Problem solving', 'LeetCode, HackerRank and GeeksforGeeks'] };
   var csSrcs = Array.prototype.slice.call(csStore.querySelectorAll('.cs-src'));
   function csEsc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function csCount(src, kind) { return src.querySelectorAll(kind === 'all' ? 'li' : 'li[data-kind="' + kind + '"]').length; }
   function csChips(opts, active) {
-    if (opts.length < 3) return '';
-    return '<div class="cs-chips" role="group" aria-label="Filter">' + opts.map(function (o) {
+    if (opts.length < 2) return '';
+    return '<div class="cs-chips" role="group" aria-label="Filter credentials">' + opts.map(function (o) {
       return '<button type="button" data-chip="' + o[0] + '" aria-pressed="' + (o[0] === active) + '">' + csEsc(o[1]) + ' <b>' + o[2] + '</b></button>';
     }).join('') + '</div>';
   }
-  function csClose() { return '<button class="cs-close" type="button" data-cs-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; }
+  function csClose() { return '<button class="cs-close" type="button" data-cs-close aria-label="Close drawer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'; }
+  function csIcon(kind) {
+    var path = kind === 'completed' ? '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>' : '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/>';
+    return '<svg class="cs-item-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+  }
   function csList(src, kind) {
-    var ul = src.querySelector('ul').cloneNode(true), shown = 0;
-    ul.querySelectorAll('li').forEach(function (li) { li.hidden = kind !== 'all' && li.dataset.kind !== kind; if (!li.hidden) shown++; });
-    if (shown) return ul;
-    var p = document.createElement('p');
-    p.className = 'cs-empty';
-    p.textContent = src.dataset.group === 'code' ? 'No badges or certificates yet. Practice stats are above.' : 'Nothing here yet.';
-    return p;
+    var ul = src.querySelector('ul').cloneNode(true);
+    ul.querySelectorAll('li').forEach(function (li, i) {
+      li.hidden = kind !== 'all' && li.dataset.kind !== kind;
+      li.style.setProperty('--cs-item-index', Math.min(i, 5));
+      var row = li.querySelector('.cs-row');
+      if (row) row.insertAdjacentHTML('afterbegin', csIcon(li.dataset.kind));
+    });
+    return ul;
+  }
+  function csMetrics(items) {
+    return '<div class="cs-metrics">' + items.map(function (x) { return '<div><b>' + csEsc(x[0]) + '</b><span>' + csEsc(x[1]) + '</span></div>'; }).join('') + '</div>';
+  }
+  function csOverview(items, mix) {
+    var el = document.createElement('div'); el.className = 'cs-overview';
+    el.innerHTML = csMetrics(items) + (mix || ''); return el;
+  }
+  function csAcademyOverview(src) {
+    var total = csCount(src, 'all'), items = [[total, 'Courses']];
+    var bars = [];
+    csKinds.forEach(function (k) {
+      var count = csCount(src, k[0]);
+      if (count) { items.push([count, k[1]]); bars.push('<i class="' + k[0] + '" style="width:' + (count / total * 100) + '%"></i>'); }
+    });
+    return csOverview(items, '<div class="cs-mix" aria-hidden="true">' + bars.join('') + '</div>');
+  }
+  function csCodeExtra(src) {
+    var extra = src.querySelector('.cs-extra');
+    if (!extra) return null;
+    var clone = extra.cloneNode(true), diff = clone.querySelector('.cs-diff'), first = clone.querySelector('.cs-metrics b');
+    if (diff && first) {
+      var bars = diff.querySelectorAll('.cs-mix i'), parts = [], offset = 0;
+      Array.prototype.forEach.call(bars, function (bar) {
+        var width = Math.max(0, parseFloat(bar.style.width) || 0);
+        var color = bar.classList.contains('easy') ? '#16a34a' : bar.classList.contains('med') ? '#f59e0b' : '#dc2626';
+        if (width > 0) { parts.push(color + ' ' + offset + '% ' + Math.min(100, offset + width) + '%'); offset += width; }
+      });
+      if (parts.length && offset > 0) {
+        if (offset < 100) parts.push('var(--line) ' + offset + '% 100%');
+        var ring = document.createElement('div'); ring.className = 'cs-ring'; ring.setAttribute('aria-hidden', 'true');
+        ring.style.setProperty('--ring-bg', 'conic-gradient(' + parts.join(',') + ')');
+        ring.innerHTML = '<div><b>' + csEsc(first.textContent) + '</b><small>Solved</small></div>';
+        diff.before(ring);
+      }
+    }
+    return clone;
+  }
+  function csSearchControls(opts, active) {
+    return '<div class="cs-controls"><label class="cs-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input type="search" data-cs-search aria-label="Search courses and credentials" placeholder="Search courses and credentials..." autocomplete="off"></label>' + csChips(opts, active) + '</div>';
+  }
+  function csApplySearch() {
+    var query = (csState.query || '').trim().toLowerCase(), count = 0;
+    csDrawer.querySelectorAll('.cs-section').forEach(function (section) {
+      var visible = 0;
+      section.querySelectorAll('li').forEach(function (li) {
+        var match = !query || (li.textContent + ' ' + section.dataset.name).toLowerCase().indexOf(query) !== -1;
+        li.hidden = !match; if (match) { visible++; count++; }
+      });
+      section.hidden = !visible && !section.querySelector('.cs-extra') && !!section.querySelector('ul');
+    });
+    var status = csDrawer.querySelector('.cs-result-count'), empty = csDrawer.querySelector('.cs-no-results');
+    if (status) status.textContent = count + (count === 1 ? ' credential' : ' credentials') + (query ? ' matching your search' : '');
+    if (empty) empty.hidden = count !== 0;
+  }
+  function csSection(src, kind, showHeading, includeStats) {
+    var section = document.createElement('section'); section.className = 'cs-section'; section.dataset.platform = src.dataset.csSrc; section.dataset.name = src.dataset.name;
+    if (showHeading) {
+      var h = src.querySelector('h3').cloneNode(true);
+      if (src.hasAttribute('data-sample')) h.insertAdjacentHTML('beforeend', '<span class="cs-sample">Sample</span>');
+      section.appendChild(h);
+    }
+    if (includeStats) { var extra = csCodeExtra(src); if (extra) section.appendChild(extra); }
+    if (csCount(src, kind)) {
+      var list = csList(src, kind);
+      list.querySelectorAll('li[hidden]').forEach(function (li) { li.remove(); });
+      section.appendChild(list);
+    }
+    return section;
   }
   function csPaint(focusChip) {
     var head = document.createElement('div'), body = document.createElement('div');
-    head.className = 'cs-head'; body.className = 'cs-body';
-    var f = csState.filter;
+    head.className = 'cs-head'; body.className = 'cs-body cs-enter';
+    var f = csState.filter, isCode = false, searchable = true, opts = [], title, sub, mark = '', groups = [];
+    csDrawer.dataset.platform = csState.src || csState.kind || csState.group;
     if (csState.src) {
-      var src = csStore.querySelector('[data-cs-src="' + csState.src + '"]');
-      var lis = src.querySelectorAll('li');
-      var opts = [['all', 'All', lis.length]].concat(csKinds.map(function (k) { return [k[0], k[1], src.querySelectorAll('li[data-kind="' + k[0] + '"]').length]; }).filter(function (o) { return o[2]; }));
-      head.innerHTML = '<div class="cs-htop">' + src.querySelector('h3 .cr-mark').outerHTML.replace(/--m:\d+px/, '--m:44px') +
-        '<div class="cs-htitle"><h2 id="csTitle">' + csEsc(src.dataset.name) + '</h2><p>' + csEsc(src.dataset.summary) + '</p></div>' + csClose() + '</div>';
-      var extra = src.querySelector('.cs-extra');
-      if (extra) head.appendChild(extra.cloneNode(true));
-      head.insertAdjacentHTML('beforeend', csChips(opts, f));
-      body.appendChild(csList(src, f));
+      var src = csSrcs.find(function (s) { return s.dataset.csSrc === csState.src; });
+      if (!src) return;
+      isCode = src.dataset.group === 'code'; title = src.dataset.name; sub = src.dataset.summary;
+      mark = src.querySelector('h3 .cr-mark').outerHTML.replace(/--m:\d+px/, '--m:48px');
+      if (!isCode) {
+        body.appendChild(csAcademyOverview(src));
+        opts = [['all', 'All', csCount(src, 'all')]].concat(csKinds.map(function (k) { return [k[0], k[1], csCount(src, k[0])]; }).filter(function (o) { return o[2]; }));
+      }
+      searchable = !isCode;
+      groups.push(csSection(src, f, false, isCode));
     } else {
-      var pool = csSrcs.filter(function (s) { return csState.group ? s.dataset.group === csState.group : s.querySelector('li[data-kind="' + csState.kind + '"]'); });
-      var sel = function (s) { return csState.kind ? s.querySelectorAll('li[data-kind="' + csState.kind + '"]').length : s.querySelectorAll('li').length; };
-      var total = pool.reduce(function (n, s) { return n + sel(s); }, 0);
-      var title = csState.kind ? csKinds.filter(function (k) { return k[0] === csState.kind; })[0][1] : csGroups[csState.group][0];
-      var sub = csState.kind ? total + ' across ' + pool.length + ' platforms' : csGroups[csState.group][1];
-      head.innerHTML = '<div class="cs-htop"><div class="cs-htitle"><h2 id="csTitle">' + csEsc(title) + '</h2><p>' + csEsc(sub) + '</p></div>' + csClose() + '</div>' +
-        (csState.group === 'code' ? '' : csChips([['all', 'All', total]].concat(pool.map(function (s) { return [s.dataset.csSrc, s.dataset.short, sel(s)]; })), f));
-      pool.filter(function (s) { return f === 'all' || s.dataset.csSrc === f; }).forEach(function (s) {
-        body.appendChild(s.querySelector('h3').cloneNode(true));
-        if (s.hasAttribute('data-sample')) body.lastChild.insertAdjacentHTML('beforeend', '<span class="cs-sample">Sample</span>');
-        var ex = csState.group === 'code' && s.querySelector('.cs-extra');
-        if (ex) body.appendChild(ex.cloneNode(true));
-        if (!ex || s.querySelector('li')) body.appendChild(csList(s, csState.kind || 'all'));
-      });
+      var pool = csSrcs.filter(function (s) { return csState.group ? s.dataset.group === csState.group : csCount(s, csState.kind) > 0; });
+      var kind = csState.kind || 'all';
+      var total = pool.reduce(function (n, s) { return n + csCount(s, kind); }, 0);
+      isCode = csState.group === 'code'; searchable = !isCode;
+      title = csState.kind ? csKinds.find(function (k) { return k[0] === csState.kind; })[1] : isCode ? 'Problem solving' : 'All courses';
+      sub = isCode ? pool.length + ' coding profiles' : total + ' across ' + pool.length + ' platforms';
+      if (isCode) {
+        var solved = pool.reduce(function (n, s) {
+          var metrics = Array.prototype.slice.call(s.querySelectorAll('.cs-metrics div'));
+          var metric = metrics.find(function (m) { return m.querySelector('span').textContent.trim().toLowerCase() === 'solved'; });
+          return n + (metric ? parseInt(metric.querySelector('b').textContent, 10) || 0 : 0);
+        }, 0);
+        body.appendChild(csOverview([[solved, 'Problems solved'], [pool.length, 'Coding profiles']]));
+      } else {
+        var overview = [[total, csState.kind ? title : 'Courses'], [pool.length, 'Platforms']];
+        if (!csState.kind) csKinds.slice(0, 2).forEach(function (k) { overview.push([pool.reduce(function (n,s) { return n + csCount(s,k[0]); }, 0), k[1]]); });
+        body.appendChild(csOverview(overview));
+        opts = [['all', 'All', total]].concat(pool.map(function (s) { return [s.dataset.csSrc, s.dataset.short, csCount(s, kind)]; }));
+      }
+      pool.filter(function (s) { return f === 'all' || s.dataset.csSrc === f; }).forEach(function (s) { groups.push(csSection(s, kind, true, isCode)); });
+    }
+    head.innerHTML = '<div class="cs-htop">' + mark + '<div class="cs-htitle"><div class="cs-eyebrow">Courses &amp; certificates / ' + (isCode ? 'Problem solving' : 'Credentials') + '</div><h2 id="csTitle">' + csEsc(title) + '</h2><p>' + csEsc(sub) + '</p></div>' + csClose() + '</div>';
+    if (searchable) {
+      head.insertAdjacentHTML('beforeend', csSearchControls(opts, f));
+      head.querySelector('[data-cs-search]').value = csState.query || '';
+      var count = document.createElement('p'); count.className = 'cs-result-count'; count.setAttribute('role', 'status'); body.appendChild(count);
+    }
+    groups.forEach(function (section) { body.appendChild(section); });
+    if (searchable) {
+      var empty = document.createElement('p'); empty.className = 'cs-no-results'; empty.textContent = 'No matching credentials. Try a different search or filter.'; empty.hidden = true; body.appendChild(empty);
     }
     csDrawer.replaceChildren(head, body);
-    if (focusChip) { var b = csDrawer.querySelector('[data-chip="' + focusChip + '"]'); if (b) b.focus(); }
+    if (searchable) csApplySearch();
+    if (focusChip) { var chip = csDrawer.querySelector('[data-chip="' + focusChip + '"]'); if (chip) chip.focus(); }
   }
   function csOpen(spec, from) {
-    csOpener = from; csState = spec; spec.filter = 'all';
+    if (csClosing) return;
+    csOpener = from; csState = spec; spec.filter = 'all'; spec.query = '';
     csPaint();
     if (!csDrawer.open) {
+      csPrevOverflow = document.documentElement.style.overflow;
       csDrawer.showModal();
       document.documentElement.style.overflow = 'hidden';
-      requestAnimationFrame(function () { requestAnimationFrame(function () { csDrawer.classList.add('in'); }); });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (csDrawer.open && !csClosing) csDrawer.classList.add('in'); }); });
     }
     csDrawer.querySelector('.cs-close').focus();
   }
   function csShut() {
-    if (!csDrawer.open) return;
-    csDrawer.classList.remove('in');
-    var done = function () { csDrawer.close(); document.documentElement.style.overflow = ''; if (csOpener) csOpener.focus(); };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 300);
+    if (!csDrawer.open || csClosing) return;
+    csClosing = true; csDrawer.classList.remove('in');
+    var done = function () { csCloseTimer = 0; if (csDrawer.open) csDrawer.close(); };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else csCloseTimer = setTimeout(done, 380);
   }
+  csDrawer.addEventListener('close', function () {
+    if (csCloseTimer) clearTimeout(csCloseTimer);
+    csCloseTimer = 0; csClosing = false; csDrawer.classList.remove('in');
+    document.documentElement.style.overflow = csPrevOverflow;
+    if (csOpener && csOpener.isConnected) csOpener.focus({ preventScroll: true });
+  });
   csDrawer.addEventListener('cancel', function (e) { e.preventDefault(); csShut(); });
+  csDrawer.addEventListener('input', function (e) {
+    if (e.target.matches('[data-cs-search]')) { csState.query = e.target.value; csApplySearch(); }
+  });
   csDrawer.addEventListener('click', function (e) {
     if (e.target.closest('[data-cs-close]')) return csShut();
     var chip = e.target.closest('[data-chip]');
-    if (chip) { csState.filter = chip.dataset.chip; return csPaint(csState.filter); }
+    if (chip && !csClosing) { csState.filter = chip.dataset.chip; return csPaint(csState.filter); }
     if (e.target === csDrawer) {
       var r = csDrawer.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) csShut();
@@ -1643,8 +1847,7 @@ a.cs-row:hover .cs-t { color: var(--link) }
   document.querySelectorAll('[data-cs-open]').forEach(function (b) {
     b.addEventListener('click', function () {
       var v = b.dataset.csOpen.split(':'), spec = {};
-      spec[v[0]] = v[1];
-      csOpen(spec, b);
+      spec[v[0]] = v[1]; csOpen(spec, b);
     });
   });
   window.addEventListener('beforeprint', function () {
