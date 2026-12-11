@@ -171,8 +171,10 @@ def tidy_markdown(markdown):
             else:
                 out.append(line)
             continue
-        if stripped.startswith(FENCE):
-            language = stripped[len(FENCE):].strip().lower()
+        # Only column-0 fences open a code block, exactly as parse_rich_markdown reads them; an
+        # indented fence (for example inside a list) stays prose, as it always has.
+        if line.startswith(FENCE):
+            language = line[len(FENCE):].strip().lower()
             language = FENCE_ALIASES.get(language, language if language in LANGUAGES else "text")
             out.append(FENCE + language)
             fenced = True
@@ -456,7 +458,8 @@ RULES = ("Use supplied excerpts for factual claims about actual projects. Genera
 WRITER = ("Write a professional, original engineering tutorial for senior engineers. " + RULES +
           " Return JSON title, description, markdown, sources. Start with ## Key takeaways and 3-5 useful bullets. "
           "Then write five ## sections, 850-1100 prose words total, with short paragraphs and specific design choices. "
-          "Include at least two fenced code examples (one per section; language ts, typescript, js, javascript, "
+          "Include at least two fenced code examples (never more than one per section, never before the first ## heading, "
+          "fences at the start of a line; language ts, typescript, js, javascript, "
           "python, json, yaml, bash, sql or text), each 4-16 lines, explicitly illustrative and explained. "
           "Include a Markdown comparison table with a header and at least two rows, and a concrete validation checklist. "
           "Include a separate line > Diagram: Component A → Component B → Component C, replacing placeholders with three short concrete components of the proposed architecture. "

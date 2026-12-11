@@ -23,8 +23,14 @@ def parse_rich_markdown(markdown):
             continue
         if line.startswith(FENCE):
             language=line[len(FENCE):].strip().lower()
-            if current is None or current["code"] or language not in LANGUAGES:
-                raise ValueError("Unsupported Markdown code fence")
+            # Specific messages: they are sent back to the writer as repair feedback.
+            if current is None:
+                raise ValueError("Unsupported Markdown code fence: code must come after a ## section heading")
+            if current["code"]:
+                raise ValueError("Unsupported Markdown code fence: section '" + current["heading"][:60]
+                                 + "' has a second code block; use at most one code block per ## section")
+            if language not in LANGUAGES:
+                raise ValueError("Unsupported Markdown code fence: language must be one of " + ", ".join(sorted(LANGUAGES)))
             current["code"]=language+"\n"
             fenced=True
         elif line.startswith("## "):

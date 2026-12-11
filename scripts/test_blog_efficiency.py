@@ -71,6 +71,17 @@ class RepairTests(unittest.TestCase):
         raw = "## Code\ntext\n" + FENCE + "bash\n## not a heading\n### nor this\n" + FENCE
         self.assertIn("## not a heading\n### nor this", g.tidy_markdown(raw))
 
+    def test_indented_fences_stay_prose_like_before(self):
+        raw = "## Steps\n- run this:\n  " + FENCE + "bash\n  make test\n  " + FENCE + "\nmore text\n" + FENCE + "bash\nmake build\n" + FENCE
+        self.assertEqual(g.tidy_markdown(raw), raw)
+        sections = g.parse_rich_markdown(g.tidy_markdown(raw))
+        self.assertEqual(sections[0]["code"], "bash\nmake build")
+
+    def test_second_code_block_error_names_the_section(self):
+        raw = "## Design\ntext\n" + FENCE + "bash\na\n" + FENCE + "\n" + FENCE + "bash\nb\n" + FENCE
+        with self.assertRaisesRegex(ValueError, "'Design' has a second code block"):
+            g.parse_rich_markdown(g.tidy_markdown(raw))
+
     def test_takeaway_markers_normalized_and_capped(self):
         sections = [{"heading": "Key takeaways", "text": "• first useful point here\n\n1. second useful point\n+ third\n- 4\n- 5\n- 6", "code": ""}]
         text = g.tidy_takeaways(sections)[0]["text"].splitlines()
