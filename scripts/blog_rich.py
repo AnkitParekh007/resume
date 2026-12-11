@@ -7,6 +7,14 @@ def esc(text):
 
 LANGUAGES = {"ts","typescript","js","javascript","python","json","yaml","bash","sql","text"}
 FENCE = chr(96)*3
+# A section's "code" may hold several blocks, each "language\nbody", joined by a bare fence line.
+# A bare fence line can never occur inside a block (it would have closed the fence), so the join is
+# unambiguous and the section schema stays {"heading","text","code"} for existing articles.
+CODE_JOIN = "\n"+FENCE+"\n"
+MAX_CODE_BLOCKS = 3
+
+def code_blocks(code):
+    return [block for block in code.split(CODE_JOIN) if block] if code else []
 
 def parse_rich_markdown(markdown):
     if not isinstance(markdown,str) or len(markdown)>24000:
@@ -26,12 +34,12 @@ def parse_rich_markdown(markdown):
             # Specific messages: they are sent back to the writer as repair feedback.
             if current is None:
                 raise ValueError("Unsupported Markdown code fence: code must come after a ## section heading")
-            if current["code"]:
+            if len(code_blocks(current["code"]))>=MAX_CODE_BLOCKS:
                 raise ValueError("Unsupported Markdown code fence: section '" + current["heading"][:60]
-                                 + "' has a second code block; use at most one code block per ## section")
+                                 + f"' has more than {MAX_CODE_BLOCKS} code blocks")
             if language not in LANGUAGES:
                 raise ValueError("Unsupported Markdown code fence: language must be one of " + ", ".join(sorted(LANGUAGES)))
-            current["code"]=language+"\n"
+            current["code"]=(current["code"].rstrip("\n")+CODE_JOIN if current["code"] else "")+language+"\n"
             fenced=True
         elif line.startswith("## "):
             if current is not None:
@@ -142,7 +150,7 @@ def validate_rich(sections):
     prose=sum(len(s["text"].split()) for s in sections[1:])
     if not 800<=prose<=1500:
         raise ValueError(f"Rich article prose words: {prose}; required 800-1500")
-    codes=[s["code"] for s in sections if s["code"]]
+    codes=[block for s in sections for block in code_blocks(s["code"])]
     if len(codes)<2 or any(c.partition("\n")[0] not in LANGUAGES or not 4<=len(c.splitlines())-1<=24 for c in codes):
         raise ValueError("Provide two substantive fenced code examples")
     blocks=[block for s in sections for block in re.split(r"\n\s*\n",s["text"])]

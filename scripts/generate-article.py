@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from difflib import SequenceMatcher
 from blog_provider import complete, ProviderRateLimit
 from blog_schedule import plan, slot_number
-from blog_rich import render_prose, render_code, render_diagram, render_takeaways, parse_rich_markdown, validate_rich, LANGUAGES
+from blog_rich import render_prose, render_code, render_diagram, render_takeaways, parse_rich_markdown, validate_rich, LANGUAGES, code_blocks
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BLOG = ROOT / "blog"
@@ -275,7 +275,7 @@ def validate(a, sources, titles, descriptions=(), rich=False):
         if not isinstance(s, dict) or set(s) != {"heading","text","code"} or not all(safe_text(v) for v in s.values()):
             raise ValueError("Section schema")
         words += len(s["text"].split())
-        if len(s["code"]) > 1500 or not 1 <= len(s["heading"].strip()) <= 100 or not s["text"].strip():
+        if any(len(block) > 1500 for block in code_blocks(s["code"])) or not 1 <= len(s["heading"].strip()) <= 100 or not s["text"].strip():
             raise ValueError("Section limits")
     print(f"Article prose words: {words}", flush=True)
     if rich:
@@ -350,7 +350,7 @@ def publish(a, day, category, sources, slot=None):
         heading = esc(section["heading"])
         toc.append(f'<li><a href="#{anchor}">{heading}</a></li>')
         paragraphs = render_prose(section["text"])
-        code = render_code(section["code"]) if section["code"] else ""
+        code = "".join(render_code(block) for block in code_blocks(section["code"]))
         sections.append(f'<h2 id="{anchor}">{heading}</h2>' + paragraphs + code)
     refs = "".join('<li><a href="' + esc(s["url"]) + '">' + esc(s["url"].split("/blob/")[0].removeprefix("https://github.com/") + " · " + s["url"].rsplit("/",1)[-1]) + "</a></li>"
                    for s in sources if s["id"] in a["sources"])
@@ -458,7 +458,7 @@ RULES = ("Use supplied excerpts for factual claims about actual projects. Genera
 WRITER = ("Write a professional, original engineering tutorial for senior engineers. " + RULES +
           " Return JSON title, description, markdown, sources. Start with ## Key takeaways and 3-5 useful bullets. "
           "Then write five ## sections, 850-1100 prose words total, with short paragraphs and specific design choices. "
-          "Include at least two fenced code examples (never more than one per section, never before the first ## heading, "
+          "Include at least two fenced code examples (at most two per section, never before the first ## heading, "
           "fences at the start of a line; language ts, typescript, js, javascript, "
           "python, json, yaml, bash, sql or text), each 4-16 lines, explicitly illustrative and explained. "
           "Include a Markdown comparison table with a header and at least two rows, and a concrete validation checklist. "

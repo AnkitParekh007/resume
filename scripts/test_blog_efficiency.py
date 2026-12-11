@@ -77,9 +77,26 @@ class RepairTests(unittest.TestCase):
         sections = g.parse_rich_markdown(g.tidy_markdown(raw))
         self.assertEqual(sections[0]["code"], "bash\nmake build")
 
-    def test_second_code_block_error_names_the_section(self):
-        raw = "## Design\ntext\n" + FENCE + "bash\na\n" + FENCE + "\n" + FENCE + "bash\nb\n" + FENCE
-        with self.assertRaisesRegex(ValueError, "'Design' has a second code block"):
+    def test_several_code_blocks_in_one_section_render_in_order(self):
+        block = lambda lang, word: FENCE + lang + "\n" + "\n".join(f"{word} {i}" for i in range(4)) + "\n" + FENCE
+        raw = "## Design\ntext\n" + block("bash", "<run>") + "\nmiddle\n" + block("python", "step")
+        section = g.parse_rich_markdown(g.tidy_markdown(raw))[0]
+        self.assertEqual([b.partition("\n")[0] for b in g.code_blocks(section["code"])], ["bash", "python"])
+        self.assertIn("middle", section["text"])
+        html = "".join(g.render_code(b) for b in g.code_blocks(section["code"]))
+        self.assertEqual(html.count('<figure class="article-code">'), 2)
+        self.assertIn("&lt;run&gt;", html)
+        self.assertNotIn("<run>", html)
+
+    def test_two_blocks_in_one_section_satisfy_the_two_example_rule(self):
+        block = lambda lang: FENCE + lang + "\n" + "\n".join(f"line {i}" for i in range(4)) + "\n" + FENCE
+        codes = [b for s in g.parse_rich_markdown("## A\nt\n" + block("bash") + "\n" + block("json"))
+                 for b in g.code_blocks(s["code"])]
+        self.assertEqual(len(codes), 2)
+
+    def test_too_many_code_blocks_names_the_section(self):
+        raw = "## Design\ntext\n" + "\n".join(FENCE + "bash\na\n" + FENCE for _ in range(4))
+        with self.assertRaisesRegex(ValueError, "'Design' has more than 3 code blocks"):
             g.parse_rich_markdown(g.tidy_markdown(raw))
 
     def test_takeaway_markers_normalized_and_capped(self):
