@@ -103,7 +103,7 @@ class RepairTests(unittest.TestCase):
 
     def test_strict_schemas_and_role_caps(self):
         env={"BLOG_API_BASE":"https://api.groq.com/openai/v1","BLOG_API_KEY":"fixture","BLOG_MODEL":"openai/gpt-oss-120b"}
-        with patch.dict(os.environ,env), patch.object(g,"complete",side_effect=[g.json.dumps({"title":"Fixture title","description":"Fixture description","sources":["1"],"markdown":"## Section\nFixture prose"}),"{}"]) as complete:
+        with patch.dict(os.environ,env,clear=True), patch("blog_provider.complete",side_effect=[g.json.dumps({"title":"Fixture title","description":"Fixture description","sources":["1"],"markdown":"## Section\nFixture prose"}),"{}"]) as complete:
             g.model(g.WRITER,{})
             g.model(g.EDITOR,{})
         writer,editor=[c.args[2] for c in complete.call_args_list]
