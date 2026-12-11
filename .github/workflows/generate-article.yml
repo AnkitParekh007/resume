@@ -133,8 +133,13 @@ jobs:
           if git diff --quiet HEAD -- blog && [ -z "$(git ls-files --others --exclude-standard blog)" ]; then exit 0; fi
           test -n "$GH_TOKEN" || { echo "::error::Configure narrowly scoped BLOG_PUBLISH_TOKEN"; exit 1; }
           if [ "$MODE" = generate ]; then
-            git config user.name "Portfolio editorial automation"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            # Commit as the account that owns BLOG_PUBLISH_TOKEN and actually pushes. Using the
+            # github-actions[bot] address here would attribute the commit to GitHub's own bot.
+            account="$(gh api user --jq '"\(.id) \(.login)"')"
+            id="${account%% *}"; login="${account#* }"
+            [[ "$id" =~ ^[0-9]+$ && "$login" =~ ^[A-Za-z0-9-]+$ ]] || { echo "::error::Could not resolve the publishing account"; exit 1; }
+            git config user.name "$login (blog automation)"
+            git config user.email "$id+$login@users.noreply.github.com"
             git switch -c "$BRANCH"
             git add -- blog
             git commit -m "Publish candidate engineering article"
@@ -146,7 +151,7 @@ jobs:
           fi
           existing="$(gh pr list --head "$BRANCH" --base master --state open --json number --jq '.[0].number // empty')"
           if [ -z "$existing" ]; then
-            gh pr create --base master --head "$BRANCH" --title "Engineering article $BLOG_DAY / slot $BLOG_SLOT" --body "Automated evidence-based editorial candidate. Review and required portfolio CI must pass."
+            gh pr create --base master --head "$BRANCH" --title "Engineering article $BLOG_DAY / slot $BLOG_SLOT" --body "AI-generated article draft from the scheduled blog workflow, grounded in pinned public sources. Needs human review and the required portfolio CI before merge."
           else
             echo "Candidate already awaiting review: PR #$existing"
           fi
