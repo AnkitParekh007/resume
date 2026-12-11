@@ -131,6 +131,32 @@ class WordCountTests(unittest.TestCase):
             g.validate_rich(self.rich([120] * 5))
         self.assertNotIn("prose words", str(caught.exception))
 
+class CodeRuleTests(unittest.TestCase):
+    def rich(self, codes):
+        take = {"heading": "Key takeaways", "text": "\n".join(["- a useful actionable point"] * 3), "code": ""}
+        body = [{"heading": f"Part {i}", "text": " ".join(["word"] * 130), "code": c} for i, c in enumerate(codes)]
+        return [take] + body
+
+    def block(self, lang, n):
+        return lang + "\n" + "\n".join(f"line {i}" for i in range(n))
+
+    def message(self, codes):
+        with self.assertRaises(ValueError) as caught:
+            g.validate_rich(self.rich(codes))
+        return str(caught.exception)
+
+    def test_extra_short_snippet_allowed(self):
+        msg = self.message([self.block("bash", 5), self.block("json", 2), self.block("python", 6), "", ""])
+        self.assertNotIn("code", msg.lower())
+
+    def test_missing_second_example_lists_what_was_found(self):
+        msg = self.message([self.block("bash", 5), self.block("json", 2), "", "", ""])
+        self.assertIn("Found: 'Part 0' bash 5 lines; 'Part 1' json 2 lines", msg)
+
+    def test_overlong_block_named(self):
+        msg = self.message([self.block("bash", 30), self.block("json", 5), "", "", ""])
+        self.assertIn("'Part 0' bash 30 lines", msg)
+
 class InputBudgetTests(unittest.TestCase):
     def test_only_most_similar_titles_sent(self):
         titles = [f"Unrelated archive entry number {i}" for i in range(40)] + ["Typed front-end contracts with TypeScript"]

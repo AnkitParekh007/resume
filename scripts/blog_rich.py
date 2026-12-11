@@ -162,9 +162,19 @@ def validate_rich(sections):
         else:
             advice=f"Trim sections to about {SECTION_TARGET} words each"
         raise ValueError(f"Rich article prose words: {prose}; required {MIN_PROSE}-{MAX_PROSE}. Sections: {detail}. {advice}")
-    codes=[block for s in sections for block in code_blocks(s["code"])]
-    if len(codes)<2 or any(c.partition("\n")[0] not in LANGUAGES or not 4<=len(c.splitlines())-1<=24 for c in codes):
-        raise ValueError("Provide two substantive fenced code examples")
+    # Two blocks of 4-24 lines are required; extra short snippets are fine, overlong blocks are not.
+    # Messages name the offending blocks because they are sent back to the writer.
+    codes=[(s["heading"][:50],block.partition("\n")[0],len(block.splitlines())-1)
+           for s in sections for block in code_blocks(s["code"])]
+    unlabeled=[f"'{h}'" for h,lang,_ in codes if lang not in LANGUAGES]
+    if unlabeled:
+        raise ValueError("Code blocks need a language label from: "+", ".join(sorted(LANGUAGES))+". Unlabeled in "+", ".join(unlabeled))
+    too_long=[f"'{h}' {lang} {n} lines" for h,lang,n in codes if n>24]
+    if too_long:
+        raise ValueError("Each code block must be at most 24 lines: "+"; ".join(too_long))
+    if sum(4<=n for _,_,n in codes)<2:
+        found="; ".join(f"'{h}' {lang} {n} lines" for h,lang,n in codes) or "none"
+        raise ValueError("Provide two substantive fenced code examples of 4-24 lines each in different places. Found: "+found)
     blocks=[block for s in sections for block in re.split(r"\n\s*\n",s["text"])]
     if not flow_labels(sections):
         raise ValueError("Provide an illustrative three-component architecture diagram")
