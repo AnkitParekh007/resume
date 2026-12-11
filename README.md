@@ -58,6 +58,11 @@ Explore the [portfolio](https://ankit-parekh.org/) for additional career experie
 
 [![ankit77parekh on LeetCode, solved](https://coderstatscard.vercel.app/api/card?platform=leetcode&username=ankit77parekh&type=solved&theme=paper)](https://leetcode.com/u/ankit77parekh/)
 
+<a href="https://www.hackerrank.com/profile/ankit77parekh"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://coderstatscard.vercel.app/api/card?platform=hackerrank&username=ankit77parekh&type=trophies&theme=dark" />
+  <img src="https://coderstatscard.vercel.app/api/card?platform=hackerrank&username=ankit77parekh&type=trophies&theme=paper" alt="ankit77parekh on HackerRank, achievements" />
+</picture></a>
+
 ## Selected open-source engineering projects
 
 These repositories provide public examples of my engineering approach. They are distinct from the commercial production work described above; individual project documentation defines implementation scope, demo limitations and release status.
