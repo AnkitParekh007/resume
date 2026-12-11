@@ -21,34 +21,34 @@ APPROVED={"approved":True,"score":90,"blockers":[]}
 class RepairTests(unittest.TestCase):
     def test_short_draft_repaired(self):
         with patch.object(g,"model",side_effect=[draft(20),draft(),APPROVED]) as model:
-            self.assertEqual(g.generate_reviewed("topic",SOURCES,[])["title"],draft()["title"])
+            self.assertEqual(g.generate_reviewed("topic",SOURCES,[],review=True)["title"],draft()["title"])
             self.assertEqual(model.call_count,3)
             self.assertIn("100 prose words",model.call_args_list[1].args[1]["repair"])
 
     def test_two_short_drafts_hold(self):
         with patch.object(g,"model",return_value=draft(20)) as model:
             with self.assertRaisesRegex(ValueError,"two bounded"):
-                g.generate_reviewed("topic",SOURCES,[])
+                g.generate_reviewed("topic",SOURCES,[],review=True)
             self.assertEqual(model.call_count,2)
 
     def test_metadata_repaired_without_an_extra_model_call(self):
         a=draft()
         a["description"]="Too short"
         with patch.object(g,"model",side_effect=[a,APPROVED]) as model:
-            result=g.generate_reviewed("topic",SOURCES,[])
+            result=g.generate_reviewed("topic",SOURCES,[],review=True)
             self.assertEqual(model.call_count,2)
             self.assertTrue(60 <= len(result["description"]) <= 180)
             self.assertEqual(result["sections"],a["sections"])
 
     def test_schema_failure_repaired(self):
         with patch.object(g,"model",side_effect=[{"article":draft()},draft(),APPROVED]) as model:
-            g.generate_reviewed("topic",SOURCES,[])
+            g.generate_reviewed("topic",SOURCES,[],review=True)
             self.assertEqual(model.call_count,3)
             self.assertEqual(model.call_args_list[1].args[1]["repair"],"Article schema")
 
     def test_editor_hold_revises_once_then_approves(self):
         with patch.object(g,"model",side_effect=[draft(),{"approved":False,"score":40,"blockers":["unsupported_claim"]},draft(),APPROVED]) as model:
-            g.generate_reviewed("topic",SOURCES,[])
+            g.generate_reviewed("topic",SOURCES,[],review=True)
             self.assertEqual(model.call_count,4)
             self.assertIn("Remove or qualify",model.call_args_list[2].args[1]["repair"][0])
             self.assertIn("previous_draft",model.call_args_list[2].args[1])
@@ -57,7 +57,7 @@ class RepairTests(unittest.TestCase):
         rejected={"approved":False,"score":40,"blockers":["unsafe_advice"]}
         with patch.object(g,"model",side_effect=[draft(),rejected,draft(),rejected]) as model:
             with self.assertRaises(g.EditorialHold):
-                g.generate_reviewed("topic",SOURCES,[])
+                g.generate_reviewed("topic",SOURCES,[],review=True)
             self.assertEqual(model.call_count,4)
 
     def test_markdown_adapter(self):
@@ -77,19 +77,19 @@ class RepairTests(unittest.TestCase):
     def test_provider_failure_not_retried(self):
         with patch.object(g,"model",side_effect=RuntimeError("Provider HTTP 403")) as model:
             with self.assertRaisesRegex(RuntimeError,"403"):
-                g.generate_reviewed("topic",SOURCES,[])
+                g.generate_reviewed("topic",SOURCES,[],review=True)
             self.assertEqual(model.call_count,1)
 
     def test_429_honors_one_short_retry_after(self):
         with patch.object(g,"model",side_effect=[ProviderRateLimit(3),draft(),APPROVED]) as model, patch.object(g.time,"sleep") as sleep:
-            g.generate_reviewed("topic",SOURCES,[])
+            g.generate_reviewed("topic",SOURCES,[],review=True)
             self.assertEqual(model.call_count,3)
             sleep.assert_called_once_with(4)
 
     def test_429_budget_exhausted(self):
         with patch.object(g,"model",side_effect=[ProviderRateLimit(1),draft(),ProviderRateLimit(1)]) as model, patch.object(g.time,"sleep") as sleep:
             with self.assertRaises(ProviderRateLimit):
-                g.generate_reviewed("topic",SOURCES,[])
+                g.generate_reviewed("topic",SOURCES,[],review=True)
             self.assertEqual(model.call_count,3)
             sleep.assert_called_once_with(2)
 
@@ -97,7 +97,7 @@ class RepairTests(unittest.TestCase):
         for delay in (None,91):
             with patch.object(g,"model",side_effect=ProviderRateLimit(delay)) as model, patch.object(g.time,"sleep") as sleep:
                 with self.assertRaises(ProviderRateLimit):
-                    g.generate_reviewed("topic",SOURCES,[])
+                    g.generate_reviewed("topic",SOURCES,[],review=True)
                 self.assertEqual(model.call_count,1)
                 sleep.assert_not_called()
 
@@ -107,7 +107,7 @@ class RepairTests(unittest.TestCase):
             g.model(g.WRITER,{})
             g.model(g.EDITOR,{})
         writer,editor=[c.args[2] for c in complete.call_args_list]
-        self.assertEqual(writer["max_completion_tokens"],4200)
+        self.assertEqual(writer["max_completion_tokens"],3600)
         self.assertEqual(editor["max_completion_tokens"],700)
         self.assertEqual(writer["response_format"]["json_schema"]["schema"],g.ARTICLE_SCHEMA)
         self.assertEqual(editor["response_format"]["json_schema"]["schema"],g.REVIEW_SCHEMA)

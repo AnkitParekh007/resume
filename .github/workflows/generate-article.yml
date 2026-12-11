@@ -85,9 +85,18 @@ jobs:
             if [ "$status" -ne 2 ]; then exit "$status"; fi
             echo "mode=generate" >> "$GITHUB_OUTPUT"
           fi
+      - name: Restore cached public evidence
+        if: inputs.connectivity_only != true && steps.preflight.outputs.mode == 'generate'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/blog-evidence
+          key: blog-evidence-${{ github.run_id }}
+          restore-keys: blog-evidence-
       - name: Generate and review one article
         if: inputs.connectivity_only == true || steps.preflight.outputs.mode == 'generate'
         env:
+          BLOG_EVIDENCE_CACHE: ~/.cache/blog-evidence
+          BLOG_EDITOR_REVIEW: ${{ vars.BLOG_EDITOR_REVIEW }}
           BLOG_API_KEY: ${{ secrets.BLOG_API_KEY }}
           BLOG_API_BASE: ${{ secrets.BLOG_API_BASE || vars.BLOG_API_BASE }}
           BLOG_MODEL: ${{ secrets.BLOG_MODEL || vars.BLOG_MODEL }}

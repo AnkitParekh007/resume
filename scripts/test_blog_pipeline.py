@@ -44,9 +44,9 @@ class PipelineTests(unittest.TestCase):
                 titles=[x.findtext("title") for x in items]
                 descriptions=[x.findtext("description") for x in items]
                 a=draft(r"Synthetic rendering fixture: contracts & path C:\example")
-                with patch.object(g,"model",side_effect=[a,APPROVED]) as model:
+                with patch.object(g,"model",side_effect=[a]) as model:
                     article=g.generate_reviewed("fixture",SOURCES,titles,descriptions)
-                    self.assertEqual(model.call_count,2)
+                    self.assertEqual(model.call_count,1)
                 g.publish(article,"2099-01-01","frontend-engineering",SOURCES,slot=1)
                 with self.assertRaisesRegex(ValueError,"Existing article slot"):
                     g.publish(article,"2099-01-01","frontend-engineering",SOURCES,slot=1)
@@ -54,7 +54,7 @@ class PipelineTests(unittest.TestCase):
                     g.publish(draft("Different title for same slot"),"2099-01-01","frontend-engineering",SOURCES,slot=1)
                 second=draft("Synthetic operational boundaries for agent governance")
                 second["description"]="An independent synthetic fixture for a second publication across a different engineering category."
-                with patch.object(g,"model",side_effect=[second,APPROVED]):
+                with patch.object(g,"model",side_effect=[second]):
                     article=g.generate_reviewed("fixture",SOURCES,titles+[a["title"]],descriptions+[a["description"]])
                 g.publish(article,"2099-01-01","ai-engineering",SOURCES,slot=2)
                 self.assertEqual(len(list((blog/"articles").glob("2099-01-01-s*-*/index.html"))),2)
