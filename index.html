@@ -598,16 +598,21 @@ ul { list-style: none }
   }
   #courses .cs-tile::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); pointer-events: none }
   #courses .cs-tile::after { content: ""; position: absolute; top: -34px; right: -28px; width: 104px; height: 104px; border: 15px solid var(--accent); border-radius: 50%; opacity: .07; z-index: -1; pointer-events: none }
-  #courses .cs-tile[data-cs-open="src:cl"] { --accent: var(--spark-4) }
-  #courses .cs-tile[data-cs-open="src:lc"] { --accent: var(--spark-1) }
-  #courses .cs-tile[data-cs-open="src:oa"] { --accent: var(--spark-2) }
-  #courses .cs-tile[data-cs-open="src:hf"] { --accent: #d97706 }
-  #courses .cs-tile[data-cs-open="src:gg"] { --accent: var(--spark-3) }
-  #courses .cs-tile[data-cs-open="src:leet"] { --accent: #d97706 }
-  #courses .cs-tile[data-cs-open="src:hr"] { --accent: var(--ok) }
-  #courses .cs-tile[data-cs-open="src:gfg"] { --accent: var(--spark-2) }
+  #courses .cs-tile[data-cs-open="src:cl"] { --accent: #d97757 }
+  #courses .cs-tile[data-cs-open="src:lc"] { --accent: #0f766e }
+  #courses .cs-tile[data-cs-open="src:oa"] { --accent: var(--ink) }
+  #courses .cs-tile[data-cs-open="src:hf"] { --accent: #ffd21e }
+  #courses .cs-tile[data-cs-open="src:gg"] { --accent: #4285f4 }
+  #courses .cs-tile[data-cs-open="src:leet"] { --accent: #ffa116 }
+  #courses .cs-tile[data-cs-open="src:hr"] { --accent: #2ec866 }
+  #courses .cs-tile[data-cs-open="src:gfg"] { --accent: #2f8d46 }
   #courses .cs-tile .cr-mark { background: color-mix(in srgb, var(--accent) 15%, var(--sheet)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line)) }
-  #courses .cs-tile .cr-mark.cl { color: var(--ink) }
+  /* Platform identity: brand-inspired accents; foreground remains theme-aware. */
+  #courses .cs-tile .cr-mark.cl { color: #d97757 }
+  #courses .cs-tile .cr-mark.oa { color: var(--ink) }
+  #courses .cs-tile[data-cs-open="src:gg"]::before { background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc05 50% 75%, #34a853 75% 100%) }
+  #courses .cs-tile[data-cs-open="src:lc"] { --accent: color-mix(in srgb, #0f766e 76%, var(--ink)) }
+  #courses .cs-tile[data-cs-open="src:oa"] { background: linear-gradient(145deg, color-mix(in srgb, var(--ink) 7%, var(--sheet)), var(--sheet) 94%) }
   #courses .cs-rowc { grid-column: span 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto; gap: 5px 10px; align-content: start; align-items: center; padding: 17px 14px 14px }
   #courses .cs-rowc:nth-child(-n+2) { grid-column: span 3; padding: 20px 18px 17px }
   #courses .cs-rowc .cs-meta { display: contents }
