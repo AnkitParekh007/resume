@@ -42,3 +42,31 @@ assert.match(readFileSync('open-source-projects/index.html','utf8'),/href="\/blo
 assert.ok(readFileSync('robots.txt','utf8').includes('Sitemap: '+origin+'/blog/sitemap.xml'));
 assert.ok(readFileSync('sitemap.xml','utf8').includes('<loc>'+origin+'/blog/</loc>'));
 console.log('PASS blog publication boundary, '+categories.length+' categories, '+articles.length+' reviewed articles, SEO and navigation');
+
+/* Link behavior is part of the published site contract. Check static anchors,
+ * not metadata <link> tags, and keep native email/download behavior intact. */
+function checkLinkPolicy(file) {
+  const html = readFileSync(file, 'utf8');
+  const attr = (tag, name) => tag.match(new RegExp("\\s" + name + "\\s*=\\s*([\"'])(.*?)\\1", "i"))?.[2];
+  for (const [tag] of html.matchAll(/<a\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi)) {
+    const href = attr(tag, 'href');
+    if (!href) continue;
+    const target = attr(tag, 'target');
+    const rel = (attr(tag, 'rel') || '').toLowerCase().split(/\s+/);
+    const url = new URL(href, origin + '/' + file);
+    const external = /^https?:$/.test(url.protocol) && url.origin !== origin;
+    const document = url.origin === origin && ['/AnkitParekh_Resume.pdf', '/blog/feed.xml'].includes(url.pathname);
+    const download = /\sdownload(?:\s|=|>)/i.test(tag) || (url.origin === origin && url.pathname === '/AnkitParekh_Resume.docx');
+    if (!download && (external || document)) {
+      assert.equal(target, '_blank', file + ': new-tab target missing: ' + href);
+      assert.ok(rel.includes('noopener') && rel.includes('noreferrer'), file + ': unsafe new-tab rel: ' + href);
+    } else {
+      assert.notEqual(target, '_blank', file + ': unexpected new-tab target: ' + href);
+    }
+  }
+}
+for (const file of ['index.html','open-source-projects/index.html','privacy.html',
+  ...found.filter(f => f === 'index.html' || f.endsWith('/index.html')).map(f => 'blog/' + f)]) {
+  checkLinkPolicy(file);
+}
+console.log('PASS portfolio and blog link-tab policy');

@@ -352,7 +352,7 @@ def publish(a, day, category, sources, slot=None):
         paragraphs = render_prose(section["text"])
         code = "".join(render_code(block) for block in code_blocks(section["code"]))
         sections.append(f'<h2 id="{anchor}">{heading}</h2>' + paragraphs + code)
-    refs = "".join('<li><a href="' + esc(s["url"]) + '">' + esc(s["url"].split("/blob/")[0].removeprefix("https://github.com/") + " · " + s["url"].rsplit("/",1)[-1]) + "</a></li>"
+    refs = "".join('<li><a href="' + esc(s["url"]) + '" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">' + esc(s["url"].split("/blob/")[0].removeprefix("https://github.com/") + " · " + s["url"].rsplit("/",1)[-1]) + "</a></li>"
                    for s in sources if s["id"] in a["sources"])
     toc.append('<li><a href="#references">References</a></li>')
     cat_route = "/blog/category/" + category + "/"
