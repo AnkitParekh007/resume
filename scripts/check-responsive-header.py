@@ -1,5 +1,8 @@
 """Browser regression checks for the portfolio header; no live API calls."""
 import os
+import shutil
+import subprocess
+import tempfile
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -462,6 +465,75 @@ try:
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (theme, width, "circuit overflow")
                 print(f"PASS {theme} {width}px", flush=True)
             page.close()
+
+        # Orbit Glass must work on the actual staged blog chrome as well as
+        # the source portfolio and projects. Generated article HTML stays owned
+        # by the blog pipeline; normalize a temporary copy, exactly as deploy does.
+        with tempfile.TemporaryDirectory(prefix="orbit-header-") as directory:
+            stage = Path(directory)
+            shutil.copy2(root / "index.html", stage / "index.html")
+            (stage / "open-source-projects").mkdir()
+            shutil.copy2(root / "open-source-projects/index.html", stage / "open-source-projects/index.html")
+            shutil.copytree(root / "blog", stage / "blog")
+            subprocess.run(["node", str(root / "scripts/apply-blog-chrome.mjs"), str(stage)], cwd=root, check=True)
+            article_path = sorted((stage / "blog/articles").glob("*/index.html"))[0]
+            article_route = "/" + article_path.parent.relative_to(stage).as_posix() + "/"
+            blog_routes = {"/blog/": stage / "blog/index.html", article_route: article_path}
+            for theme in ("light", "dark"):
+                page = browser.new_page(color_scheme=theme)
+                page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
+                def staged_response(file):
+                    return lambda route: route.fulfill(path=str(file), content_type="text/html")
+                for route_path, html_file in blog_routes.items():
+                    page.route(origin + route_path, staged_response(html_file))
+                for width in (320, 1440):
+                    page.set_viewport_size({"width": width, "height": 800})
+                    for route_path in ("/", "/open-source-projects/", "/blog/", article_route):
+                        page.goto(origin + route_path, wait_until="domcontentloaded")
+                        header = page.locator("header.orbit-ready")
+                        header.wait_for()
+                        shell = header.locator(":scope > .wrap, :scope > .project-header-inner")
+                        assert shell.count() == 1
+                        box = shell.bounding_box()
+                        assert box["x"] >= 7 and box["x"] + box["width"] <= width - 7, (theme, width, route_path, "floating shell")
+                        assert shell.evaluate("(el) => parseFloat(getComputedStyle(el).borderRadius) >= 14")
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (theme, width, route_path, "overflow")
+                        nav = header.locator("nav.orbit-nav")
+                        if width == 320 and route_path == "/":
+                            page.locator("#navToggle").click()
+                        links = nav.locator(":scope > a:not([hidden]):not(.ask-nav)")
+                        for link in links.all():
+                            bounds = link.bounding_box()
+                            assert bounds and bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= width + 1
+                        if width == 1440:
+                            links.first.hover()
+                            page.wait_for_function("document.querySelector('header .orbit-nav').style.getPropertyValue('--orbit-opacity') === '1'")
+                            first = float(nav.evaluate("(el) => parseFloat(el.style.getPropertyValue('--orbit-x'))"))
+                            links.nth(1).hover()
+                            second = float(nav.evaluate("(el) => parseFloat(el.style.getPropertyValue('--orbit-x'))"))
+                            assert first != second, (theme, route_path, "sliding hover pill")
+                            links.first.focus()
+                            assert float(nav.evaluate("(el) => parseFloat(el.style.getPropertyValue('--orbit-x'))")) == first
+                        if width == 320 and route_path == "/":
+                            page.keyboard.press("Escape")
+                        trigger = header.locator("[data-site-theme]")
+                        trigger.click()
+                        assert page.get_by_role("dialog", name="Theme settings").is_visible()
+                        page.keyboard.press("Escape")
+                        assert not page.get_by_role("dialog", name="Theme settings").is_visible()
+                        page.evaluate("window.scrollTo({top:300,behavior:'instant'})")
+                        page.wait_for_function("document.querySelector('header.orbit-ready').classList.contains('orbit-scrolled')")
+                        assert header.bounding_box()["y"] >= -1
+                        if route_path == article_route:
+                            assert header.evaluate("(el) => el.classList.contains('orbit-article')")
+                            assert header.locator(".reading-progress").is_visible()
+                        else:
+                            assert float(header.evaluate("(el) => el.style.getPropertyValue('--orbit-progress')")) > 0
+                        page.emulate_media(reduced_motion="reduce")
+                        assert nav.evaluate("(el) => getComputedStyle(el,'::before').transitionDuration === '0s'")
+                        page.emulate_media(reduced_motion="no-preference")
+                        print(f"PASS Orbit Glass {theme} {width}px {route_path}", flush=True)
+                page.close()
         browser.close()
 finally:
     server.shutdown()
