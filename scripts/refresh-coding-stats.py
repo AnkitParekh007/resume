@@ -182,7 +182,7 @@ def update_hackerrank_tile(region, stats):
     )
     return replace_once(
         region,
-        r'(<span>Points <b>)\d+(</b>)',
+        r'(<span>Points <b>)[\d,]+(?:\.\d+)?(</b>)',
         rf'\g<1>{format_points(stats["points"])}\g<2>',
         "HackerRank tile points",
     )
@@ -203,7 +203,7 @@ def update_hackerrank_modal(region, stats):
     )
     return replace_once(
         region,
-        r'(<div><b>)\d+(</b><span>Points)',
+        r'(<div><b>)[\d,]+(?:\.\d+)?(</b><span>Points)',
         rf'\g<1>{format_points(stats["points"])}\g<2>',
         "HackerRank modal points",
     )
