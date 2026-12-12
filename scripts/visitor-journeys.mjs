@@ -47,7 +47,7 @@ try{
     assert.equal(await html.getAttribute('data-theme-preference'),'system');
     await page.keyboard.press('Escape');await go('/');assert.equal(await html.getAttribute('data-palette'),'aurora');
   });
-  await step('projects via navigation',async()=>{await go('/');await openPortfolioNav();await page.locator('#siteNav a.oss-nav').click();await page.waitForURL(base+'/open-source-projects/');assert.equal(await page.locator('article.project').count(),8);assert.equal(await page.getByText('Skip to projects',{exact:true}).count(),0);});
+  await step('projects via navigation',async()=>{await go('/');await openPortfolioNav();await page.locator('#siteNav a.oss-nav').click();await page.waitForURL(base+'/open-source-projects/');assert.equal(await page.locator('article.project').count(),7,'Approved seven-project catalogue');assert.equal(await page.getByText('Skip to projects',{exact:true}).count(),0);});
   await step('blog via navigation',async()=>{await go('/open-source-projects/');await page.locator('nav[aria-label="Portfolio navigation"] a[href="/blog/"]').click();await page.waitForURL(base+'/blog/');assert.equal(await page.locator('h1').innerText(),'Engineering Insights');});
   await step('blog via portfolio navigation',async()=>{await go('/');await openPortfolioNav();await page.locator('#siteNav a[href="/blog/"]').click();await page.waitForURL(base+'/blog/');assert.equal(await page.locator('h1').innerText(),'Engineering Insights');});
   await step('article navigation and scroll',async()=>{await go('/blog/');await page.locator('a[href="'+article+'"]').first().click();await page.waitForURL(base+article);assert.ok(await page.locator('.prose p').count()>0);await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));});

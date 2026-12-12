@@ -114,7 +114,8 @@ a:hover{color:var(--link)}
 .display-heading{font-size:clamp(35px,5.4vw,66px);line-height:1.12;letter-spacing:-.045em;max-width:820px}
 .display-heading em{font-style:normal;color:var(--link)}
 .narration{font-size:19px;line-height:1.8;max-width:720px;margin-top:25px}
-.problem{position:relative}
+/* Clip the intentionally off-canvas decorative halo at its section, not the page. */
+.problem{position:relative;overflow:clip}
 .problem::before{content:"";position:absolute;top:5%;right:-150px;width:400px;height:400px;pointer-events:none;background:radial-gradient(circle,rgba(102,82,237,.07),transparent 67%)}
 .problem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:55px}
 .problem-card{position:relative;overflow:hidden;min-height:220px;padding:27px 26px;border:1px solid var(--line);border-radius:20px;background:var(--sheet)}
@@ -343,7 +344,8 @@ a:hover{color:var(--link)}
   .principle h3{margin-top:18px}
   .close .shell{padding-block:70px}
   .close-cta{flex-direction:column;width:100%}
-  .footer .shell{justify-content:center;text-align:center}
+  .footer .shell{justify-content:center;text-align:center;flex-wrap:wrap}
+  .footer .shell > *{min-width:0;max-width:100%;overflow-wrap:anywhere}
 }
 @media(max-width:340px){
   .site-header .shell{flex-wrap:wrap;justify-content:center;padding-block:8px}
