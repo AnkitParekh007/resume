@@ -33,7 +33,7 @@ class PipelineTests(unittest.TestCase):
     def test_real_templates_generate_review_render_index_and_seo(self):
         with tempfile.TemporaryDirectory(prefix="synthetic-blog-") as directory:
             root=pathlib.Path(directory)
-            for filename in ("index.html","sitemap.xml","robots.txt"):
+            for filename in ("index.html","privacy.html","sitemap.xml","robots.txt"):
                 shutil.copy2(ROOT/filename,root/filename)
             for name in ("blog","open-source-projects"):
                 shutil.copytree(ROOT/name,root/name)
@@ -65,6 +65,7 @@ class PipelineTests(unittest.TestCase):
                 for path in (blog/"articles").glob("2099-*/index.html"):
                     page=path.read_text()
                     self.assertIn("AI-assisted editorial content",page)
+                    self.assertIn('href="' + SOURCES[0]["url"] + '" target="_blank" rel="noopener noreferrer"',page)
                     self.assertIn("&lt;script&gt;fixture()&lt;/script&gt;",page)
                     self.assertNotIn("<script>fixture()",page)
                     graph=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',page,re.S)[1])["@graph"]
