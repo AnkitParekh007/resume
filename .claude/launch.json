@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-I",
+        "-c",
+        "import os,sys,runpy;os.chdir('/private/tmp/claude-501/s/029506859803/scratchpad/site');sys.argv=['http.server','4815','--bind','127.0.0.1'];runpy.run_module('http.server',run_name='__main__')"
+      ],
+      "port": 4815
+    }
+  ]
+}
