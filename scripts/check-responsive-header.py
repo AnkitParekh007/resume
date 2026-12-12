@@ -497,7 +497,18 @@ try:
                         box = shell.bounding_box()
                         assert box["x"] >= 7 and box["x"] + box["width"] <= width - 7, (theme, width, route_path, "floating shell")
                         assert shell.evaluate("(el) => parseFloat(getComputedStyle(el).borderRadius) >= 14")
-                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (theme, width, route_path, "overflow")
+                        overflow = page.evaluate("""() => ({
+                            width: document.documentElement.scrollWidth,
+                            viewport: innerWidth,
+                            offenders: [...document.querySelectorAll('body *')].filter(el => {
+                                const r = el.getBoundingClientRect();
+                                return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1);
+                            }).slice(0, 12).map(el => ({
+                                tag: el.tagName, cls: String(el.getAttribute('class') || ''),
+                                right: Math.round(el.getBoundingClientRect().right)
+                            }))
+                        })""")
+                        assert overflow["width"] <= overflow["viewport"] + 1, (theme, width, route_path, "overflow", overflow)
                         nav = header.locator("nav.orbit-nav")
                         if width == 320 and route_path == "/":
                             page.locator("#navToggle").click()

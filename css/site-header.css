@@ -262,7 +262,16 @@ header.orbit-article .reading-progress {
 }
 @media (max-width: 680px) {
   header.project-header > .project-header-inner, header.top > .wrap.nav { gap: 6px; }
-  header.project-header nav, header.top > .wrap.nav > nav { gap: 4px; }
+  header.project-header nav, header.top > .wrap.nav > nav {
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  header.project-header nav > a, header.top > .wrap.nav nav > a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
   header.project-header nav > a, header.top > .wrap.nav nav > a { padding: 8px 7px; }
   header.project-header .btn-theme, header.top > .wrap.nav .btn-theme { min-width: 40px; min-height: 40px; }
 }
